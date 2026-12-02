@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import {
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
     };
 
     const saved = saveDentalDocumentBranding(updatedConfig);
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

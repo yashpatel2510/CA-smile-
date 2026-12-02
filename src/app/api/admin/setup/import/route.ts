@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import fs from "fs";
 import path from "path";
 import prisma from "@/lib/prisma";
@@ -283,6 +284,7 @@ export async function POST(req: NextRequest) {
     };
     history.unshift(newLog);
     writeJsonFile(HISTORY_PATH, history.slice(0, 30));
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

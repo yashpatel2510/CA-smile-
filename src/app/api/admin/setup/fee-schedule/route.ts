@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import fs from "fs";
 import path from "path";
 
@@ -76,14 +77,16 @@ export async function POST(req: Request) {
 
       const updated = [...current, newCat];
       saveFeeSchedule(updated);
-      return NextResponse.json({ success: true, data: updated, message: "Category added." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: updated, message: "Category added." });
     }
 
     // 2. Remove Category
     if (body.action === "removeCategory" && body.categoryId) {
       const updated = current.filter((c) => c.id !== body.categoryId);
       saveFeeSchedule(updated);
-      return NextResponse.json({ success: true, data: updated, message: "Category removed." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: updated, message: "Category removed." });
     }
 
     // 3. Add Procedure to Category
@@ -113,7 +116,8 @@ export async function POST(req: Request) {
       });
 
       saveFeeSchedule(updated);
-      return NextResponse.json({ success: true, data: updated, message: "Procedure added." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: updated, message: "Procedure added." });
     }
 
     // 4. Update Procedure (Price or Details)
@@ -138,7 +142,8 @@ export async function POST(req: Request) {
       });
 
       saveFeeSchedule(updated);
-      return NextResponse.json({ success: true, data: updated, message: "Procedure updated." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: updated, message: "Procedure updated." });
     }
 
     // 5. Delete Procedure
@@ -154,13 +159,15 @@ export async function POST(req: Request) {
       });
 
       saveFeeSchedule(updated);
-      return NextResponse.json({ success: true, data: updated, message: "Procedure deleted." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: updated, message: "Procedure deleted." });
     }
 
     // 6. Bulk Save (e.g. Save All Changes)
     if (Array.isArray(body.categories)) {
       saveFeeSchedule(body.categories);
-      return NextResponse.json({ success: true, data: body.categories, message: "Fee schedule saved." });
+      revalidatePublicSite();
+    return NextResponse.json({ success: true, data: body.categories, message: "Fee schedule saved." });
     }
 
     return NextResponse.json({ success: false, error: "Invalid action." }, { status: 400 });

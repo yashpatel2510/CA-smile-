@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
@@ -71,7 +72,7 @@ export async function GET() {
         },
         {
           headers: {
-            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+            "Cache-Control": "no-store, must-revalidate",
           },
         }
       );
@@ -175,7 +176,7 @@ export async function GET() {
           },
           {
             headers: {
-              "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+              "Cache-Control": "no-store, must-revalidate",
             },
           }
         );
@@ -195,7 +196,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+          "Cache-Control": "no-store, must-revalidate",
         },
       }
     );
@@ -369,6 +370,8 @@ export async function PUT(req: NextRequest) {
     } catch (dbErr) {
       console.warn("Could not persist brandingConfig to database:", dbErr);
     }
+
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

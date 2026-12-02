@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import {
   getTreatmentsStoreData,
   addTreatmentItem,
@@ -12,6 +13,7 @@ import { updateTreatmentsSettings } from "@/lib/treatments-store";
 export async function GET() {
   try {
     const data = getTreatmentsStoreData();
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       settings: data.settings || { showDiagnostics: true, showTreatments: true },
@@ -68,6 +70,7 @@ export async function PATCH(req: NextRequest) {
 
     const updated = updateTreatmentsSettings(newSettings);
 
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Settings updated successfully",
@@ -130,6 +133,7 @@ export async function POST(req: NextRequest) {
       isActive: isActive !== false,
     });
 
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Treatment created successfully",
@@ -206,6 +210,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Treatment updated successfully",
@@ -241,6 +246,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Treatment removed successfully",

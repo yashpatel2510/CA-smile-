@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { resetDentalDocumentBranding } from "@/lib/dental-document-branding-store";
@@ -11,6 +12,7 @@ export async function POST() {
     }
 
     const resetData = resetDentalDocumentBranding();
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import fs from "fs";
 import path from "path";
 
@@ -188,6 +189,7 @@ export async function POST(req: Request) {
     }
 
     saveServicesList(updated);
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Service saved successfully.",
@@ -213,6 +215,7 @@ export async function DELETE(req: Request) {
     const current = getServicesList();
     const filtered = current.filter((s) => s.id !== id);
     saveServicesList(filtered);
+    revalidatePublicSite();
 
     return NextResponse.json({ success: true, message: "Service deleted successfully.", allServices: filtered });
   } catch (err: any) {

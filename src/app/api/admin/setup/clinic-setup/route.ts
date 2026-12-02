@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -202,6 +203,8 @@ export async function POST(req: Request) {
     } catch (fsErr) {
       console.warn("Failed to sync branding config json:", fsErr);
     }
+
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

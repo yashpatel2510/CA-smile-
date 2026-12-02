@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import {
   getDoctorsList,
   saveOrUpdateDoctor,
@@ -33,6 +34,7 @@ export async function POST(req: Request) {
     }
 
     const saved = saveOrUpdateDoctor(body);
+    revalidatePublicSite();
     return NextResponse.json({
       success: true,
       message: "Doctor profile saved successfully.",
@@ -75,6 +77,8 @@ export async function DELETE(req: Request) {
         { status: 404 }
       );
     }
+
+    revalidatePublicSite();
 
     return NextResponse.json({
       success: true,

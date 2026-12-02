@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePublicSite } from "@/lib/revalidate-public";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import {
@@ -66,6 +67,7 @@ export async function POST(req: NextRequest) {
         themeMode: settings.themeMode === "dark" ? "dark" : "light",
       });
 
+      revalidatePublicSite();
       return NextResponse.json({ success: true, config: updated });
     }
 
@@ -88,6 +90,7 @@ export async function POST(req: NextRequest) {
         order,
       });
 
+      revalidatePublicSite();
       return NextResponse.json({ success: true, item: newItem });
     }
 
@@ -106,6 +109,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "FAQ item not found" }, { status: 404 });
       }
 
+      revalidatePublicSite();
       return NextResponse.json({ success: true, item: updatedItem });
     }
 
@@ -117,6 +121,7 @@ export async function POST(req: NextRequest) {
       }
 
       const deleted = deleteFaqItem(id);
+      revalidatePublicSite();
       return NextResponse.json({ success: deleted });
     }
 
@@ -131,12 +136,14 @@ export async function POST(req: NextRequest) {
       }
 
       const reordered = reorderFaqItems(orderedIds);
+      revalidatePublicSite();
       return NextResponse.json({ success: true, faqs: reordered });
     }
 
     // 6. Reset to Defaults
     if (action === "reset-defaults") {
       saveFaqsConfig(DEFAULT_CONFIG);
+      revalidatePublicSite();
       return NextResponse.json({
         success: true,
         config: DEFAULT_CONFIG,
