@@ -1,7 +1,11 @@
 import React from "react";
-import { AboutVideoPlayer } from "@/components/public/about-video-player";
+import dynamic from "next/dynamic";
 import { getClinicBrandingConfig } from "@/lib/clinic-branding-store";
 import { DEFAULT_ABOUT_CONFIG } from "@/types/branding";
+
+const AboutVideoPlayer = dynamic(
+  () => import("@/components/public/about-video-player").then((m) => m.AboutVideoPlayer)
+);
 
 interface ClinicVideoShowcaseSectionProps {
   title?: string;

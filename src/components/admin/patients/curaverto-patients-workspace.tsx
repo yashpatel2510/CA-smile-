@@ -107,6 +107,9 @@ export function CuravertoPatientsWorkspace() {
   const [isSetCostOpen, setIsSetCostOpen] = useState(false);
   const [patientToDelete, setPatientToDelete] = useState<PatientRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedPatientIds, setSelectedPatientIds] = useState<string[]>([]);
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false);
 
   // New Patient Form
   const [newName, setNewName] = useState("");
@@ -146,6 +149,60 @@ export function CuravertoPatientsWorkspace() {
       }
     } catch (err: any) {
       alert(err.message || "Error deleting patient");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const togglePatientSelection = (id: string) => {
+    setSelectedPatientIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllFiltered = () => {
+    const filteredIds = filteredPatients.map((p) => p.id);
+    const allSelected =
+      filteredIds.length > 0 && filteredIds.every((id) => selectedPatientIds.includes(id));
+    if (allSelected) {
+      setSelectedPatientIds((prev) => prev.filter((id) => !filteredIds.includes(id)));
+    } else {
+      setSelectedPatientIds((prev) => Array.from(new Set([...prev, ...filteredIds])));
+    }
+  };
+
+  const handleBulkDeletePatients = async () => {
+    if (selectedPatientIds.length === 0) return;
+    try {
+      setIsDeleting(true);
+      const res = await fetch("/api/patients", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: selectedPatientIds }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        const deletedSet = new Set(selectedPatientIds);
+        setPatients((prev) => {
+          const updated = prev.filter((p) => !deletedSet.has(p.id));
+          try {
+            if (updated.length === 0) {
+              localStorage.removeItem("casmile_patients_records_cache");
+            } else {
+              localStorage.setItem("casmile_patients_records_cache", JSON.stringify(updated));
+            }
+          } catch {}
+          return updated;
+        });
+        setSelectedPatientId((cur) => (deletedSet.has(cur) ? "" : cur));
+        setSelectedPatientIds([]);
+        setIsSelectionMode(false);
+        setIsBulkDeleteConfirmOpen(false);
+      } else {
+        alert(data.message || "Failed to delete selected patients");
+      }
+    } catch (err: any) {
+      alert(err.message || "Error deleting selected patients");
     } finally {
       setIsDeleting(false);
     }
@@ -623,6 +680,25 @@ export function CuravertoPatientsWorkspace() {
               </div>
 
               <div className="flex items-center gap-1.5">
+                {canDelete && patients.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSelectionMode((prev) => {
+                        if (prev) setSelectedPatientIds([]);
+                        return !prev;
+                      });
+                    }}
+                    title={isSelectionMode ? "Cancel multi-select" : "Select multiple patients"}
+                    className={`h-8 px-2.5 rounded-xl border text-[11px] font-semibold transition-colors shadow-2xs ${
+                      isSelectionMode
+                        ? "border-blue-600 bg-blue-50 text-blue-700"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {isSelectionMode ? "Cancel" : "Select"}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => fetchLivePatients(true)}
@@ -662,6 +738,36 @@ export function CuravertoPatientsWorkspace() {
               />
             </div>
 
+            {/* Bulk Select Action Bar */}
+            {isSelectionMode && filteredPatients.length > 0 && (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={
+                      filteredPatients.length > 0 &&
+                      filteredPatients.every((p) => selectedPatientIds.includes(p.id))
+                    }
+                    onChange={toggleSelectAllFiltered}
+                    className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <span>
+                    Select All ({selectedPatientIds.length})
+                  </span>
+                </label>
+                {selectedPatientIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsBulkDeleteConfirmOpen(true)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-rose-600 hover:bg-rose-700 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors shadow-2xs"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Delete ({selectedPatientIds.length})</span>
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* Patients Scrollable Cards List */}
             <div className="space-y-2 max-h-[680px] overflow-y-auto pr-1 scrollbar-thin">
               {filteredPatients.length === 0 ? (
@@ -671,19 +777,38 @@ export function CuravertoPatientsWorkspace() {
               ) : (
                 filteredPatients.map((patient) => {
                   const isSelected = patient.id === selectedPatientId;
+                  const isChecked = selectedPatientIds.includes(patient.id);
                   const initial = patient.name.charAt(0).toUpperCase();
 
                   return (
                     <div
                       key={patient.id}
-                      onClick={() => setSelectedPatientId(patient.id)}
+                      onClick={() => {
+                        if (isSelectionMode) {
+                          togglePatientSelection(patient.id);
+                        } else {
+                          setSelectedPatientId(patient.id);
+                        }
+                      }}
                       className={`group flex items-center justify-between gap-3 p-3 rounded-2xl transition-all cursor-pointer ${
-                        isSelected
+                        isChecked
+                          ? "bg-rose-50/70 border border-rose-200 shadow-2xs"
+                          : isSelected
                           ? "bg-blue-50/70 border border-blue-200 shadow-2xs"
                           : "bg-white hover:bg-slate-50/80 border border-transparent"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0 flex-1">
+                        {isSelectionMode && (
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => togglePatientSelection(patient.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={`Select ${patient.name}`}
+                            className="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 shrink-0"
+                          />
+                        )}
                         {/* Avatar Circle */}
                         <div
                           className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
@@ -1529,6 +1654,52 @@ export function CuravertoPatientsWorkspace() {
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>{isDeleting ? "Deleting..." : "Confirm Delete"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =================================================================== */}
+      {/* MODAL: BULK DELETE PATIENTS CONFIRMATION                            */}
+      {/* =================================================================== */}
+      {isBulkDeleteConfirmOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="h-10 w-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-bold text-slate-900">
+                  Delete {selectedPatientIds.length} Selected Patient{selectedPatientIds.length === 1 ? "" : "s"}?
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  Are you sure you want to permanently delete{" "}
+                  <span className="font-semibold text-slate-800">
+                    {selectedPatientIds.length} patient record{selectedPatientIds.length === 1 ? "" : "s"}
+                  </span>
+                  ? This will delete all associated appointments, clinical notes, and medical records. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setIsBulkDeleteConfirmOpen(false)}
+                className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={handleBulkDeletePatients}
+                className="rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors flex items-center gap-1.5"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{isDeleting ? "Deleting..." : `Delete (${selectedPatientIds.length})`}</span>
               </button>
             </div>
           </div>

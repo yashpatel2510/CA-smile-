@@ -42,6 +42,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (session.user.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only Clinic Owners (Admin) may export database records" },
+        { status: 403 }
+      );
+    }
+
     const body: ExportQueryOptions = await req.json().catch(() => ({}));
     const format = body.format === "csv" ? "csv" : "xlsx";
     const period = body.period || "all";

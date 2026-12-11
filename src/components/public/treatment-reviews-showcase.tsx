@@ -1,10 +1,14 @@
 import React from "react";
-import { Testimonials } from "@/components/ui/demo";
+import dynamic from "next/dynamic";
 import {
   getPublicApprovedReviews,
   getReviewsStoreData,
 } from "@/lib/reviews-store";
-import { Testimonial } from "@/components/ui/testimonial-v2";
+import type { Testimonial } from "@/components/ui/testimonial-v2";
+
+const Testimonials = dynamic(
+  () => import("@/components/ui/testimonial-v2").then((m) => m.TestimonialsSection)
+);
 
 interface TreatmentReviewsShowcaseProps {
   title?: string;

@@ -43,10 +43,18 @@ export function trackEvent(payload: AnalyticsEventPayload) {
 }
 
 export function trackPageView(path: string) {
-  trackEvent({
-    eventName: "page_view",
-    path,
-  });
+  if (typeof window === "undefined") return;
+  const w = window as any;
+  const dispatch = () =>
+    trackEvent({
+      eventName: "page_view",
+      path,
+    });
+  if (typeof w.requestIdleCallback === "function") {
+    w.requestIdleCallback(dispatch, { timeout: 3000 });
+  } else {
+    setTimeout(dispatch, 1500);
+  }
 }
 
 export function trackBookingFunnel(

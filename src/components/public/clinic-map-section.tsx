@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   MapPin,
@@ -80,6 +80,28 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
   const pathname = usePathname();
   const { brandConfig } = useClinicTheme();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || shouldLoadMap) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadMap(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadMap]);
 
   // Hide on contact and dedicated booking pages per user request
   if (pathname === "/contact" || pathname === "/book") {
@@ -125,6 +147,7 @@ export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Clinic Address & Location Map"
       className={`relative w-full py-12 sm:py-16 transition-colors ${className}`}
       style={{ backgroundColor: sectionBgColor }}
@@ -266,15 +289,30 @@ export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
                 className="relative h-full w-full"
                 style={{ backgroundColor: mapContainerBg }}
               >
-                <iframe
-                  title={`${clinicName} Map`}
-                  src={embedUrl}
-                  className="h-full w-full border-0"
-                  style={{ filter: mapFilter }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                {shouldLoadMap ? (
+                  <iframe
+                    title={`${clinicName} Map`}
+                    src={embedUrl}
+                    className="h-full w-full border-0"
+                    style={{ filter: mapFilter }}
+                    allowFullScreen
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                ) : (
+                  <div
+                    className="flex h-full min-h-[300px] sm:min-h-[340px] w-full items-end justify-end p-4"
+                    style={{ backgroundColor: mapContainerBg }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setShouldLoadMap(true)}
+                      className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-800 shadow-sm hover:bg-white transition"
+                    >
+                      Load Interactive Map
+                    </button>
+                  </div>
+                )}
 
                 {/* ======================================================= */}
                 {/* FLOATING ADDRESS CARD + TEARDROP PIN                   */}

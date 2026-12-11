@@ -93,31 +93,49 @@ export function QuickBookingForm({
     contactMethod: string;
   } | null>(null);
 
-  // Fetch dynamic booking form config from API
+  // Fetch dynamic booking form config during browser idle so initial paint stays instant
   useEffect(() => {
-    fetch("/api/booking-form/config")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.success && data?.config) {
-          setFormConfig(data.config);
-          // Sync default treatment if valid
-          if (
-            data.config.treatments?.length > 0 &&
-            !data.config.treatments.includes(defaultService)
-          ) {
-            setTreatment(data.config.treatments[0]);
+    let cancelled = false;
+    const syncConfig = () => {
+      if (cancelled) return;
+      fetch("/api/booking-form/config")
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (data?.success && data?.config) {
+            setFormConfig(data.config);
+            if (
+              data.config.treatments?.length > 0 &&
+              !data.config.treatments.includes(defaultService)
+            ) {
+              setTreatment(data.config.treatments[0]);
+            }
+            if (data.config.timeSlots?.length > 0) {
+              setTimeRange(data.config.timeSlots[0]);
+            }
+            if (data.config.doctors?.length > 0) {
+              setPreferredDoctor(data.config.doctors[0]);
+            }
           }
-          if (data.config.timeSlots?.length > 0) {
-            setTimeRange(data.config.timeSlots[0]);
-          }
-          if (data.config.doctors?.length > 0) {
-            setPreferredDoctor(data.config.doctors[0]);
-          }
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not fetch dynamic booking config, using fallback:", err);
-      });
+        })
+        .catch(() => {});
+    };
+
+    const w = window as any;
+    let idleId: any = null;
+    let timerId: any = null;
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(syncConfig, { timeout: 2000 });
+    } else {
+      timerId = setTimeout(syncConfig, 800);
+    }
+    return () => {
+      cancelled = true;
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId) clearTimeout(timerId);
+    };
   }, [defaultService]);
 
   const isFieldEnabled = (id: string) =>

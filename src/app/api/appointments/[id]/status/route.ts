@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 import {
@@ -17,6 +18,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const appointmentId = params.id;
     const body = await req.json();

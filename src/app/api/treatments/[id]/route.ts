@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 
@@ -6,6 +7,9 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const treatmentId = params.id;
     let treatment: any = null;
@@ -77,6 +81,9 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const treatmentId = params.id;
     const body = await req.json();

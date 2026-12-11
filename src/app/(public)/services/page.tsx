@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { WhiteDentalTreatmentShowcase } from "@/components/public/white-dental-treatment-showcase";
+import dynamic from "next/dynamic";
 import { getTreatmentsStoreData } from "@/lib/treatments-store";
+
+const WhiteDentalTreatmentShowcase = dynamic(
+  () =>
+    import("@/components/public/white-dental-treatment-showcase").then(
+      (m) => m.WhiteDentalTreatmentShowcase
+    )
+);
 
 export const metadata: Metadata = {
   title: "Diagnostics & Dental Treatments | CA Smile Dental Clinic Bilimora",
@@ -17,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 import Link from "next/link";
 

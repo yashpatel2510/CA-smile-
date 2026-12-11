@@ -6,6 +6,9 @@ interface AdminSidebarContextType {
   isCollapsed: boolean;
   toggleSidebar: () => void;
   setCollapsed: (collapsed: boolean) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (open: boolean) => void;
+  toggleMobileOpen: () => void;
 }
 
 const AdminSidebarContext = createContext<AdminSidebarContextType | undefined>(undefined);
@@ -14,6 +17,7 @@ const STORAGE_KEY = "ca_smile_admin_sidebar_collapsed";
 
 export function AdminSidebarProvider({ children }: { children: React.ReactNode }) {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
+  const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -43,6 +47,10 @@ export function AdminSidebarProvider({ children }: { children: React.ReactNode }
     } catch {}
   }, []);
 
+  const toggleMobileOpen = useCallback(() => {
+    setMobileOpen((prev) => !prev);
+  }, []);
+
   // Keyboard shortcut: Cmd+B (Mac) or Ctrl+B (Windows/Linux) to toggle sidebar
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +73,16 @@ export function AdminSidebarProvider({ children }: { children: React.ReactNode }
   }, [toggleSidebar]);
 
   return (
-    <AdminSidebarContext.Provider value={{ isCollapsed, toggleSidebar, setCollapsed }}>
+    <AdminSidebarContext.Provider
+      value={{
+        isCollapsed,
+        toggleSidebar,
+        setCollapsed,
+        mobileOpen,
+        setMobileOpen,
+        toggleMobileOpen,
+      }}
+    >
       {children}
     </AdminSidebarContext.Provider>
   );

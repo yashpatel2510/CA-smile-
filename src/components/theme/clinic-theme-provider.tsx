@@ -44,18 +44,20 @@ export function ClinicThemeProvider({
 
   const currentTheme = getClinicTheme(themeKey);
 
-  // 1. Initial Load: LocalStorage Cache first (instant), then API sync
+  // 1. Initial Load: Keep SSR initialBrandConfig immediate; sync live branding asynchronously during browser idle
   useEffect(() => {
     try {
       localStorage.removeItem("healthsphere_clinic_branding_v1");
       localStorage.removeItem("healthsphere_clinic_branding_v2");
-      const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (!parsed?.hero?.subtitleText?.includes("Discover advanced care")) {
-          setBrandConfig(parsed);
-          if (parsed.themeKey && clinicThemes[parsed.themeKey]) {
-            setThemeKey(parsed.themeKey);
+      if (!initialBrandConfig) {
+        const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (!parsed?.hero?.subtitleText?.includes("Discover advanced care")) {
+            setBrandConfig(parsed);
+            if (parsed.themeKey && clinicThemes[parsed.themeKey]) {
+              setThemeKey(parsed.themeKey);
+            }
           }
         }
       }
@@ -63,24 +65,55 @@ export function ClinicThemeProvider({
       // ignore
     }
 
-    // Fetch live from server
-    fetch("/api/clinic/branding")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.branding) {
-          setBrandConfig(data.branding);
-          if (data.branding.themeKey && clinicThemes[data.branding.themeKey]) {
-            setThemeKey(data.branding.themeKey);
+    // Skip redundant API round-trips during route transitions within 30s
+    const SYNC_KEY = "casmile_branding_synced_at";
+    try {
+      const lastSync = Number(sessionStorage.getItem(SYNC_KEY) || "0");
+      if (initialBrandConfig && lastSync && Date.now() - lastSync < 30000) {
+        return;
+      }
+    } catch {}
+
+    let cancelled = false;
+    const syncBranding = () => {
+      if (cancelled) return;
+      fetch("/api/clinic/branding")
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (data.success && data.branding) {
+            setBrandConfig(data.branding);
+            if (data.branding.themeKey && clinicThemes[data.branding.themeKey]) {
+              setThemeKey(data.branding.themeKey);
+            }
+            try {
+              localStorage.setItem(
+                LOCAL_STORAGE_KEY,
+                JSON.stringify(data.branding)
+              );
+              sessionStorage.setItem(SYNC_KEY, String(Date.now()));
+            } catch {}
           }
-          localStorage.setItem(
-            LOCAL_STORAGE_KEY,
-            JSON.stringify(data.branding)
-          );
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not sync clinic branding from API:", err);
-      });
+        })
+        .catch(() => {});
+    };
+
+    const w = window as any;
+    let idleId: any = null;
+    let timerId: any = null;
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(syncBranding, { timeout: 2500 });
+    } else {
+      timerId = setTimeout(syncBranding, 1000);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
   // 2. CSS variables applied to root

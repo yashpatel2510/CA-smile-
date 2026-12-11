@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireRoleSession } from "@/lib/api-auth";
 import { revalidatePublicSite } from "@/lib/revalidate-public";
 import fs from "fs";
 import path from "path";
@@ -38,6 +39,9 @@ function writeJsonFile(filePath: string, data: any) {
 }
 
 export async function GET() {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const patients = readJsonFile(PATIENTS_PATH, []);
     const services = readJsonFile(SERVICES_PATH, []);
@@ -82,6 +86,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const {

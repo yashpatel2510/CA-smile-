@@ -91,9 +91,9 @@ export function CalendarBookingExperience({
     initialConfig || defaultBookingFormConfig
   );
 
-  // Synchronously hydrate from localStorage cache after client mount (safe from SSR hydration mismatch)
+  // Hydrate from localStorage cache only if initialConfig was not passed from SSR
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (!initialConfig && typeof window !== "undefined") {
       try {
         const cached = localStorage.getItem("casmile_booking_form_config_v1");
         if (cached) {
@@ -106,7 +106,7 @@ export function CalendarBookingExperience({
         console.warn("Could not read cached booking form theme:", err);
       }
     }
-  }, []);
+  }, [initialConfig]);
 
   // Anti-spam bot honeypot state (invisible to genuine users)
   const [honeypot, setHoneypot] = useState("");
@@ -194,44 +194,74 @@ export function CalendarBookingExperience({
     doctor: string;
   } | null>(null);
 
-  // Fetch admin booking form configuration live from /api/booking-form/config
+  // Sync dynamic booking form configuration during browser idle (without delaying initial load)
   useEffect(() => {
-    fetch("/api/booking-form/config")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.success && data?.config) {
-          setConfig(data.config);
+    const SYNC_KEY = "casmile_form_cfg_synced_at";
+    try {
+      const lastSync = Number(sessionStorage.getItem(SYNC_KEY) || "0");
+      if (initialConfig && lastSync && Date.now() - lastSync < 30000) {
+        return;
+      }
+    } catch {}
 
-          // Cache in localStorage to ensure instantaneous rendering with no white flash
-          if (typeof window !== "undefined") {
-            try {
-              localStorage.setItem(
-                "casmile_booking_form_config_v1",
-                JSON.stringify(data.config)
-              );
-            } catch {}
-          }
+    let cancelled = false;
+    const syncConfig = () => {
+      if (cancelled) return;
+      fetch("/api/booking-form/config")
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (data?.success && data?.config) {
+            setConfig(data.config);
 
-          // Sync default slot from admin config
-          if (data.config.timeSlots && data.config.timeSlots.length > 0) {
-            setSelectedSlot(data.config.timeSlots[0]);
-            setPreferredTime(data.config.timeSlots[0]);
-          }
+            if (typeof window !== "undefined") {
+              try {
+                localStorage.setItem(
+                  "casmile_booking_form_config_v1",
+                  JSON.stringify(data.config)
+                );
+                sessionStorage.setItem(SYNC_KEY, String(Date.now()));
+              } catch {}
+            }
 
-          // Sync default doctor from admin config
-          if (data.config.doctors && data.config.doctors.length > 0) {
-            setDoctorPreference(data.config.doctors[0]);
-          }
+            // Sync default slot from admin config
+            if (data.config.timeSlots && data.config.timeSlots.length > 0) {
+              setSelectedSlot(data.config.timeSlots[0]);
+              setPreferredTime(data.config.timeSlots[0]);
+            }
 
-          // Sync default treatment from admin config
-          if (data.config.treatments && data.config.treatments.length > 0 && !treatment) {
-            setTreatment(data.config.treatments[0]);
+            // Sync default doctor from admin config
+            if (data.config.doctors && data.config.doctors.length > 0) {
+              setDoctorPreference(data.config.doctors[0]);
+            }
+
+            // Sync default treatment from admin config
+            if (data.config.treatments && data.config.treatments.length > 0 && !treatment) {
+              setTreatment(data.config.treatments[0]);
+            }
           }
-        }
-      })
-      .catch((err) => {
-        console.warn("Could not load dynamic booking configuration:", err);
-      });
+        })
+        .catch(() => {});
+    };
+
+    const w = window as any;
+    let idleId: any = null;
+    let timerId: any = null;
+    if (initialConfig && typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(syncConfig, { timeout: 2500 });
+    } else if (initialConfig) {
+      timerId = setTimeout(syncConfig, 1200);
+    } else {
+      syncConfig();
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
   useEffect(() => {

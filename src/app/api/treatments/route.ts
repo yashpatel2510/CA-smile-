@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 
 export async function GET(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
@@ -139,6 +143,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const {

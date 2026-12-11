@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireRoleSession } from "@/lib/api-auth";
 import { sendEmail } from "@/lib/email";
 import {
   renderBookingRequestReceivedEmail,
@@ -9,6 +10,9 @@ import {
 } from "@/lib/email-templates";
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const { templateType, sampleData } = body;

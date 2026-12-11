@@ -9,7 +9,9 @@ import {
 
 const globalForPrisma = globalThis as unknown as {
   livePrisma: PrismaClient | undefined;
+  livePrismaUrl: string | undefined;
   testPrisma: PrismaClient | undefined;
+  testPrismaUrl: string | undefined;
   authPrisma: PrismaClient | undefined;
 };
 
@@ -29,8 +31,12 @@ export function getSecondaryDatabaseUrl(): string | undefined {
  * Live Production Database Client (Single source of truth for genuine clinic records)
  */
 export function getLivePrismaClient(): PrismaClient {
-  if (!globalForPrisma.livePrisma) {
-    const primaryUrl = getPrimaryDatabaseUrl();
+  const primaryUrl = getPrimaryDatabaseUrl();
+  if (!globalForPrisma.livePrisma || (primaryUrl && globalForPrisma.livePrismaUrl !== primaryUrl)) {
+    if (globalForPrisma.livePrisma) {
+      globalForPrisma.livePrisma.$disconnect().catch(() => {});
+    }
+    globalForPrisma.livePrismaUrl = primaryUrl;
     globalForPrisma.livePrisma = new PrismaClient({
       datasources: primaryUrl ? { db: { url: primaryUrl } } : undefined,
       log:
@@ -53,7 +59,11 @@ export function getTestPrismaClient(): PrismaClient | null {
 
   const normalizedUrl = normalizePostgresUrl(testUrl);
 
-  if (!globalForPrisma.testPrisma) {
+  if (!globalForPrisma.testPrisma || globalForPrisma.testPrismaUrl !== normalizedUrl) {
+    if (globalForPrisma.testPrisma) {
+      globalForPrisma.testPrisma.$disconnect().catch(() => {});
+    }
+    globalForPrisma.testPrismaUrl = normalizedUrl;
     globalForPrisma.testPrisma = new PrismaClient({
       datasources: { db: { url: normalizedUrl } },
       log:

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRoleSession } from "@/lib/api-auth";
 import { revalidatePublicSite } from "@/lib/revalidate-public";
 import fs from "fs";
 import path from "path";
@@ -58,6 +59,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const current = getFeeSchedule();

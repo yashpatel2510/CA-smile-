@@ -13,6 +13,86 @@ const CONFIG_FILE_PATH = path.join(
 declare global {
   // eslint-disable-next-line no-var
   var __clinicBrandingCache: ClinicBrandConfig | undefined;
+  // eslint-disable-next-line no-var
+  var __publicImagesSet: Set<string> | undefined;
+}
+
+function getPublicImagesSet(): Set<string> {
+  if (!global.__publicImagesSet) {
+    try {
+      const dir = path.join(process.cwd(), "public", "images");
+      if (fs.existsSync(dir)) {
+        global.__publicImagesSet = new Set(fs.readdirSync(dir));
+      } else {
+        global.__publicImagesSet = new Set();
+      }
+    } catch {
+      global.__publicImagesSet = new Set();
+    }
+  }
+  return global.__publicImagesSet;
+}
+
+export function resolveStaticMediaUrl(url?: string): string {
+  if (!url || typeof url !== "string") return "";
+  if (!url.startsWith("/api/media/")) return url;
+  const key = path.basename(url.slice("/api/media/".length));
+  if (key && getPublicImagesSet().has(key)) {
+    return `/images/${key}`;
+  }
+  return url;
+}
+
+export function resolveBrandingMediaUrls(cfg: ClinicBrandConfig): ClinicBrandConfig {
+  return {
+    ...cfg,
+    mapCardImage: cfg.mapCardImage ? resolveStaticMediaUrl(cfg.mapCardImage) : cfg.mapCardImage,
+    logo: cfg.logo
+      ? { ...cfg.logo, imageUrl: cfg.logo.imageUrl ? resolveStaticMediaUrl(cfg.logo.imageUrl) : cfg.logo.imageUrl }
+      : cfg.logo,
+    hero: cfg.hero
+      ? {
+          ...cfg.hero,
+          imageUrl: cfg.hero.imageUrl ? resolveStaticMediaUrl(cfg.hero.imageUrl) : cfg.hero.imageUrl,
+          mobileImageUrl: cfg.hero.mobileImageUrl
+            ? resolveStaticMediaUrl(cfg.hero.mobileImageUrl)
+            : cfg.hero.mobileImageUrl,
+          doctorBoxPhotoUrl: cfg.hero.doctorBoxPhotoUrl
+            ? resolveStaticMediaUrl(cfg.hero.doctorBoxPhotoUrl)
+            : cfg.hero.doctorBoxPhotoUrl,
+        }
+      : cfg.hero,
+    doctorIntroSection: cfg.doctorIntroSection
+      ? {
+          ...cfg.doctorIntroSection,
+          photoUrl: cfg.doctorIntroSection.photoUrl
+            ? resolveStaticMediaUrl(cfg.doctorIntroSection.photoUrl)
+            : cfg.doctorIntroSection.photoUrl,
+        }
+      : cfg.doctorIntroSection,
+    whyTrustUsSection: cfg.whyTrustUsSection
+      ? {
+          ...cfg.whyTrustUsSection,
+          backgroundImageUrl: cfg.whyTrustUsSection.backgroundImageUrl
+            ? resolveStaticMediaUrl(cfg.whyTrustUsSection.backgroundImageUrl)
+            : cfg.whyTrustUsSection.backgroundImageUrl,
+        }
+      : cfg.whyTrustUsSection,
+    gallery: cfg.gallery
+      ? {
+          ...cfg.gallery,
+          centerLogoUrl: cfg.gallery.centerLogoUrl
+            ? resolveStaticMediaUrl(cfg.gallery.centerLogoUrl)
+            : cfg.gallery.centerLogoUrl,
+          photos: Array.isArray(cfg.gallery.photos)
+            ? cfg.gallery.photos.map((p) => ({
+                ...p,
+                src: p?.src ? resolveStaticMediaUrl(p.src) : p?.src,
+              }))
+            : cfg.gallery.photos,
+        }
+      : cfg.gallery,
+  };
 }
 
 /**
@@ -64,8 +144,9 @@ export function getClinicBrandingConfig(): ClinicBrandConfig {
               : DEFAULT_CLINIC_BRANDING.whyTrustUsSection!.features,
         },
       };
-      global.__clinicBrandingCache = loadedConfig;
-      return loadedConfig;
+      const resolvedConfig = resolveBrandingMediaUrls(loadedConfig);
+      global.__clinicBrandingCache = resolvedConfig;
+      return resolvedConfig;
     }
   } catch (error) {
     console.warn(

@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
-import { AboutVideoPlayer } from "@/components/public/about-video-player";
+import dynamic from "next/dynamic";
 import { getClinicBrandingConfig } from "@/lib/clinic-branding-store";
+
+const AboutVideoPlayer = dynamic(
+  () => import("@/components/public/about-video-player").then((m) => m.AboutVideoPlayer)
+);
+const DoctorIntroSection = dynamic(
+  () => import("@/components/public/doctor-intro-section").then((m) => m.DoctorIntroSection)
+);
 
 export const metadata: Metadata = {
   title: "About Us | CA Smile Dental Clinic Bilimora",
@@ -19,10 +26,9 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 import Link from "next/link";
-import { DoctorIntroSection } from "@/components/public/doctor-intro-section";
 
 export default function AboutPage() {
   const brandConfig = getClinicBrandingConfig();

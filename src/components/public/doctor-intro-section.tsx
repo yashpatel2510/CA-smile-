@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, ArrowRight, Phone } from "lucide-react";
+import { ArrowRight, Phone } from "lucide-react";
 import { useContactModal } from "@/components/public/contact-modal";
 import { useClinicTheme } from "@/components/theme/clinic-theme-provider";
 
@@ -93,24 +93,17 @@ export function DoctorIntroSection({
   return (
     <section
       id="doctor-intro"
-      className={`relative w-full pt-4 sm:pt-6 pb-6 sm:pb-8 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-zinc-50/50 to-white dark:from-[#09090b] dark:via-zinc-950 dark:to-[#09090b] text-zinc-950 dark:text-zinc-50 transition-colors ${className}`}
+      className={`relative w-full pt-4 sm:pt-6 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8 bg-white dark:bg-[#09090b] text-zinc-950 dark:text-zinc-50 transition-colors ${className}`}
       aria-label="Doctor Profile"
     >
       <div className="mx-auto max-w-6xl">
-        
-        {/* Aesthetic Minimalist Card Container */}
-        <div className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] bg-white dark:bg-zinc-900/80 border border-zinc-200/90 dark:border-zinc-800/90 shadow-xl shadow-zinc-200/40 dark:shadow-none p-6 sm:p-10 lg:p-12 transition-all duration-300">
-          
-          {/* Subtle Ambient Decorative Glows */}
-          <div className="pointer-events-none absolute -top-32 -right-32 w-80 h-80 rounded-full bg-zinc-100 dark:bg-zinc-800/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-zinc-100 dark:bg-zinc-800/20 blur-3xl" />
-
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-center">
-            
-            {/* Left Column: Clean Doctor Portrait (No Overlays, No Star Badges) */}
-            <div className="lg:col-span-5 flex justify-center">
+        {/* Sharp Architectural Split Box */}
+        <div className="overflow-hidden rounded-[6px] bg-white dark:bg-[#111216] border border-zinc-200 dark:border-zinc-800">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* Left Column: Square-Cut Portrait Studio Plinth */}
+            <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 bg-zinc-50/70 dark:bg-zinc-950/60 border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800 flex items-center justify-center">
               <div className="relative w-full max-w-[360px] sm:max-w-[400px] lg:max-w-none">
-                <div className="relative aspect-[4/5] rounded-[24px] sm:rounded-[30px] overflow-hidden bg-zinc-900 shadow-xl ring-1 ring-black/10 dark:ring-white/10 group">
+                <div className="relative aspect-[4/5] rounded-[4px] overflow-hidden bg-zinc-950 border border-zinc-900/15 dark:border-white/15 group">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photoUrl}
@@ -119,74 +112,77 @@ export function DoctorIntroSection({
                     height={600}
                     loading="lazy"
                     decoding="async"
-                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-102"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Right Column: Clean Doctor Information (All Requested Clutter Removed) */}
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-6 sm:space-y-7">
-              
-              {/* Doctor Name & Degree Heading */}
-              <div className="space-y-2">
-                <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-950 dark:text-white font-sans leading-tight">
+            {/* Right Column: Structured Clinical Profile */}
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+              {/* Header Identity Block with Heavy Architectural Rule */}
+              <div className="border-b border-zinc-200 dark:border-zinc-800 pb-5">
+                <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black tracking-[-0.03em] text-zinc-950 dark:text-white font-sans leading-[1.04]">
                   {doctorName}
                 </h2>
-                <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs sm:text-sm font-bold tracking-wider uppercase text-zinc-600 dark:text-zinc-400">
-                  <span className="text-zinc-900 dark:text-zinc-100 font-extrabold">
-                    {degree}
+                <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 pt-2.5 text-[10px] sm:text-xs font-bold tracking-[0.07em] sm:tracking-[0.14em] uppercase text-zinc-500 dark:text-zinc-400">
+                  <span className="inline-flex items-center gap-2 text-zinc-950 dark:text-zinc-100 font-extrabold">
+                    <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                    <span>{degree}</span>
                   </span>
                   {clinicTagline && (
-                    <>
-                      <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                    <span className="inline-flex items-center gap-2 sm:gap-2.5">
+                      <span className="hidden sm:inline text-zinc-300 dark:text-zinc-700" aria-hidden="true">/</span>
                       <span>{clinicTagline}</span>
-                    </>
+                    </span>
                   )}
                 </div>
               </div>
 
-              {/* Speciality Bento Micro-Cards Grid */}
-              <div className="space-y-3.5 pt-1">
-                <h3 className="text-sm sm:text-base font-bold text-zinc-950 dark:text-white tracking-tight">
-                  {specialityHeading}
+              {/* Specialities: Hairline 1px Wireframe Architectural Grid (Zero Orphan Slots) */}
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400 mb-3">
+                  {specialityHeading.replace(/\s*:\s*$/, "")}
                 </h3>
 
-                {/* 2-Column Responsive Bento Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                  {specialities.map((item, index) => (
-                    <div
-                      key={item.id || index}
-                      className="group/card flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-zinc-50/80 dark:bg-zinc-800/40 border border-zinc-200/70 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-800/90 transition-all duration-200 shadow-2xs hover:shadow-xs"
-                    >
-                      {/* Black/White Minimalist Icon Badge */}
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-2xs mt-0.5 group-hover/card:scale-105 transition-transform">
-                        <Check className="h-3.5 w-3.5 stroke-[2.8]" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 leading-snug">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                  {specialities.map((item, index) => {
+                    const isLastOddItem =
+                      specialities.length % 2 === 1 && index === specialities.length - 1;
+                    return (
+                      <div
+                        key={item.id || index}
+                        className={`group/card bg-white dark:bg-[#111216] p-3.5 sm:p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/90 transition-colors ${
+                          isLastOddItem ? "sm:col-span-2" : ""
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 mb-1.5">
+                          <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#9e0000] dark:text-red-400 shrink-0">
+                            {item.tag || "Clinical Care"}
+                          </span>
+                          <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800/80" aria-hidden="true" />
+                        </div>
+                        <p className="text-sm sm:text-[15px] font-bold text-zinc-950 dark:text-zinc-100 leading-snug tracking-[-0.01em]">
                           {item.title}
                         </p>
-                        <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 leading-normal mt-0.5">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mt-1">
                           {item.subtitle}
                         </p>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Action Area: Hero-Style Appointment Button + Quick Call */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
-                {/* Hero-Style Button (Exact Match to Hero Section CTA) */}
+              {/* Action Area: Height-Matched Boxy CTA + Direct Desk Number */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleBookAppointment}
-                  className="group relative inline-flex items-center font-medium shadow-md transition-all duration-200 select-none hover:scale-[1.02] hover:opacity-95 active:scale-[0.98] cursor-pointer h-12 sm:h-13 pl-6 pr-2.5 gap-4 text-sm sm:text-base justify-between"
+                  className="group relative inline-flex items-center font-semibold transition-all duration-200 select-none hover:opacity-95 active:scale-[0.99] cursor-pointer h-12 pl-5 pr-2 gap-4 text-sm sm:text-[15px] justify-between rounded-[4px]"
                   style={{
                     backgroundColor: btnBg,
                     color: btnTextColor,
-                    borderRadius: btnRadius,
                   }}
                   aria-label={btnText}
                 >
@@ -194,14 +190,14 @@ export function DoctorIntroSection({
                     {btnText}
                   </span>
                   <span
-                    className="shadow-xs flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl transition-transform duration-200 group-hover:translate-x-0.5"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] transition-transform duration-200 group-hover:translate-x-0.5"
                     style={{
                       backgroundColor: btnBadgeBg,
                     }}
                     aria-hidden="true"
                   >
                     <ArrowRight
-                      className="h-4 w-4 stroke-[2.4] transition-colors"
+                      className="h-4 w-4 stroke-[2.4]"
                       style={{
                         color: btnBadgeIconColor,
                       }}
@@ -209,20 +205,17 @@ export function DoctorIntroSection({
                   </span>
                 </button>
 
-                {/* Direct Telephone Consultation Pill */}
                 {showPhone && phone && (
                   <a
                     href={`tel:${phone.replace(/\s+/g, "")}`}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                    className="inline-flex h-12 items-center justify-center sm:justify-start gap-2.5 px-4 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-zinc-50/60 dark:bg-zinc-900/60 text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 hover:border-zinc-950 dark:hover:border-white transition-colors"
                   >
-                    <Phone className="w-3.5 h-3.5 stroke-[2.2]" />
+                    <Phone className="w-3.5 h-3.5 stroke-[2.2] text-[#9e0000] dark:text-red-400 shrink-0" />
                     <span>Call: {phone}</span>
                   </a>
                 )}
               </div>
-
             </div>
-
           </div>
         </div>
       </div>

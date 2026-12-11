@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { requireStaffSession, requireRoleSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 import { getPatientCode } from "@/lib/patient-numbering-store";
@@ -14,6 +15,9 @@ declare global {
 }
 
 export async function GET(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(req.url);
     const search = searchParams.get("search")?.toLowerCase();
@@ -241,6 +245,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const {
@@ -367,88 +374,107 @@ export async function POST(req: NextRequest) {
   }
 }
 
+async function deletePatientsFromStoreAndDb(targetIds: string[]) {
+  let deletedFromDb = 0;
+
+  try {
+    const existingPatients = await prisma.patient.findMany({
+      where: {
+        OR: [{ id: { in: targetIds } }, { phone: { in: targetIds } }],
+      },
+      select: { id: true, firstName: true, lastName: true, phone: true },
+    });
+
+    if (existingPatients.length > 0) {
+      const dbIds = existingPatients.map((p) => p.id);
+      const appointments = await prisma.appointment.findMany({
+        where: { patientId: { in: dbIds } },
+        select: { id: true },
+      });
+      const aptIds = appointments.map((a) => a.id);
+
+      if (aptIds.length > 0) {
+        await prisma.treatmentSession.updateMany({
+          where: { appointmentId: { in: aptIds } },
+          data: { appointmentId: null },
+        });
+
+        await prisma.auditLog.deleteMany({
+          where: { appointmentId: { in: aptIds } },
+        });
+
+        await prisma.appointment.deleteMany({
+          where: { id: { in: aptIds } },
+        });
+      }
+
+      await prisma.auditLog.deleteMany({
+        where: { entityId: { in: dbIds }, entityType: "Patient" },
+      });
+
+      await prisma.treatment.deleteMany({
+        where: { patientId: { in: dbIds } },
+      });
+
+      await prisma.whatsAppConversation.deleteMany({
+        where: { patientId: { in: dbIds } },
+      });
+
+      const deleted = await prisma.patient.deleteMany({
+        where: { id: { in: dbIds } },
+      });
+
+      deletedFromDb = deleted.count;
+    }
+  } catch (dbErr) {
+    console.warn("DB error deleting patients in route.ts:", dbErr);
+  }
+
+  for (const id of targetIds) {
+    inMemoryStore.deletePatient(id);
+  }
+  global.__cachedGlobalPatients = undefined;
+
+  return deletedFromDb;
+}
+
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions).catch(() => null);
-    if (session?.user && session.user.role !== "ADMIN" && session.user.role !== "DOCTOR") {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Forbidden: Only Clinic Owners (Admin) and Doctors are authorized to delete patient records.",
-        },
-        { status: 403 }
-      );
-    }
+    const { errorResponse } = await requireRoleSession(["ADMIN", "DOCTOR"]);
+    if (errorResponse) return errorResponse;
 
     const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-    if (!id) {
+    const singleId = searchParams.get("id");
+
+    let targetIds: string[] = singleId ? [singleId] : [];
+    if (targetIds.length === 0) {
+      try {
+        const body = await req.json();
+        if (Array.isArray(body?.ids)) {
+          targetIds = body.ids.filter((x: unknown): x is string => typeof x === "string" && x.trim().length > 0);
+        }
+      } catch {
+        // No JSON body provided
+      }
+    }
+
+    if (targetIds.length === 0) {
       return NextResponse.json(
-        { success: false, message: "Query parameter 'id' is required." },
+        { success: false, message: "Provide query parameter 'id' or JSON body 'ids: string[]'." },
         { status: 400 }
       );
     }
 
-    let deletedFromDb = false;
-    let patientName = "Patient";
-
-    try {
-      const existing = await prisma.patient.findFirst({
-        where: { OR: [{ id }, { phone: id }] },
-        select: { id: true, firstName: true, lastName: true, phone: true },
-      });
-
-      if (existing) {
-        patientName = `${existing.firstName} ${existing.lastName}`.trim();
-
-        const appointments = await prisma.appointment.findMany({
-          where: { patientId: existing.id },
-          select: { id: true },
-        });
-        const aptIds = appointments.map((a) => a.id);
-
-        if (aptIds.length > 0) {
-          await prisma.treatmentSession.updateMany({
-            where: { appointmentId: { in: aptIds } },
-            data: { appointmentId: null },
-          });
-
-          await prisma.auditLog.deleteMany({
-            where: {
-              OR: [
-                { appointmentId: { in: aptIds } },
-                { entityId: existing.id, entityType: "Patient" },
-              ],
-            },
-          });
-
-          await prisma.appointment.deleteMany({
-            where: { id: { in: aptIds } },
-          });
-        }
-
-        await prisma.treatment.deleteMany({
-          where: { patientId: existing.id },
-        });
-
-        await prisma.patient.delete({
-          where: { id: existing.id },
-        });
-
-        deletedFromDb = true;
-      }
-    } catch (dbErr) {
-      console.warn("DB error deleting patient in route.ts:", dbErr);
-    }
-
-    inMemoryStore.deletePatient(id);
-    // Invalidate global patient cache
-    global.__cachedGlobalPatients = undefined;
+    const deletedFromDb = await deletePatientsFromStoreAndDb(targetIds);
 
     return NextResponse.json({
       success: true,
-      message: `Patient record for "${patientName}" removed successfully.`,
-      deletedId: id,
+      message:
+        targetIds.length === 1
+          ? "Patient record removed successfully."
+          : `${targetIds.length} patient records removed successfully.`,
+      deletedIds: targetIds,
+      deletedCount: targetIds.length,
       deletedFromDb,
     });
   } catch (error: any) {

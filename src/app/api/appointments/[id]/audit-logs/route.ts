@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const appointmentId = params.id;
 

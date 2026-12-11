@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireRoleSession } from "@/lib/api-auth";
 import {
   getPatientNumberingConfig,
   savePatientNumberingConfig,
@@ -7,6 +8,9 @@ import {
 } from "@/lib/patient-numbering-store";
 
 export async function GET() {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const config = getPatientNumberingConfig();
     const nextCode = getNextPatientCode(config);
@@ -36,6 +40,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const {

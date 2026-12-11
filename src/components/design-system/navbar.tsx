@@ -69,9 +69,22 @@ export function Navbar({
   const { openContactModal } = useContactModal();
   const shouldReduceMotion = useReducedMotion();
 
-  // Proactively prefetch all navigation routes on mount so route transitions are instant
+  // Respect slow / data-saver networks: only idle-prefetch nav routes on fast connections (hover/touch prefetch still works)
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (typeof navigator !== "undefined") {
+      const conn = (navigator as any).connection;
+      if (
+        conn &&
+        (conn.saveData ||
+          conn.effectiveType === "slow-2g" ||
+          conn.effectiveType === "2g" ||
+          conn.effectiveType === "3g")
+      ) {
+        return;
+      }
+    }
+
+    const doPrefetch = () => {
       effectiveNavItems.forEach((item) => {
         if (item.href?.startsWith("/")) {
           router.prefetch(item.href);
@@ -82,9 +95,23 @@ export function Navbar({
       router.prefetch("/about");
       if (!hideBlogNav) router.prefetch("/blog");
       router.prefetch("/faq");
-    }, 150);
+    };
 
-    return () => clearTimeout(timer);
+    const w = window as any;
+    let idleId: any = null;
+    let timer: any = null;
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(doPrefetch, { timeout: 3000 });
+    } else {
+      timer = setTimeout(doPrefetch, 2000);
+    }
+
+    return () => {
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timer) clearTimeout(timer);
+    };
   }, [effectiveNavItems, hideBlogNav, router]);
 
   const [themeMode, setThemeMode] = useState<"dark" | "light">(initialThemeMode);

@@ -56,35 +56,56 @@ export function WhatsAppBookingWidget() {
     "Evening (5:00 PM - 8:00 PM)",
   ]);
 
-  // Set default date to tomorrow and fetch live configuration
+  // Set default date to tomorrow and fetch live configuration during idle
   useEffect(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     setPreferredDate(tomorrow.toISOString().split("T")[0]);
 
-    fetch("/api/booking-form/config")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.success && data?.config) {
-          if (data.config.treatments?.length > 0) {
-            setDynamicTreatments(data.config.treatments);
-            setTreatment((prev) =>
-              data.config.treatments.includes(prev)
-                ? prev
-                : data.config.treatments[0]
-            );
+    let cancelled = false;
+    const syncConfig = () => {
+      if (cancelled) return;
+      fetch("/api/booking-form/config")
+        .then((res) => res.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (data?.success && data?.config) {
+            if (data.config.treatments?.length > 0) {
+              setDynamicTreatments(data.config.treatments);
+              setTreatment((prev) =>
+                data.config.treatments.includes(prev)
+                  ? prev
+                  : data.config.treatments[0]
+              );
+            }
+            if (data.config.timeSlots?.length > 0) {
+              setDynamicTimeSlots(data.config.timeSlots);
+              setTimeRange((prev) =>
+                data.config.timeSlots.includes(prev)
+                  ? prev
+                  : data.config.timeSlots[0]
+              );
+            }
           }
-          if (data.config.timeSlots?.length > 0) {
-            setDynamicTimeSlots(data.config.timeSlots);
-            setTimeRange((prev) =>
-              data.config.timeSlots.includes(prev)
-                ? prev
-                : data.config.timeSlots[0]
-            );
-          }
-        }
-      })
-      .catch(() => {});
+        })
+        .catch(() => {});
+    };
+
+    const w = window as any;
+    let idleId: any = null;
+    let timerId: any = null;
+    if (typeof w.requestIdleCallback === "function") {
+      idleId = w.requestIdleCallback(syncConfig, { timeout: 2500 });
+    } else {
+      timerId = setTimeout(syncConfig, 1000);
+    }
+    return () => {
+      cancelled = true;
+      if (idleId && typeof w.cancelIdleCallback === "function") {
+        w.cancelIdleCallback(idleId);
+      }
+      if (timerId) clearTimeout(timerId);
+    };
   }, []);
 
   const { brandConfig } = useClinicTheme();

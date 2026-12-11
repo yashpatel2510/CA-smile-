@@ -7,7 +7,7 @@
   "digitWidth": 5,
   "separator": "Dash ( - )",
   "startingNumber": 1,
-  "currentCounter": 143,
+  "currentCounter": 165,
   "lastYearReset": "2026",
   "patientCodeMap": {
     "cmvksykbd0002ncb10u4tg27i": "CA-0001",
@@ -151,6 +151,28 @@
     "cmvxsudsf00036b9kvo46m571": "00139",
     "cmvxt1f0l000f6b9ksnnd3xrk": "00140",
     "cmvxt2hw5000r6b9k32io4rgm": "00141",
-    "cmvxtfbf20003pr9gk5ztocbz": "00142"
+    "cmvxtfbf20003pr9gk5ztocbz": "00142",
+    "cmvxvp2jm0001ej9bx0shw7wy": "00143",
+    "cmwumjw8i00015xf6xnmev5ud": "00144",
+    "cmwsrr34u0001ylc7vuh7vb8c": "00145",
+    "cmwn6l24w0001pqao7peerq8h": "00146",
+    "cmwxeajst0001736x5dvu5xvc": "00147",
+    "cmx00vx030001blkso9ik6g2s": "00148",
+    "cmx32zy2e0001x9o0bvpb5t5a": "00149",
+    "cmx8h6r9u0001yl8ub6602bjn": "00150",
+    "cmxcrs7hl0001ngby58n3fog0": "00151",
+    "cmxh4kjse0001hz05po2jsoly": "00152",
+    "cmxinpr4p000180rqzww6u72p": "00153",
+    "cmxinqnh8000880rqt2dtnrzh": "00154",
+    "cmxinqp68000d80rqo5zidl14": "00155",
+    "cmxinsd9j000h80rqyzzr1358": "00156",
+    "cmxinsegr000n80rq3dzvwvz0": "00157",
+    "cmxinvuef000t80rqr45c9jrw": "00158",
+    "cmxinvvp7000z80rqquupfzpl": "00159",
+    "cmxinvx0x001580rq8v8a63wq": "00160",
+    "cmxinwcws001b80rqk7ury0ko": "00161",
+    "cmxinwe5v001h80rqj3x5mohm": "00162",
+    "cmxinwfis001n80rqmwkdz50y": "00163",
+    "c3b3ab1ccd6c1be0c97648af7": "00164"
   }
 }

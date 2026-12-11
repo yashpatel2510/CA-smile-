@@ -161,14 +161,16 @@ export function normalizePostgresUrl(raw: string): string {
     url += (url.includes("?") ? "&" : "?") + "sslmode=require";
   }
 
-  // Normalize Supabase pooler: convert 5432 to 6543
-  if (url.includes(".pooler.supabase.com:5432")) {
-    url = url.replace(":5432", ":6543");
-  }
-
-  // Transaction mode pooler on port 6543 requires pgbouncer=true for Prisma prepared statements
+  // Transaction mode pooler on port 6543 requires pgbouncer=true for Prisma prepared statements.
+  // Keep port 5432 (Session pooler) untouched so Prisma can reuse prepared statements (4-5x faster RTT).
   if (url.includes(":6543") && !url.includes("pgbouncer=true")) {
     url += (url.includes("?") ? "&" : "?") + "pgbouncer=true";
+  }
+
+  // Bound session pool connections safely while preserving persistent prepared statements on :5432
+  if (url.includes(".pooler.supabase.com:5432") && !url.includes("connection_limit=")) {
+    const limit = process.env.VERCEL ? 2 : 5;
+    url += (url.includes("?") ? "&" : "?") + `connection_limit=${limit}`;
   }
 
   return url;

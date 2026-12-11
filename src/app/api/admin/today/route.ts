@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
@@ -57,6 +58,9 @@ function saveQueueOrder(dateStr: string, order: string[]) {
  * Fetch all appointments for the specified date (defaults to current local date)
  */
 export async function GET(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(req.url);
     const now = new Date();
@@ -319,6 +323,9 @@ export async function GET(req: NextRequest) {
  * Can use an existing patient or create a new patient
  */
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const {
@@ -527,6 +534,9 @@ export async function POST(req: NextRequest) {
  * Update queue arrival order, status (Waiting, In Chair, Completed), or move patient
  */
 export async function PATCH(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const { action, appointmentId, status, newOrder, date } = body;

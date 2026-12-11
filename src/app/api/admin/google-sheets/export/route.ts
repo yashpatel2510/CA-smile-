@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 import { getReviewsStoreData } from "@/lib/reviews-store";
@@ -6,6 +7,9 @@ import { getReviewsStoreData } from "@/lib/reviews-store";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(req.url);
     const tab = searchParams.get("tab") || "contacts"; // contacts | bookings | feedback | all

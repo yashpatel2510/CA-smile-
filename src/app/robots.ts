@@ -1,35 +1,15 @@
 import { MetadataRoute } from "next";
+import { env } from "@/lib/env";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_APP_URL &&
-    !process.env.NEXT_PUBLIC_APP_URL.includes("localhost") &&
-    !process.env.NEXT_PUBLIC_APP_URL.includes("127.0.0.1") &&
-    !process.env.NEXT_PUBLIC_APP_URL.includes("vercel.app")
-      ? process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "")
-      : "https://www.casmiledentalclinic.com";
+  const baseUrl = env.NEXT_PUBLIC_APP_URL || "https://casmiledantalclinice.example.com";
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/admin",
-          "/admin/",
-          "/api/",
-          "/private/",
-        ],
-      },
-      {
-        userAgent: "Googlebot",
-        allow: "/",
-        disallow: [
-          "/admin",
-          "/admin/",
-          "/api/",
-          "/private/",
-        ],
+        disallow: ["/admin/", "/admin", "/api/"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

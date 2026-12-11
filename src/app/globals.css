@@ -24,6 +24,40 @@
     "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     sans-serif;
   --radius: 0.75rem;
+  --scrollbar-thumb: var(--color-primary-hover);
+  --scrollbar-track: var(--color-background);
+}
+
+html {
+  scroll-padding-top: 6rem;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
+  }
+  html::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--scrollbar-track);
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+  }
 }
 
 body {
@@ -47,19 +81,30 @@ h6 {
   }
 
   /* Sleek custom scrollbar for booking cards and compact containers */
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+  .custom-scrollbar {
+    --custom-scrollbar-thumb: rgba(140, 140, 150, 0.45);
+    --custom-scrollbar-track: transparent;
+    scrollbar-color: var(--custom-scrollbar-thumb) var(--custom-scrollbar-track);
+    scrollbar-width: thin;
   }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(140, 140, 150, 0.3);
-    border-radius: 9999px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(140, 140, 150, 0.5);
+  @supports not (scrollbar-color: auto) {
+    .custom-scrollbar {
+      scrollbar-width: auto;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: var(--custom-scrollbar-track);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--custom-scrollbar-thumb);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(140, 140, 150, 0.65);
+    }
   }
 }
 
@@ -149,4 +194,56 @@ h6 {
   .animate-logo-halo {
     opacity: 0.4 !important;
   }
+}
+
+/* ========================================================================= */
+/* ADMIN PANEL ADAPTIVE OBSIDIAN DARK & LIGHT UI TOKENS                      */
+/* Exempts printable paper sheets (#pharmacy-printable-sheet, etc.)           */
+/* ========================================================================= */
+.admin-ui-root.dark main,
+.admin-ui-root.dark .admin-surface-bg {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+
+.admin-ui-root.dark main .bg-white:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *):not(.print-paper-exempt):not(.print-paper-exempt *) {
+  background-color: #121215 !important;
+}
+
+.admin-ui-root.dark main [class*="bg-slate-50"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *):not(.print-paper-exempt):not(.print-paper-exempt *),
+.admin-ui-root.dark main [class*="bg-slate-100"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *):not(.print-paper-exempt):not(.print-paper-exempt *) {
+  background-color: #18181b !important;
+}
+
+.admin-ui-root.dark main [class*="border-slate-200"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *),
+.admin-ui-root.dark main [class*="border-slate-100"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *) {
+  border-color: #27272a !important;
+}
+
+.admin-ui-root.dark main [class*="text-slate-900"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *),
+.admin-ui-root.dark main [class*="text-slate-800"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *) {
+  color: #f4f4f5 !important;
+}
+
+.admin-ui-root.dark main [class*="text-slate-700"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *),
+.admin-ui-root.dark main [class*="text-slate-600"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *) {
+  color: #d4d4d8 !important;
+}
+
+.admin-ui-root.dark main [class*="text-slate-500"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *),
+.admin-ui-root.dark main [class*="text-slate-400"]:not(#pharmacy-printable-sheet):not(#pharmacy-printable-sheet *):not(#dental-printable-sheet):not(#dental-printable-sheet *) {
+  color: #a1a1aa !important;
+}
+
+.admin-ui-root.dark main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not(#pharmacy-printable-sheet *),
+.admin-ui-root.dark main select:not(#pharmacy-printable-sheet *),
+.admin-ui-root.dark main textarea:not(#pharmacy-printable-sheet *) {
+  background-color: #18181b !important;
+  border-color: #27272a !important;
+  color: #f4f4f5 !important;
+}
+
+.admin-ui-root.dark main input::placeholder,
+.admin-ui-root.dark main textarea::placeholder {
+  color: #71717a !important;
 }

@@ -1,6 +1,8 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { requireStaffSession, requireRoleSession } from "@/lib/api-auth";
 import prisma from "@/lib/prisma";
 import {
   createAppointmentSchema,
@@ -100,6 +102,9 @@ async function getCachedService(serviceName?: string, serviceId?: string) {
 const BOOKING_RATE_LIMIT = { limit: 10, windowMs: 60000 };
 
 export async function GET(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const { searchParams } = new URL(req.url);
 
@@ -545,10 +550,451 @@ export async function POST(req: NextRequest) {
     activeBookingPromises.set(bookingLockKey, lockPromise);
 
     try {
-      const tPreParallel = Date.now();
-      // Parallelize clinic, doctor overlaps, service lookup, and patient lookup in ONE concurrent round-trip
-      let [clinic, overlaps, initialService, matchedPatients] = await Promise.all([
+      const tBeforeLookup = Date.now();
+      let tAfterLookup = tBeforeLookup;
+      let tAfterDedup = tBeforeLookup;
+      let tBeforeAptCreate = tBeforeLookup;
+      let tAfterAptCreate = tBeforeLookup;
+
+      const safeSourceValues = [
+        "MANUAL",
+        "AI_BOOKING",
+        "WHATSAPP",
+        "WEB_FORM",
+        "WEBSITE",
+        "PHONE",
+        "WALK_IN",
+        "ADMIN",
+        "OTHER",
+      ];
+      let fastSafeSource = "MANUAL";
+      if (input.source) {
+        if (input.source === "CLINIC_ADMIN" || input.source === "ADMIN") {
+          fastSafeSource = "ADMIN";
+        } else if (safeSourceValues.includes(input.source as any)) {
+          fastSafeSource = input.source as any;
+        } else {
+          fastSafeSource = "WEB_FORM";
+        }
+      }
+      let fastAppointmentStatus = "CONFIRMED";
+      if (input.status) {
+        fastAppointmentStatus = input.status;
+      } else if (
+        fastSafeSource === "WEB_FORM" ||
+        fastSafeSource === "WEBSITE" ||
+        fastSafeSource === "WHATSAPP"
+      ) {
+        fastAppointmentStatus = "PENDING";
+      }
+
+      const [cachedClinic, cachedInitialService] = await Promise.all([
         getCachedClinic(input.clinicSlug),
+        getCachedService(chosenServiceName, input.serviceId),
+      ]);
+
+      let clinic = cachedClinic;
+      let initialService = cachedInitialService;
+      let existingPatient: any = null;
+      let createdAppointment: any;
+      let safeSource = fastSafeSource;
+      let consolidatedNotes = [
+        input.patientType === "CHILD" && input.guardianName
+          ? `Parent/Guardian: ${input.guardianName}`
+          : null,
+        assignedDoctor ? `Doctor: ${assignedDoctor}` : null,
+        input.sessionNumber
+          ? `Session ${input.sessionNumber}/${input.totalSessions || 1}`
+          : null,
+        input.timeRange ? `Time Slot: ${input.timeRange}` : null,
+        input.contactMethod ? `Contact Via: ${input.contactMethod}` : null,
+        input.notes,
+      ]
+        .filter(Boolean)
+        .join(" | ");
+
+      const useSingleQueryFastPath =
+        Boolean(clinic?.id) &&
+        !input.treatmentId &&
+        !(input.totalSessions && input.totalSessions > 1);
+
+      if (useSingleQueryFastPath) {
+        tAfterLookup = Date.now();
+        tAfterDedup = tAfterLookup;
+        tBeforeAptCreate = tAfterLookup;
+
+        const safePhoneVariants =
+          phoneVariants.length > 0 ? phoneVariants : [input.phone];
+        const safeClinicDoctors =
+          CLINIC_DOCTORS.length > 0 ? CLINIC_DOCTORS : [assignedDoctor];
+        const checkFreeDoc = !forceOverride && !explicitlyRequestedDoctor;
+        const firstLower = resolvedFirstName.trim().toLowerCase();
+        const serviceLower = chosenServiceName.trim().toLowerCase();
+        const newPatientId = `c${crypto.randomBytes(12).toString("hex")}`;
+        const newServiceId = `c${crypto.randomBytes(12).toString("hex")}`;
+        const newAppointmentId = `c${crypto.randomBytes(12).toString("hex")}`;
+        const dupStartMin = new Date(scheduledDate.getTime() - 15 * 60 * 1000);
+        const dupStartMax = new Date(scheduledDate.getTime() + 15 * 60 * 1000);
+        const dupCreatedMin = new Date(Date.now() - 20 * 1000);
+        const guardianNote =
+          input.patientType === "CHILD" && input.guardianName
+            ? `Parent/Guardian: ${input.guardianName}`
+            : null;
+        const sessionNote = input.sessionNumber
+          ? `Session ${input.sessionNumber}/${input.totalSessions || 1}`
+          : null;
+        const timeSlotNote = input.timeRange
+          ? `Time Slot: ${input.timeRange}`
+          : null;
+        const contactNote = input.contactMethod
+          ? `Contact Via: ${input.contactMethod}`
+          : null;
+        const rawNotes = input.notes ? String(input.notes) : null;
+        const cachedServiceId = initialService?.id ?? null;
+        const patientIdInput = input.patientId ?? null;
+
+        try {
+          const cteRows = await prisma.$queryRaw<any[]>`
+            WITH matched_candidates AS (
+              SELECT "id", "clinicId", "firstName", "lastName", "email", "phone",
+                     to_char("createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
+              FROM "Patient"
+              WHERE (
+                (${patientIdInput}::text IS NOT NULL AND "id" = ${patientIdInput}::text)
+                OR "phone" = ANY(${safePhoneVariants}::text[])
+              )
+              ORDER BY
+                CASE WHEN ${patientIdInput}::text IS NOT NULL AND "id" = ${patientIdInput}::text THEN 0
+                     WHEN lower(trim("firstName")) = ${firstLower} THEN 1
+                     ELSE 2 END,
+                "createdAt" DESC
+              LIMIT 5
+            ),
+            picked_patient AS (
+              SELECT m.*
+              FROM matched_candidates m
+              WHERE (
+                (${patientIdInput}::text IS NOT NULL AND m."id" = ${patientIdInput}::text)
+                OR lower(trim(m."firstName")) = ${firstLower}
+                OR (
+                  (SELECT COUNT(*) FROM matched_candidates) = 1
+                  AND (
+                    lower(m."firstName") IN ('valued', 'patient')
+                    OR m."lastName" = 'Patient'
+                  )
+                )
+              )
+              ORDER BY
+                CASE WHEN ${patientIdInput}::text IS NOT NULL AND m."id" = ${patientIdInput}::text THEN 0
+                     WHEN lower(trim(m."firstName")) = ${firstLower} THEN 1
+                     ELSE 2 END
+              LIMIT 1
+            ),
+            recent_dup AS (
+              SELECT a."id", a."clinicId", a."patientId", a."serviceId", a."treatmentId",
+                     to_char(a."startTime", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "startTime",
+                     to_char(a."endTime", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "endTime",
+                     a."status"::text AS "status", a."source"::text AS "source",
+                     a."notes", a."reason", a."patientType", a."childName", a."guardianName",
+                     a."preferredDoctor", a."timeRange", a."contactMethod", a."consentAgreed",
+                     a."paid_amount"::float8 AS "paidAmount", a."total_amount"::float8 AS "totalAmount",
+                     a."payment_status" AS "paymentStatus",
+                     to_char(a."createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt",
+                     to_char(a."updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "updatedAt"
+              FROM "Appointment" a
+              WHERE (
+                a."patientId" IN (SELECT "id" FROM matched_candidates)
+                OR (${patientIdInput}::text IS NOT NULL AND a."patientId" = ${patientIdInput}::text)
+              )
+                AND a."status" NOT IN ('CANCELLED'::"AppointmentStatus", 'DECLINED'::"AppointmentStatus")
+                AND (
+                  (a."startTime" >= ${dupStartMin} AND a."startTime" <= ${dupStartMax})
+                  OR a."createdAt" >= ${dupCreatedMin}
+                )
+              ORDER BY a."createdAt" DESC
+              LIMIT 1
+            ),
+            busy_doctors AS (
+              SELECT DISTINCT lower(a."preferredDoctor") AS doc
+              FROM "Appointment" a
+              WHERE ${checkFreeDoc}::boolean = true
+                AND a."status" NOT IN ('CANCELLED'::"AppointmentStatus", 'DECLINED'::"AppointmentStatus", 'NO_SHOW'::"AppointmentStatus")
+                AND a."startTime" < ${endDate}
+                AND a."endTime" > ${scheduledDate}
+                AND a."preferredDoctor" IS NOT NULL
+            ),
+            chosen_doctor AS (
+              SELECT COALESCE(
+                CASE WHEN ${checkFreeDoc}::boolean THEN (
+                  SELECT d
+                  FROM unnest(${safeClinicDoctors}::text[]) WITH ORDINALITY AS docs(d, ord)
+                  WHERE NOT EXISTS (SELECT 1 FROM busy_doctors b WHERE b.doc = lower(d))
+                  ORDER BY ord
+                  LIMIT 1
+                ) ELSE NULL END,
+                ${assignedDoctor}::text
+              ) AS doctor
+            ),
+            computed_notes AS (
+              SELECT array_to_string(
+                ARRAY_REMOVE(ARRAY[
+                  ${guardianNote}::text,
+                  CASE WHEN (SELECT doctor FROM chosen_doctor) IS NOT NULL THEN 'Doctor: ' || (SELECT doctor FROM chosen_doctor) ELSE NULL END,
+                  ${sessionNote}::text,
+                  ${timeSlotNote}::text,
+                  ${contactNote}::text,
+                  ${rawNotes}::text
+                ], NULL),
+                ' | '
+              ) AS notes
+            ),
+            existing_service AS (
+              SELECT "id", "name", "durationMinutes", "price"::float8 AS "price"
+              FROM "Service"
+              WHERE ${!cachedServiceId}::boolean = true
+                AND lower(trim("name")) = ${serviceLower}
+              LIMIT 1
+            ),
+            ins_service AS (
+              INSERT INTO "Service" ("id", "clinicId", "name", "price", "durationMinutes", "createdAt", "updatedAt")
+              SELECT ${newServiceId}, ${clinic.id}, ${chosenServiceName}, ${Number(input.totalAmount || 0)}::decimal(10,2), ${durationMin}, NOW(), NOW()
+              WHERE ${!cachedServiceId}::boolean = true
+                AND NOT EXISTS (SELECT 1 FROM existing_service)
+                AND NOT EXISTS (SELECT 1 FROM recent_dup)
+              RETURNING "id", "name", "durationMinutes", "price"::float8 AS "price"
+            ),
+            ins_patient AS (
+              INSERT INTO "Patient" ("id", "clinicId", "firstName", "lastName", "email", "phone", "medicalNotes", "createdAt", "updatedAt")
+              SELECT ${newPatientId}, ${clinic.id}, ${resolvedFirstName}, ${resolvedLastName}, ${input.email || null}, ${input.phone},
+                     (SELECT notes FROM computed_notes), NOW(), NOW()
+              WHERE NOT EXISTS (SELECT 1 FROM picked_patient)
+                AND NOT EXISTS (SELECT 1 FROM recent_dup)
+              RETURNING "id", "clinicId", "firstName", "lastName", "email", "phone",
+                        to_char("createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"
+            ),
+            ins_appointment AS (
+              INSERT INTO "Appointment" (
+                "id", "clinicId", "patientId", "serviceId", "startTime", "endTime",
+                "status", "source", "notes", "reason", "patientType", "childName",
+                "guardianName", "preferredDoctor", "timeRange", "contactMethod",
+                "consentAgreed", "paid_amount", "total_amount", "payment_status",
+                "createdAt", "updatedAt"
+              )
+              SELECT
+                ${newAppointmentId},
+                ${clinic.id},
+                COALESCE((SELECT "id" FROM picked_patient), (SELECT "id" FROM ins_patient)),
+                COALESCE(${cachedServiceId}::text, (SELECT "id" FROM existing_service), (SELECT "id" FROM ins_service)),
+                ${scheduledDate},
+                ${endDate},
+                ${fastAppointmentStatus}::"AppointmentStatus",
+                ${fastSafeSource}::"AppointmentSource",
+                (SELECT notes FROM computed_notes),
+                ${input.reason || chosenServiceName},
+                ${input.patientType ?? null},
+                ${input.childName ?? null},
+                ${input.guardianName ?? null},
+                (SELECT doctor FROM chosen_doctor),
+                ${input.timeRange ?? null},
+                ${input.contactMethod || "PHONE"},
+                ${Boolean(input.consentAgreed ?? true)},
+                ${Number(input.paidAmount || 0)}::decimal(10,2),
+                ${Number(input.totalAmount || 0)}::decimal(10,2),
+                ${input.paymentStatus || "PENDING"},
+                NOW(),
+                NOW()
+              WHERE NOT EXISTS (SELECT 1 FROM recent_dup)
+              RETURNING
+                "id", "clinicId", "patientId", "serviceId", "treatmentId",
+                to_char("startTime", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "startTime",
+                to_char("endTime", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "endTime",
+                "status"::text AS "status", "source"::text AS "source",
+                "notes", "reason", "patientType", "childName", "guardianName",
+                "preferredDoctor", "timeRange", "contactMethod", "consentAgreed",
+                "paid_amount"::float8 AS "paidAmount", "total_amount"::float8 AS "totalAmount",
+                "payment_status" AS "paymentStatus",
+                to_char("createdAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt",
+                to_char("updatedAt", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "updatedAt"
+            )
+            SELECT
+              (SELECT row_to_json(d) FROM recent_dup d) AS "duplicateAppointment",
+              (SELECT row_to_json(a) FROM ins_appointment a) AS "createdAppointment",
+              (SELECT row_to_json(p) FROM picked_patient p) AS "existingPatient",
+              (SELECT row_to_json(np) FROM ins_patient np) AS "createdPatient",
+              COALESCE(
+                (SELECT row_to_json(es) FROM existing_service es),
+                (SELECT row_to_json(ns) FROM ins_service ns)
+              ) AS "resolvedService",
+              (SELECT doctor FROM chosen_doctor) AS "assignedDoctor",
+              (SELECT notes FROM computed_notes) AS "consolidatedNotes"
+          `;
+
+          tAfterAptCreate = Date.now();
+          const cteRes = cteRows?.[0];
+
+          if (cteRes?.duplicateAppointment) {
+            const recentDuplicate = cteRes.duplicateAppointment;
+            const dupExistingPatient = cteRes.existingPatient || null;
+            const patientKey =
+              dupExistingPatient?.id || recentDuplicate.patientId || recentDuplicate.id;
+            const patientCode = getPatientCode(
+              patientKey,
+              recentDuplicate.createdAt ? new Date(recentDuplicate.createdAt) : undefined
+            );
+            const tDupDone = Date.now();
+            return NextResponse.json(
+              {
+                success: true,
+                message: "Appointment already scheduled",
+                appointment: {
+                  ...recentDuplicate,
+                  patient: dupExistingPatient || undefined,
+                  service: initialService || cteRes.resolvedService || undefined,
+                  patientName:
+                    `${resolvedFirstName} ${resolvedLastName}`.trim() ||
+                    "Valued Patient",
+                  patientCode,
+                },
+                duplicatePrevented: true,
+              },
+              {
+                status: 200,
+                headers: {
+                  "Server-Timing": `pre;dur=${tBeforeLookup - t0}, lookup;dur=${tAfterLookup - tBeforeLookup}, apt_create;dur=${tAfterAptCreate - tBeforeAptCreate}, total;dur=${tDupDone - t0}`,
+                },
+              }
+            );
+          }
+
+          if (!cteRes?.createdAppointment) {
+            throw new Error("Atomic booking insert returned no appointment row");
+          }
+
+          existingPatient = cteRes.existingPatient || null;
+          const patientObj = existingPatient || cteRes.createdPatient;
+          if (!initialService && cteRes.resolvedService) {
+            initialService = cteRes.resolvedService;
+          }
+          if (cteRes.assignedDoctor) {
+            assignedDoctor = cteRes.assignedDoctor;
+          }
+          if (cteRes.consolidatedNotes) {
+            consolidatedNotes = cteRes.consolidatedNotes;
+          }
+
+          // Upgrade placeholder/incomplete patient details in background without blocking HTTP response
+          if (existingPatient) {
+            const needsUpdate =
+              (resolvedLastName &&
+                existingPatient.lastName !== resolvedLastName &&
+                (existingPatient.lastName === "Patient" || !existingPatient.lastName)) ||
+              (existingPatient.firstName.toLowerCase() !== resolvedFirstName.toLowerCase() &&
+                (existingPatient.firstName.toLowerCase() === "valued" ||
+                  existingPatient.firstName.toLowerCase() === "patient")) ||
+              (input.email && !existingPatient.email);
+
+            if (needsUpdate) {
+              setImmediate(() => {
+                prisma.patient
+                  .update({
+                    where: { id: existingPatient.id },
+                    data: {
+                      firstName:
+                        existingPatient.firstName.toLowerCase() === "valued" ||
+                        existingPatient.firstName.toLowerCase() === "patient"
+                          ? resolvedFirstName
+                          : existingPatient.firstName,
+                      lastName:
+                        resolvedLastName ||
+                        (existingPatient.lastName === "Patient"
+                          ? ""
+                          : existingPatient.lastName),
+                      email: input.email || existingPatient.email,
+                    },
+                  })
+                  .catch(() => {});
+              });
+            }
+          }
+
+          createdAppointment = {
+            ...cteRes.createdAppointment,
+            patient: patientObj,
+            service: initialService,
+          };
+
+          // Log audit entry asynchronously after HTTP flush
+          setImmediate(() => {
+            prisma.auditLog
+              .create({
+                data: {
+                  clinicId: clinic.id,
+                  appointmentId: createdAppointment.id,
+                  action: "APPOINTMENT_REQUESTED",
+                  entityType: "Appointment",
+                  entityId: createdAppointment.id,
+                  performedBy:
+                    fastSafeSource === "ADMIN"
+                      ? "Clinic Admin Desk"
+                      : fastSafeSource === "WHATSAPP"
+                        ? "WhatsApp Inquiry"
+                        : "Online Booking Patient",
+                  details: `Appointment booked for ${chosenServiceName} with ${assignedDoctor} on ${scheduledDate.toISOString()}`,
+                  newValues: {
+                    status: fastAppointmentStatus,
+                    source: fastSafeSource,
+                    doctor: assignedDoctor,
+                    startTime: scheduledDate.toISOString(),
+                  },
+                },
+              })
+              .catch(() => {});
+          });
+        } catch (fastDbErr) {
+          console.error("Prisma atomic booking error:", fastDbErr);
+          const newId = `APT-${Math.floor(100000 + Math.random() * 900000)}`;
+          const fallbackPatId =
+            input.patientId || `PAT-${Math.floor(100 + Math.random() * 900)}`;
+          createdAppointment = {
+            id: newId,
+            patientId: fallbackPatId,
+            startTime: scheduledDate.toISOString(),
+            endTime: endDate.toISOString(),
+            status: fastAppointmentStatus,
+            source: fastSafeSource,
+            notes: consolidatedNotes,
+            reason: input.reason || chosenServiceName,
+            patientType: input.patientType || null,
+            childName: input.childName || null,
+            guardianName: input.guardianName || null,
+            preferredDoctor: assignedDoctor,
+            timeRange: input.timeRange || null,
+            contactMethod: input.contactMethod || "PHONE",
+            consentAgreed: input.consentAgreed ?? true,
+            paidAmount: input.paidAmount || 0,
+            totalAmount: input.totalAmount || 0,
+            paymentStatus: input.paymentStatus || "PENDING",
+            patient: {
+              id: fallbackPatId,
+              firstName: resolvedFirstName,
+              lastName: resolvedLastName,
+              email: input.email || undefined,
+              phone: input.phone,
+            },
+            service: {
+              name: chosenServiceName,
+              durationMinutes: durationMin,
+            },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          inMemoryStore.saveAppointment(createdAppointment);
+        }
+      } else {
+      // Standard fallback path (missing clinic cache or multi-session treatment creation)
+      // Parallelize clinic, doctor overlaps, service lookup, and patient lookup in ONE concurrent round-trip (NO nested joins)
+      let [fallbackClinic, overlaps, fallbackInitialService, matchedPatients] = await Promise.all([
+        clinic ? Promise.resolve(clinic) : getCachedClinic(input.clinicSlug),
         !forceOverride
           ? prisma.appointment
               .findMany({
@@ -567,24 +1013,36 @@ export async function POST(req: NextRequest) {
               })
               .catch(() => [])
           : Promise.resolve([]),
-        getCachedService(chosenServiceName, input.serviceId),
+        initialService ? Promise.resolve(initialService) : getCachedService(chosenServiceName, input.serviceId),
         prisma.patient
           .findMany({
-            where: {
-              phone: { in: phoneVariants },
+            where: input.patientId
+              ? { OR: [{ id: input.patientId }, { phone: { in: phoneVariants } }] }
+              : { phone: { in: phoneVariants } },
+            select: {
+              id: true,
+              clinicId: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              phone: true,
+              createdAt: true,
             },
             take: 5,
           })
           .catch(() => []),
       ]);
+      clinic = fallbackClinic;
+      initialService = fallbackInitialService;
+      tAfterLookup = Date.now();
+      tAfterDedup = tAfterLookup;
+      tBeforeAptCreate = tAfterLookup;
+      tAfterAptCreate = tAfterLookup;
 
-    // 1. Direct match by patientId if provided
-    let existingPatient: any = null;
-    if (input.patientId) {
-      existingPatient = await prisma.patient
-        .findUnique({ where: { id: input.patientId } })
-        .catch(() => null);
-    }
+    // 1. Direct match by patientId if provided (from single concurrent lookup)
+    existingPatient = input.patientId
+      ? (matchedPatients || []).find((p: any) => p.id === input.patientId) || null
+      : null;
 
     // 2. Match existing patient by first name (case-insensitive) from phone match
     if (!existingPatient) {
@@ -609,19 +1067,16 @@ export async function POST(req: NextRequest) {
 
     // -------------------------------------------------------------------------
     // DEDUPLICATION / IDEMPOTENCY GUARD:
-    // If an appointment was already created for this exact patient (or same phone)
-    // within 15 minutes of the requested slot, or created in the last 20 seconds,
-    // return the existing appointment idempotently to prevent duplicate bookings!
+    // Only query appointments if this phone/patientId already exists in DB!
     // -------------------------------------------------------------------------
-    try {
-      const candidatePatientIds = [
-        existingPatient?.id,
-        input.patientId,
-        ...(matchedPatients || []).map((p: any) => p.id),
-      ].filter(Boolean);
+    const candidatePatientIds = [
+      existingPatient?.id,
+      input.patientId,
+      ...(matchedPatients || []).map((p: any) => p.id),
+    ].filter(Boolean);
 
-      // Only perform duplicate check if there are known matching patient IDs
-      if (candidatePatientIds.length > 0) {
+    if (candidatePatientIds.length > 0) {
+      try {
         const recentDuplicate = await prisma.appointment.findFirst({
           where: {
             patientId: { in: candidatePatientIds },
@@ -640,10 +1095,6 @@ export async function POST(req: NextRequest) {
               },
             ],
           },
-          include: {
-            patient: true,
-            service: true,
-          },
           orderBy: { createdAt: "desc" },
         });
 
@@ -651,7 +1102,8 @@ export async function POST(req: NextRequest) {
           console.log(
             `[Deduplication] Prevented duplicate appointment creation for phone ${input.phone}. Returning existing appointment ${recentDuplicate.id}`
           );
-          const patientKey = recentDuplicate.patient?.id || recentDuplicate.patientId || recentDuplicate.id;
+          const patientKey =
+            existingPatient?.id || recentDuplicate.patientId || recentDuplicate.id;
           const patientCode = getPatientCode(patientKey, recentDuplicate.createdAt);
           return NextResponse.json(
             {
@@ -659,7 +1111,11 @@ export async function POST(req: NextRequest) {
               message: "Appointment already scheduled",
               appointment: {
                 ...recentDuplicate,
-                patientName: `${resolvedFirstName} ${resolvedLastName}`.trim() || "Valued Patient",
+                patient: existingPatient || undefined,
+                service: initialService || undefined,
+                patientName:
+                  `${resolvedFirstName} ${resolvedLastName}`.trim() ||
+                  "Valued Patient",
                 patientCode,
               },
               duplicatePrevented: true,
@@ -667,9 +1123,9 @@ export async function POST(req: NextRequest) {
             { status: 200 }
           );
         }
+      } catch (dupErr) {
+        console.warn("Deduplication lookup check failed, continuing:", dupErr);
       }
-    } catch (dupErr) {
-      console.warn("Deduplication lookup check failed, continuing:", dupErr);
     }
 
     // If an existing patient was matched and new details were entered, upgrade their record in background
@@ -711,7 +1167,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const consolidatedNotes = [
+    consolidatedNotes = [
       input.patientType === "CHILD" && input.guardianName
         ? `Parent/Guardian: ${input.guardianName}`
         : null,
@@ -726,41 +1182,8 @@ export async function POST(req: NextRequest) {
       .filter(Boolean)
       .join(" | ");
 
-    const validSources = [
-      "MANUAL",
-      "AI_BOOKING",
-      "WHATSAPP",
-      "WEB_FORM",
-      "WEBSITE",
-      "PHONE",
-      "WALK_IN",
-      "ADMIN",
-      "OTHER",
-    ];
-    let safeSource = "MANUAL";
-    if (input.source) {
-      if (input.source === "CLINIC_ADMIN" || input.source === "ADMIN") {
-        safeSource = "ADMIN";
-      } else if (validSources.includes(input.source as any)) {
-        safeSource = input.source as any;
-      } else {
-        safeSource = "WEB_FORM";
-      }
-    }
-
-    // Determine appropriate status (Web/Contact form defaults to PENDING, Admin defaults to CONFIRMED)
-    let appointmentStatus = "CONFIRMED";
-    if (input.status) {
-      appointmentStatus = input.status;
-    } else if (
-      safeSource === "WEB_FORM" ||
-      safeSource === "WEBSITE" ||
-      safeSource === "WHATSAPP"
-    ) {
-      appointmentStatus = "PENDING";
-    }
-
-    let createdAppointment: any;
+    safeSource = fastSafeSource;
+    const appointmentStatus = fastAppointmentStatus;
 
     try {
       // Treatment connection (Requirement 4)
@@ -815,70 +1238,75 @@ export async function POST(req: NextRequest) {
       }
 
 
-      // Create appointment with direct foreign keys for high-speed insert
-      const appointmentData: any = {
-        clinicId: clinic.id,
-        startTime: scheduledDate,
-        endTime: endDate,
-        status: appointmentStatus,
-        source: safeSource,
-        notes: consolidatedNotes,
-        reason: input.reason || chosenServiceName,
-        patientType: input.patientType || null,
-        childName: input.childName || null,
-        guardianName: input.guardianName || null,
-        preferredDoctor: assignedDoctor,
-        timeRange: input.timeRange || null,
-        contactMethod: input.contactMethod || "PHONE",
-        consentAgreed: input.consentAgreed ?? true,
-        paidAmount: input.paidAmount || 0.0,
-        totalAmount: input.totalAmount || 0.0,
-        paymentStatus: input.paymentStatus || "PENDING",
-      };
-
+      tAfterDedup = Date.now();
+      // Create missing service & patient in parallel with direct FK insert (no slow Prisma nested transaction)
       let serviceId = initialService?.id;
-      if (!serviceId) {
-        const newService = await prisma.service.create({
-          data: {
-            clinicId: clinic.id,
-            name: chosenServiceName,
-            price: input.totalAmount || 0.0,
-            durationMinutes: durationMin,
-          },
-          select: { id: true, name: true, durationMinutes: true, price: true },
-        });
-        initialService = newService;
-        serviceId = newService.id;
-      }
-
       let patientId = existingPatient?.id;
       let patientObj = existingPatient;
 
-      if (!patientId) {
-        patientObj = await prisma.patient.create({
-          data: {
-            clinicId: clinic.id,
-            firstName: resolvedFirstName,
-            lastName: resolvedLastName,
-            email: input.email || null,
-            phone: input.phone,
-            medicalNotes: consolidatedNotes,
-          },
-        });
-        patientId = patientObj.id;
-        existingPatient = patientObj;
+      const [createdService, createdPatient] = await Promise.all([
+        !serviceId
+          ? prisma.service.create({
+              data: {
+                clinicId: clinic.id,
+                name: chosenServiceName,
+                price: input.totalAmount || 0.0,
+                durationMinutes: durationMin,
+              },
+              select: { id: true, name: true, durationMinutes: true, price: true },
+            })
+          : Promise.resolve(null),
+        !patientId
+          ? prisma.patient.create({
+              data: {
+                clinicId: clinic.id,
+                firstName: resolvedFirstName,
+                lastName: resolvedLastName,
+                email: input.email || null,
+                phone: input.phone,
+                medicalNotes: consolidatedNotes,
+              },
+            })
+          : Promise.resolve(null),
+      ]);
+
+      if (createdService) {
+        initialService = createdService;
+        serviceId = createdService.id;
+      }
+      if (createdPatient) {
+        patientObj = createdPatient;
+        patientId = createdPatient.id;
+        existingPatient = createdPatient;
       }
 
-      appointmentData.patientId = patientId;
-      appointmentData.serviceId = serviceId;
-      if (treatmentId) {
-        appointmentData.treatmentId = treatmentId;
-      }
-
+      tBeforeAptCreate = Date.now();
       const rawCreated = await prisma.appointment.create({
-        data: appointmentData,
+        data: {
+          clinicId: clinic.id,
+          patientId,
+          serviceId,
+          ...(treatmentId ? { treatmentId } : {}),
+          startTime: scheduledDate,
+          endTime: endDate,
+          status: appointmentStatus as any,
+          source: safeSource as any,
+          notes: consolidatedNotes,
+          reason: input.reason || chosenServiceName,
+          patientType: input.patientType || null,
+          childName: input.childName || null,
+          guardianName: input.guardianName || null,
+          preferredDoctor: assignedDoctor,
+          timeRange: input.timeRange || null,
+          contactMethod: input.contactMethod || "PHONE",
+          consentAgreed: input.consentAgreed ?? true,
+          paidAmount: input.paidAmount || 0.0,
+          totalAmount: input.totalAmount || 0.0,
+          paymentStatus: input.paymentStatus || "PENDING",
+        },
       });
 
+      tAfterAptCreate = Date.now();
       createdAppointment = {
         ...rawCreated,
         patient: patientObj,
@@ -975,6 +1403,7 @@ export async function POST(req: NextRequest) {
         });
       }
 
+      tAfterAptCreate = Date.now();
       createdAppointment = {
         id: newId,
         patientId,
@@ -1018,6 +1447,7 @@ export async function POST(req: NextRequest) {
       };
 
       inMemoryStore.saveAppointment(createdAppointment);
+    }
     }
 
     const finalPatientName =
@@ -1084,6 +1514,16 @@ export async function POST(req: NextRequest) {
 
       // Invalidate appointment caches immediately so admin/today and appointments views get fresh data
       invalidateAppointmentsCache();
+      const tDone = Date.now();
+      const serverTiming = [
+        `pre;dur=${tBeforeLookup - t0}`,
+        `lookup;dur=${tAfterLookup - tBeforeLookup}`,
+        `dedup;dur=${tAfterDedup - tAfterLookup}`,
+        `pat_svc;dur=${tBeforeAptCreate - tAfterDedup}`,
+        `apt_create;dur=${tAfterAptCreate - tBeforeAptCreate}`,
+        `post;dur=${tDone - tAfterAptCreate}`,
+        `total;dur=${tDone - t0}`,
+      ].join(", ");
 
       return NextResponse.json(
         {
@@ -1091,7 +1531,12 @@ export async function POST(req: NextRequest) {
           message: "Appointment successfully scheduled",
           appointment: createdAppointment,
         },
-        { status: 201 }
+        {
+          status: 201,
+          headers: {
+            "Server-Timing": serverTiming,
+          },
+        }
       );
     } finally {
       releaseLock();
@@ -1110,16 +1555,8 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await getServerSession(authOptions).catch(() => null);
-    if (session?.user && session.user.role !== "ADMIN" && session.user.role !== "DOCTOR") {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Forbidden: Only Clinic Owners (Admin) and Doctors are authorized to delete appointments.",
-        },
-        { status: 403 }
-      );
-    }
+    const { errorResponse } = await requireRoleSession(["ADMIN", "DOCTOR"]);
+    if (errorResponse) return errorResponse;
 
     const { searchParams } = new URL(req.url);
     const queryId = searchParams.get("id");

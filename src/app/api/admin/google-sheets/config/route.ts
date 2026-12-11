@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession, requireRoleSession } from "@/lib/api-auth";
 import {
   getGoogleSheetConfig,
   saveGoogleSheetConfig,
@@ -8,6 +9,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   const config = getGoogleSheetConfig();
   return NextResponse.json({
     success: true,
@@ -17,6 +21,9 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireRoleSession(["ADMIN"]);
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const { webhookUrl, spreadsheetUrl, autoSyncOnBooking } = body;

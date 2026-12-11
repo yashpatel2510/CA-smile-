@@ -6,12 +6,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
   Clock,
   MapPin,
-  Smile,
-  Sparkles,
-  Stethoscope,
 } from "lucide-react";
 import { useClinicTheme } from "@/components/theme/clinic-theme-provider";
 import { useContactModal } from "@/components/public/contact-modal";
@@ -61,11 +57,84 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
   const isDefaultDarkGlassBg =
     !hero.doctorBoxBgColor ||
     hero.doctorBoxBgColor === "rgba(148, 153, 162, 0.92)" ||
-    hero.doctorBoxBgColor === "rgba(15, 23, 42, 0.88)";
+    hero.doctorBoxBgColor === "rgba(15, 23, 42, 0.88)" ||
+    hero.doctorBoxBgColor === "rgba(15, 17, 21, 0.96)";
 
   const resolvedBoxBg = isDefaultDarkGlassBg
-    ? "linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 100%)"
+    ? "rgba(15, 17, 21, 0.96)"
     : hero.doctorBoxBgColor;
+
+  const isLegacyPillRadius =
+    !hero.doctorBoxBorderRadius ||
+    hero.doctorBoxBorderRadius === "20px" ||
+    hero.doctorBoxBorderRadius === "22px" ||
+    hero.doctorBoxBorderRadius === "24px" ||
+    hero.doctorBoxBorderRadius === "9999px";
+
+  const resolvedDoctorBoxRadius = isLegacyPillRadius
+    ? "6px"
+    : hero.doctorBoxBorderRadius;
+
+  const renderDoctorIdentityBox = (compact: boolean) => (
+    <div
+      className={`group relative flex items-center justify-between gap-3 ${
+        compact ? "p-2.5 sm:p-3" : "p-3 sm:p-3.5"
+      } backdrop-blur-md border border-white/15 shadow-[0_14px_32px_rgba(0,0,0,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:border-white/25 w-full`}
+      style={{
+        background: resolvedBoxBg,
+        color: hero.doctorBoxTextColor || "#ffffff",
+        borderRadius: resolvedDoctorBoxRadius,
+      }}
+    >
+      {/* Left: Square-cut clinical portrait & crisp credential stack */}
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        {hero.doctorBoxShowPhoto !== false && (
+          <div className="relative h-12 w-12 sm:h-13 sm:w-13 shrink-0 overflow-hidden rounded-[4px] border border-white/20 bg-zinc-950">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={doctorAvatar}
+              alt={hero.doctorBoxName || "Dr. DEEP A PATEL"}
+              loading="eager"
+              decoding="async"
+              onError={(e) => {
+                const target = e.currentTarget;
+                if (!target.dataset.fallbackApplied) {
+                  target.dataset.fallbackApplied = "true";
+                  target.src = "/images/doctor-avatar-uploaded.jpeg";
+                }
+              }}
+              className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1 text-left">
+          <h4 className="font-heading text-xs sm:text-[15px] font-extrabold leading-tight tracking-[-0.015em] text-white truncate">
+            {hero.doctorBoxName || "Dr. DEEP A PATEL"}
+          </h4>
+
+          {hero.doctorBoxShowRole !== false && hero.doctorBoxRole && (
+            <p className="text-[11px] sm:text-xs font-semibold text-zinc-200 leading-tight truncate mt-0.5">
+              {hero.doctorBoxRole.trim()}
+            </p>
+          )}
+
+          <div className="mt-1.5 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-zinc-400 truncate">
+            <span className="h-1.5 w-1.5 bg-[#b91c1c] shrink-0" aria-hidden="true" />
+            <span className="truncate">BDS (Dental Surgeon)</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Boxy Architectural Clinic Plate */}
+      <div className="shrink-0 pl-3 border-l border-white/12 flex items-center">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-white text-zinc-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.1em] leading-none">
+          <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+          <span>CA Smile</span>
+        </div>
+      </div>
+    </div>
+  );
 
   // Top information row colors and values
   const isDarkBg =
@@ -380,85 +449,16 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.2 }}
-              className="w-full max-w-[360px] mx-auto mt-5 sm:mt-6"
+              className="w-full max-w-[392px] px-4 mx-auto mt-4 sm:mt-6"
               style={{
                 marginTop:
                   hero.doctorBoxMarginTop && hero.doctorBoxMarginTop !== "0px"
                     ? hero.doctorBoxMarginTop
-                    : "22px",
+                    : "18px",
                 marginBottom: hero.doctorBoxMarginBottom || "0px",
               }}
             >
-              <div
-                className="group relative flex items-center justify-between gap-3 p-3 sm:p-3.5 shadow-[0_16px_36px_rgba(0,0,0,0.35)] backdrop-blur-xl border border-white/20 ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-0.5"
-                style={{
-                  background: resolvedBoxBg,
-                  color: hero.doctorBoxTextColor || "#ffffff",
-                  borderRadius: hero.doctorBoxBorderRadius || "22px",
-                }}
-              >
-                {/* Doctor Avatar Thumbnail with Active Beacon */}
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  {hero.doctorBoxShowPhoto !== false && (
-                    <div className="relative shrink-0">
-                      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-emerald-400/50 shadow-md border border-white/25 bg-slate-900">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={doctorAvatar}
-                          alt={hero.doctorBoxName || "Dr. DEEP A PATEL"}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            const target = e.currentTarget;
-                            if (!target.dataset.fallbackApplied) {
-                              target.dataset.fallbackApplied = "true";
-                              target.src = "/images/doctor-avatar-uploaded.jpeg";
-                            }
-                          }}
-                          className="h-full w-full object-cover object-top"
-                        />
-                      </div>
-                      <span
-                        className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center"
-                        title="Available in Clinic"
-                      >
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 border border-slate-900"></span>
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Doctor Text Information */}
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center gap-1">
-                      <h4 className="font-heading text-xs sm:text-sm font-extrabold leading-snug tracking-tight text-white drop-shadow-xs truncate">
-                        {hero.doctorBoxName || "Dr. DEEP A PATEL"}
-                      </h4>
-                      <CheckCircle2 className="h-3 w-3 text-sky-400 shrink-0" />
-                    </div>
-
-                    {hero.doctorBoxShowRole !== false && hero.doctorBoxRole && (
-                      <p className="text-[10px] sm:text-[11px] font-semibold text-emerald-400/95 leading-tight truncate mt-0.5 flex items-center gap-1">
-                        <Sparkles className="h-2.5 w-2.5 text-emerald-400 shrink-0" />
-                        <span>{hero.doctorBoxRole.trim()}</span>
-                      </p>
-                    )}
-
-                    <div className="mt-0.5 flex items-center gap-1 text-[9px] sm:text-[10px] font-medium text-slate-300/85">
-                      <span className="h-1 w-1 rounded-full bg-emerald-400 shrink-0" />
-                      <span>BDS (Dental Surgeon)</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: CA Smile Clinic Badge */}
-                <div className="shrink-0 flex items-center pl-2.5 border-l border-white/15">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold text-emerald-300">
-                    <Smile className="h-3 w-3 text-emerald-400 shrink-0" />
-                    <span>CA Smile</span>
-                  </div>
-                </div>
-              </div>
+              {renderDoctorIdentityBox(true)}
             </motion.div>
           )}
         </div>
@@ -506,7 +506,8 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
               alt={hero.imageAltText || "Dental Care Specialist"}
               width={1920}
               height={1080}
-              loading={isContainerPreview ? "eager" : "lazy"}
+              loading="eager"
+              fetchPriority="high"
               decoding="async"
               onError={(e) => {
                 const target = e.currentTarget;
@@ -744,79 +745,7 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
                 marginBottom: hero.doctorBoxMarginBottom || "0px",
               }}
             >
-              <div
-                className="group relative flex items-center justify-between gap-3.5 sm:gap-4 p-3.5 sm:p-4 shadow-[0_20px_50px_rgba(0,0,0,0.38)] backdrop-blur-xl border border-white/25 ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_25px_60px_rgba(0,0,0,0.48)] w-full"
-                style={{
-                  background: resolvedBoxBg,
-                  color: hero.doctorBoxTextColor || "#ffffff",
-                  borderRadius: hero.doctorBoxBorderRadius || "24px",
-                }}
-              >
-                {/* Left: Avatar with glowing emerald ring & live status pulse */}
-                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-                  {hero.doctorBoxShowPhoto !== false && (
-                    <div className="relative shrink-0">
-                      <div className="relative h-13 w-13 sm:h-14 sm:w-14 overflow-hidden rounded-2xl ring-2 ring-emerald-400/50 shadow-md border border-white/30 bg-slate-900">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={doctorAvatar}
-                          alt={hero.doctorBoxName || "Dr. DEEP A PATEL"}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            const target = e.currentTarget;
-                            if (!target.dataset.fallbackApplied) {
-                              target.dataset.fallbackApplied = "true";
-                              target.src = "/images/doctor-avatar-uploaded.jpeg";
-                            }
-                          }}
-                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      {/* Active In-Clinic Pulse Beacon */}
-                      <span
-                        className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center"
-                        title="Available in Clinic"
-                      >
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border-2 border-slate-900"></span>
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Doctor Text Information */}
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="font-heading text-sm sm:text-base font-extrabold leading-tight tracking-tight text-white drop-shadow-md truncate">
-                        {hero.doctorBoxName || "Dr. DEEP A PATEL"}
-                      </h4>
-                      <span title="Verified Specialist" className="inline-flex items-center">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-sky-400 shrink-0" />
-                      </span>
-                    </div>
-
-                    {hero.doctorBoxShowRole !== false && hero.doctorBoxRole && (
-                      <p className="text-[11px] sm:text-xs font-semibold text-emerald-400/95 leading-tight truncate mt-0.5 flex items-center gap-1">
-                        <Sparkles className="h-3 w-3 text-emerald-400 shrink-0" />
-                        <span>{hero.doctorBoxRole.trim()}</span>
-                      </p>
-                    )}
-
-                    <div className="mt-1 flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium text-slate-300/90 truncate">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400/80 shrink-0" />
-                      <span className="truncate">BDS (Dental Surgeon)</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: CA Smile Clinic Badge */}
-                <div className="shrink-0 flex items-center pl-3 sm:pl-3.5 border-l border-white/15">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] sm:text-xs font-bold text-emerald-300 shadow-2xs tracking-tight">
-                    <Smile className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                    <span>CA Smile</span>
-                  </div>
-                </div>
-              </div>
+              {renderDoctorIdentityBox(false)}
             </motion.div>
           )}
         </div>

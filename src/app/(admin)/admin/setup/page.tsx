@@ -23,6 +23,11 @@ const setupSections: SetupSection[] = [
     category: "CLINIC",
     items: [
       {
+        title: "Customizer (Admin Panel Design & Colors)",
+        href: "/admin/setup/appearance",
+        badge: "Dark / Light",
+      },
+      {
         title: "Clinic Setup",
         href: "/admin/setup/clinic-setup",
       },

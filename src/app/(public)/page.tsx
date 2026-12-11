@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Clock, ArrowRight, Star } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/design-system/hero";
-import { WhyPatientsTrustUs } from "@/components/public/why-patients-trust-us";
-import { WhiteDentalTreatmentShowcase } from "@/components/public/white-dental-treatment-showcase";
 import { TreatmentReviewsShowcase } from "@/components/public/treatment-reviews-showcase";
 import { SectionWrapper } from "@/components/design-system/section-wrapper";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ClinicJsonLd } from "@/components/seo/clinic-json-ld";
 import { getAllPosts, getBlogSectionConfig } from "@/lib/blog";
 import { getTreatmentsStoreData } from "@/lib/treatments-store";
-import { BlogResponsiveShowcase } from "@/components/public/blog-responsive-showcase";
 import { ClinicVideoShowcaseSection } from "@/components/public/clinic-video-showcase-section";
-import { DoctorIntroSection } from "@/components/public/doctor-intro-section";
+
+const WhyPatientsTrustUs = dynamic(
+  () => import("@/components/public/why-patients-trust-us").then((m) => m.WhyPatientsTrustUs)
+);
+const WhiteDentalTreatmentShowcase = dynamic(
+  () =>
+    import("@/components/public/white-dental-treatment-showcase").then(
+      (m) => m.WhiteDentalTreatmentShowcase
+    )
+);
+const DoctorIntroSection = dynamic(
+  () => import("@/components/public/doctor-intro-section").then((m) => m.DoctorIntroSection)
+);
+const BlogResponsiveShowcase = dynamic(
+  () =>
+    import("@/components/public/blog-responsive-showcase").then(
+      (m) => m.BlogResponsiveShowcase
+    )
+);
 
 export const metadata: Metadata = {
   title: {

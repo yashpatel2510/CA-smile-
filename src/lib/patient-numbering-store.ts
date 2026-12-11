@@ -87,15 +87,16 @@ export function savePatientNumberingConfig(
 
   memoryCache = merged;
 
-  try {
-    const dir = path.dirname(CONFIG_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+  const dir = path.dirname(CONFIG_PATH);
+  const payload = JSON.stringify(merged, null, 2);
+  void (async () => {
+    try {
+      await fs.promises.mkdir(dir, { recursive: true });
+      await fs.promises.writeFile(CONFIG_PATH, payload, "utf-8");
+    } catch (err) {
+      console.error("Failed to save patient numbering config to disk:", err);
     }
-    fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Failed to save patient numbering config to disk:", err);
-  }
+  })();
 
   return merged;
 }

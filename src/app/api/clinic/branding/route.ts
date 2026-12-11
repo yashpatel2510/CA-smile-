@@ -7,6 +7,7 @@ import {
   getClinicBrandingConfig,
   updateClinicBrandingConfig,
   resetClinicBrandingConfig,
+  resolveBrandingMediaUrls,
 } from "@/lib/clinic-branding-store";
 import { ClinicBrandConfig, DEFAULT_CLINIC_BRANDING } from "@/types/branding";
 
@@ -60,10 +61,19 @@ async function persistMediaToDatabase(
 let lastBrandingFetch = 0;
 const BRANDING_CACHE_TTL_MS = 60000;
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const isFresh =
+      req.nextUrl.searchParams.get("fresh") === "1" ||
+      req.nextUrl.searchParams.get("fresh") === "true";
+    const cacheHeaders = {
+      "Cache-Control": isFresh
+        ? "no-store, must-revalidate"
+        : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    };
+
     const now = Date.now();
-    if (global.__clinicBrandingCache && now - lastBrandingFetch < BRANDING_CACHE_TTL_MS) {
+    if (!isFresh && global.__clinicBrandingCache && now - lastBrandingFetch < BRANDING_CACHE_TTL_MS) {
       return NextResponse.json(
         {
           success: true,
@@ -71,9 +81,7 @@ export async function GET() {
           branding: global.__clinicBrandingCache,
         },
         {
-          headers: {
-            "Cache-Control": "no-store, must-revalidate",
-          },
+          headers: cacheHeaders,
         }
       );
     }
@@ -166,18 +174,17 @@ export async function GET() {
                 : DEFAULT_CLINIC_BRANDING.whyTrustUsSection!.features,
           },
         };
-        global.__clinicBrandingCache = merged;
+        const resolvedMerged = resolveBrandingMediaUrls(merged);
+        global.__clinicBrandingCache = resolvedMerged;
         lastBrandingFetch = now;
         return NextResponse.json(
           {
             success: true,
             source: "database",
-            branding: merged,
+            branding: resolvedMerged,
           },
           {
-            headers: {
-              "Cache-Control": "no-store, must-revalidate",
-            },
+            headers: cacheHeaders,
           }
         );
       }
@@ -195,9 +202,7 @@ export async function GET() {
         branding,
       },
       {
-        headers: {
-          "Cache-Control": "no-store, must-revalidate",
-        },
+        headers: cacheHeaders,
       }
     );
   } catch (error) {

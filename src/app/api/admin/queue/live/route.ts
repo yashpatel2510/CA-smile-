@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireStaffSession } from "@/lib/api-auth";
 import fs from "fs";
 import path from "path";
 import prisma from "@/lib/prisma";
@@ -191,6 +192,9 @@ export async function GET(req: NextRequest) {
  * Update calling token & broadcast immediately to TV displays
  */
 export async function POST(req: NextRequest) {
+  const { errorResponse } = await requireStaffSession();
+  if (errorResponse) return errorResponse;
+
   try {
     const body = await req.json();
     const now = new Date();

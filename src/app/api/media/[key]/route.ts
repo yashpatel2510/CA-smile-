@@ -22,6 +22,15 @@ export async function GET(
       return new NextResponse("Key required", { status: 400 });
     }
 
+    // Never expose internal JSON configuration/POS stores via public media endpoint
+    const PRIVATE_STORE_KEYS = new Set([
+      "pharmacy_pos_store",
+      "admin_appearance_config",
+    ]);
+    if (PRIVATE_STORE_KEYS.has(key) || key.endsWith(".json")) {
+      return new NextResponse("Forbidden", { status: 403 });
+    }
+
     const ext = path.extname(key).toLowerCase().replace(".", "");
     const mimeMap: Record<string, string> = {
       png: "image/png",
@@ -92,6 +101,10 @@ export async function GET(
       });
 
       if (media && media.data) {
+        // Only serve actual image media from ClinicMedia, never JSON data blobs
+        if (!media.mimeType || !media.mimeType.startsWith("image/")) {
+          return new NextResponse("Forbidden", { status: 403 });
+        }
         // Strip data URI prefix if present
         const base64Data = media.data.replace(/^data:image\/[a-zA-Z0-9+]+;base64,/, "");
         const buffer = Buffer.from(base64Data, "base64");

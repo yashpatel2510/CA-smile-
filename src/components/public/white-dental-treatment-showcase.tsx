@@ -1203,8 +1203,14 @@ export function WhiteDentalTreatmentShowcase({
     initialSettings?.transitionSpeed || "slow"
   );
 
-  // Sync with live admin-managed treatments store
+  // Sync treatments only when initial server props were not provided (avoids wasted 401 calls on public visitors)
   useEffect(() => {
+    if (
+      (Array.isArray(initialTreatments) && initialTreatments.length > 0) ||
+      (Array.isArray(initialDiagnostics) && initialDiagnostics.length > 0)
+    ) {
+      return;
+    }
     let isMounted = true;
     async function loadLiveTreatments() {
       try {

@@ -8,14 +8,29 @@ import React, {
   useEffect,
   useRef,
 } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Sparkles, Clock, ShieldCheck, PhoneCall } from "lucide-react";
-import { CalendarBookingExperience } from "@/components/public/calendar-booking-experience";
+import { X } from "lucide-react";
 import { useClinicTheme } from "@/components/theme/clinic-theme-provider";
 import {
   BookingFormConfig,
   defaultBookingFormConfig,
 } from "@/data/booking-form-config";
+
+const CalendarBookingExperience = dynamic(
+  () =>
+    import("@/components/public/calendar-booking-experience").then(
+      (mod) => mod.CalendarBookingExperience
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[420px] items-center justify-center p-8 text-sm text-slate-500">
+        Loading booking calendar...
+      </div>
+    ),
+  }
+);
 
 interface ContactModalOptions {
   service?: string;

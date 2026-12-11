@@ -47,6 +47,23 @@ export function AboutVideoPlayer({
   const [isMuted, setIsMuted] = useState(activeConfig.startMuted !== false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasEnteredView, setHasEnteredView] = useState(false);
+  const [userActivated, setUserActivated] = useState(false);
+  const [isConstrainedNetwork, setIsConstrainedNetwork] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined") {
+      const conn = (navigator as any).connection;
+      if (conn) {
+        const eff = conn.effectiveType;
+        if (conn.saveData || eff === "slow-2g" || eff === "2g") {
+          setIsConstrainedNetwork(true);
+        }
+      }
+    }
+  }, []);
+
+  const shouldLoadMedia =
+    userActivated || (hasEnteredView && !isConstrainedNetwork);
 
   // Playback quality is configured and controlled directly via the Admin Panel
   const activeQuality = activeConfig.defaultQuality || "hd1080";
@@ -129,6 +146,12 @@ export function AboutVideoPlayer({
   }, [isDirectMp4, postCommand]);
 
   const togglePlayPause = useCallback(() => {
+    if (!shouldLoadMedia) {
+      setUserActivated(true);
+      userPausedRef.current = false;
+      setIsPlaying(true);
+      return;
+    }
     if (isPlaying) {
       userPausedRef.current = true;
       pauseVideo();
@@ -136,7 +159,7 @@ export function AboutVideoPlayer({
       userPausedRef.current = false;
       playVideo();
     }
-  }, [isPlaying, pauseVideo, playVideo]);
+  }, [shouldLoadMedia, isPlaying, pauseVideo, playVideo]);
 
   const toggleMute = () => {
     if (isDirectMp4 && videoElemRef.current) {
@@ -192,10 +215,8 @@ export function AboutVideoPlayer({
     return () => window.removeEventListener("message", handleMessage);
   }, [isDirectMp4, postCommand, enforceQuality]);
 
-  // Autoplay on Scroll (IntersectionObserver)
+  // Lazy-activate media only when near viewport (and respect autoplay setting)
   useEffect(() => {
-    if (!activeConfig.autoplayOnScroll) return;
-
     const container = containerRef.current;
     if (!container) return;
 
@@ -207,6 +228,10 @@ export function AboutVideoPlayer({
 
         if (inView) {
           setHasEnteredView(true);
+        }
+
+        if (!activeConfig.autoplayOnScroll || isConstrainedNetwork) {
+          return;
         }
 
         if (inView && !document.hidden) {
@@ -223,14 +248,15 @@ export function AboutVideoPlayer({
         }
       },
       {
-        threshold: 0.25,
-        rootMargin: "0px 0px 50px 0px",
+        threshold: 0.15,
+        rootMargin: "250px 0px",
       }
     );
 
     observer.observe(container);
 
     const handleVisibilityChange = () => {
+      if (!activeConfig.autoplayOnScroll || isConstrainedNetwork) return;
       if (document.hidden) {
         pauseVideo();
       } else if (inViewRef.current && !userPausedRef.current) {
@@ -244,7 +270,7 @@ export function AboutVideoPlayer({
       observer.disconnect();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [activeConfig.autoplayOnScroll, playVideo, pauseVideo]);
+  }, [activeConfig.autoplayOnScroll, isConstrainedNetwork, playVideo, pauseVideo]);
 
   // Embed URL with highres params, no controls, no captions, no recommendations
   const currentQualityParam =
@@ -267,27 +293,40 @@ export function AboutVideoPlayer({
         {/* 16:9 Aspect Ratio Container with Overflow Hidden */}
         <div className="relative aspect-video w-full overflow-hidden bg-black">
           
-          {isDirectMp4 ? (
-            /* True 1080p Full HD Native Video Player */
+          {!shouldLoadMedia ? (
+            /* Lightweight 30KB poster preview until scrolled into view or clicked */
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src="/videos/clinic-tour-poster.webp"
+              alt={activeConfig.videoTitle || "CA Smile Clinic Tour"}
+              width={1280}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : isDirectMp4 ? (
+            /* Native Video Player loaded only after entering viewport or clicking Play */
             <video
               ref={videoElemRef}
               src={effectiveDirectSrc}
-              poster={hasEnteredView ? "/videos/clinic-tour-poster.webp" : undefined}
+              poster="/videos/clinic-tour-poster.webp"
               muted={isMuted}
               playsInline
               loop
-              preload="none"
-              autoPlay={activeConfig.autoplayOnScroll}
+              preload={userActivated ? "auto" : "metadata"}
+              autoPlay={userActivated || (activeConfig.autoplayOnScroll && !isConstrainedNetwork)}
               className="absolute inset-0 h-full w-full object-cover"
               onPlay={() => setIsPlaying(true)}
               onPause={() => setIsPlaying(false)}
             />
           ) : (
-            /* YouTube Player with Direct 1:1 Sharp Scaling */
+            /* YouTube Player loaded only after entering viewport or clicking Play */
             <div className="absolute inset-0 overflow-hidden flex items-center justify-center">
               <iframe
                 ref={iframeRef}
                 src={embedUrl}
+                loading="lazy"
                 title="CA Smile Clinic Tour & Experience"
                 className="border-0 pointer-events-none transition-opacity duration-500 origin-center absolute inset-0 w-full h-full"
                 style={{ opacity: isLoaded ? 1 : 0 }}

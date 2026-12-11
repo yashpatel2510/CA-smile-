@@ -2,30 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { inMemoryStore } from "@/lib/in-memory-store";
 import { env } from "@/lib/env";
+import { requireCronOrAdmin } from "@/lib/api-auth";
 import { sendEmail } from "@/lib/email";
 import { renderAppointmentReminderEmail } from "@/lib/email-templates";
 
 export async function GET(req: NextRequest) {
   try {
-    const authHeader = req.headers.get("authorization");
     const { searchParams } = new URL(req.url);
     const force = searchParams.get("force") === "true";
     const dryRun = searchParams.get("dryRun") === "true";
 
-    // Validate Cron authorization if CRON_SECRET is configured
-    const cronSecret = process.env.CRON_SECRET || env.CRON_SECRET;
-    const isAuthorized =
-      !cronSecret ||
-      authHeader === `Bearer ${cronSecret}` ||
-      env.isDevelopment ||
-      force;
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized cron execution" },
-        { status: 401 }
-      );
-    }
+    const { errorResponse } = await requireCronOrAdmin(req);
+    if (errorResponse) return errorResponse;
 
     const now = new Date();
     // Default 24-hour reminder window: between 23 and 25 hours from right now

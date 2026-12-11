@@ -1,28 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { requireCronOrAdmin } from "@/lib/api-auth";
 import { getStorageRetentionConfig } from "@/lib/storage-retention-store";
 import { checkMainDatabaseHealth } from "@/lib/database/health";
 import { executeArchiveAndCleanup } from "@/lib/database/archive-engine";
 
 export async function GET(req: NextRequest) {
   try {
-    const authHeader = req.headers.get("authorization");
     const { searchParams } = new URL(req.url);
     const force = searchParams.get("force") === "true";
 
-    const cronSecret = process.env.CRON_SECRET || env.CRON_SECRET;
-    const isAuthorized =
-      !cronSecret ||
-      authHeader === `Bearer ${cronSecret}` ||
-      env.isDevelopment ||
-      force;
-
-    if (!isAuthorized) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized cron execution" },
-        { status: 401 }
-      );
-    }
+    const { errorResponse } = await requireCronOrAdmin(req);
+    if (errorResponse) return errorResponse;
 
     const config = getStorageRetentionConfig();
     const mainDb = await checkMainDatabaseHealth();
