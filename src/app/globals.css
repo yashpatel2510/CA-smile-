@@ -247,3 +247,83 @@ h6 {
 .admin-ui-root.dark main textarea::placeholder {
   color: #71717a !important;
 }
+
+/* ========================================================================= */
+/* ADMIN PANEL BOXY ARCHITECTURAL PATTERN SYSTEM                             */
+/* Sharp 6px/4px/3px geometry, crisp hairline borders & flat elevation       */
+/* Exempts printable paper sheets & live public-website preview canvases     */
+/* ========================================================================= */
+.admin-ui-root {
+  --radius: 4px;
+}
+
+.admin-ui-root [class*="rounded-3xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-2xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[24px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[20px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[18px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[16px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-radius: 6px !important;
+}
+
+.admin-ui-root [class*="rounded-xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-lg"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-md"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[14px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[12px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-[10px]"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-radius: 4px !important;
+}
+
+.admin-ui-root [class*="rounded-t-2xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-t-xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-t-lg"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
+}
+
+.admin-ui-root [class*="rounded-b-2xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-b-xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-b-lg"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+}
+
+.admin-ui-root [class*="rounded-l-2xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-l-xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-l-lg"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-top-left-radius: 4px !important;
+  border-bottom-left-radius: 4px !important;
+}
+
+.admin-ui-root [class*="rounded-r-2xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-r-xl"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-r-lg"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-top-right-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+}
+
+.admin-ui-root [class*="rounded-full"]:not(input[type="radio"]):not(.animate-spin):not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *),
+.admin-ui-root [class*="rounded-t-full"]:not(#pharmacy-printable-sheet, #pharmacy-printable-sheet *, #dental-printable-sheet, #dental-printable-sheet *, .print-paper-exempt, .print-paper-exempt *, .admin-preview-exempt, .admin-preview-exempt *) {
+  border-radius: 3px !important;
+}
+
+.admin-ui-root [class*="after:rounded-full"]:not(.admin-preview-exempt, .admin-preview-exempt *)::after {
+  border-radius: 2px !important;
+}
+
+/* Crisp flat architectural elevation instead of fuzzy blurred drop shadows */
+.admin-ui-root main [class*="shadow-sm"]:not(.admin-preview-exempt, .admin-preview-exempt *, #pharmacy-printable-sheet, #dental-printable-sheet),
+.admin-ui-root main [class*="shadow-md"]:not(.fixed, .fixed *, .admin-preview-exempt, .admin-preview-exempt *, #pharmacy-printable-sheet, #dental-printable-sheet) {
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.05) !important;
+}
+
+.admin-ui-root.dark main [class*="shadow-sm"]:not(.admin-preview-exempt, .admin-preview-exempt *, #pharmacy-printable-sheet, #dental-printable-sheet),
+.admin-ui-root.dark main [class*="shadow-md"]:not(.fixed, .fixed *, .admin-preview-exempt, .admin-preview-exempt *, #pharmacy-printable-sheet, #dental-printable-sheet) {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+.admin-ui-root :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--admin-accent, #18181b);
+  outline-offset: 2px;
+}

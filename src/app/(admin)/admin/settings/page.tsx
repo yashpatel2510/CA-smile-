@@ -1101,7 +1101,7 @@ export default function AdminSettingsPage() {
         {/* Live Preview Canvas Container with Hero Image containing Navbar Background */}
         <CardContent className="bg-zinc-200/60 dark:bg-zinc-950/70 p-4 sm:p-8 flex justify-center">
           <div
-            className={`relative w-full overflow-hidden rounded-2xl border border-zinc-300 shadow-xl transition-all duration-300 dark:border-zinc-800 ${
+            className={`admin-preview-exempt relative w-full overflow-hidden rounded-2xl border border-zinc-300 shadow-xl transition-all duration-300 dark:border-zinc-800 ${
               previewDevice === "mobile"
                 ? "max-w-[390px] border-4 border-zinc-700/80 rounded-[32px]"
                 : previewDevice === "tablet"

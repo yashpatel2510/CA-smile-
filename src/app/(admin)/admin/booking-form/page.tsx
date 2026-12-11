@@ -2142,7 +2142,7 @@ export default function AdminBookingFormBuilderPage() {
 
             {/* Realistic Preview Container matching /contact page */}
             <div
-              className={`rounded-2xl p-4 sm:p-6 transition-colors duration-200 ${
+              className={`admin-preview-exempt rounded-2xl p-4 sm:p-6 transition-colors duration-200 ${
                 config.themeMode === "light" ? "bg-[#e2e8f0]" : "bg-[#0c0d0f]"
               }`}
             >

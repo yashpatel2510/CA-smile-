@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, Palette, Save, SlidersHorizontal, Type, X } from "lucide-react";
+import { Check, Palette, PenTool, Save, SlidersHorizontal, Type, X } from "lucide-react";
 import {
   PharmacyInvoiceTemplate,
   PharmacyPaperSize,
@@ -20,6 +20,8 @@ interface InvoiceCustomizerDrawerProps {
   onChangePrintMode: (mode: PharmacyPrintMode) => void;
   onSaveDefaults: () => void;
   saving: boolean;
+  onOpenSignatureModal?: () => void;
+  effectiveSignatureUrl?: string;
 }
 
 const TEMPLATES: {
@@ -55,6 +57,8 @@ export function InvoiceCustomizerDrawer({
   onChangePrintMode,
   onSaveDefaults,
   saving,
+  onOpenSignatureModal,
+  effectiveSignatureUrl,
 }: InvoiceCustomizerDrawerProps) {
   if (!isOpen) return null;
 
@@ -74,6 +78,7 @@ export function InvoiceCustomizerDrawer({
     { key: "showPaymentStatus", label: "Payment Status & Mode" },
     { key: "showRoundOff", label: "Round-Off Line" },
     { key: "showDoctorSignature", label: "Doctor Signature Line" },
+    { key: "showOutsideMedicines", label: "Buy Outside / Chemist Section" },
     { key: "showCareInstructions", label: "Post-Op Care Tip Box" },
     { key: "showFooter", label: "Bottom Footer Banner" },
     { key: "showWhatsappQr", label: "Scannable WhatsApp QR" },
@@ -402,8 +407,55 @@ export function InvoiceCustomizerDrawer({
                   onChange={(e) =>
                     onChangeSettings({ footerSubtext: e.target.value })
                   }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-1.5 text-xs"
+                  className="w-full rounded-[4px] border border-slate-200 px-3 py-1.5 text-xs"
                 />
+              </div>
+
+              {/* Doctor E-Signature */}
+              <div className="rounded-[4px] border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">Doctor E-Signature</div>
+                    <div className="text-[10.5px] text-slate-500">
+                      Draw, type cursive, or upload stamp image
+                    </div>
+                  </div>
+                  {onOpenSignatureModal && (
+                    <button
+                      type="button"
+                      onClick={onOpenSignatureModal}
+                      className="inline-flex items-center gap-1 rounded-[4px] bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800"
+                    >
+                      <PenTool className="h-3 w-3" />
+                      <span>{(effectiveSignatureUrl ?? settings.signatureUrl) ? "Change" : "Add Sign"}</span>
+                    </button>
+                  )}
+                </div>
+
+                {(effectiveSignatureUrl ?? settings.signatureUrl) && (
+                  <div className="rounded-[4px] border border-slate-200 bg-white p-2 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={effectiveSignatureUrl ?? settings.signatureUrl}
+                      alt="Doctor E-Signature"
+                      className="max-h-14 max-w-full object-contain"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
+                    Signatory Label
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.signatureLabel || "Authorized Signatory"}
+                    onChange={(e) =>
+                      onChangeSettings({ signatureLabel: e.target.value })
+                    }
+                    className="w-full rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                  />
+                </div>
               </div>
             </div>
           </section>

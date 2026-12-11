@@ -8,6 +8,7 @@ import {
   DEFAULT_PHARMACY_SETTINGS,
   PharmacyStoreData,
 } from "@/types/pharmacy";
+import { syncMedicineBatchSummary } from "@/lib/pharmacy/pharmacy-inventory";
 
 const PHARMACY_FILE_PATH = path.join(process.cwd(), "src", "data", "pharmacy-pos-data.json");
 
@@ -47,6 +48,7 @@ function buildSeededStore(): PharmacyStoreData {
     medicines: DEFAULT_PHARMACY_MEDICINES,
     rxKits: DEFAULT_PHARMACY_RX_KITS,
     invoices: [],
+    stockMovements: [],
   };
 }
 
@@ -70,9 +72,14 @@ function normalizeStoreData(raw: any): PharmacyStoreData {
       ...seed.settings,
       ...(raw?.settings || {}),
     },
-    medicines: Array.isArray(raw?.medicines) ? raw.medicines : seed.medicines,
+    medicines: (Array.isArray(raw?.medicines) ? raw.medicines : seed.medicines).map((m: any) =>
+      syncMedicineBatchSummary(m)
+    ),
     rxKits: rawKits,
     invoices: Array.isArray(raw?.invoices) ? raw.invoices : [],
+    stockMovements: Array.isArray(raw?.stockMovements)
+      ? raw.stockMovements.slice(0, 1000)
+      : [],
   };
 }
 

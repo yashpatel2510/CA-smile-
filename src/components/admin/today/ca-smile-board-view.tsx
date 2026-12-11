@@ -640,7 +640,7 @@ export function CASmileBoardView() {
         <div>
           <div className="flex items-center gap-2.5">
             {/* CA Smile Brand Logo */}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200/90 bg-white p-1 shadow-sm shadow-slate-200/60 dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[4px] border border-slate-200/90 bg-white p-1 dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/ca-smile-logo-light.png"
@@ -660,12 +660,12 @@ export function CASmileBoardView() {
                   CA Smile
                 </h1>
                 <DatabaseStatusBadge size="sm" />
-                <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-[#1e3a8a] text-white px-2 py-0.5 text-[10px] font-bold border border-blue-400 shadow-2xs">
-                  <span className="h-1.5 w-1.5 rounded-full bg-blue-300" />
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#1e3a8a] text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-blue-400">
+                  <span className="h-1.5 w-1.5 rounded-[1px] bg-blue-300" />
                   Rescheduled
                 </span>
-                <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-[#7e22ce] text-white px-2 py-0.5 text-[10px] font-bold border border-purple-400 shadow-2xs">
-                  <span className="h-1.5 w-1.5 rounded-full bg-purple-300" />
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#7e22ce] text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-purple-400">
+                  <span className="h-1.5 w-1.5 rounded-[1px] bg-purple-300" />
                   Follow-Up
                 </span>
               </div>

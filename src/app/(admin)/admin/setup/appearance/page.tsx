@@ -46,7 +46,7 @@ export default function AdminAppearanceSetupPage() {
           <button
             type="button"
             onClick={() => updateAppearance(DEFAULT_ADMIN_APPEARANCE, true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-brand-border bg-brand-surface px-3 py-2 text-xs font-semibold text-brand-text hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-brand-border bg-brand-surface px-3 py-2 text-xs font-bold text-brand-text hover:opacity-90"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -56,7 +56,7 @@ export default function AdminAppearanceSetupPage() {
             disabled={isSavingTheme}
             onClick={handleSave}
             style={{ backgroundColor: accentColor, color: "#ffffff" }}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold shadow-sm transition-opacity disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-[4px] px-4 py-2 text-xs font-bold transition-opacity disabled:opacity-60"
           >
             {savedNotice ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
             <span>{savedNotice ? "Saved!" : isSavingTheme ? "Saving..." : "Save Appearance"}</span>
@@ -65,9 +65,9 @@ export default function AdminAppearanceSetupPage() {
       </div>
 
       {/* 1. Dark / Light Mode Cards */}
-      <section className="rounded-2xl border border-brand-border bg-brand-surface p-5 space-y-4">
+      <section className="rounded-[6px] border border-brand-border bg-brand-surface p-5 space-y-4">
         <div>
-          <h2 className="text-sm font-bold text-brand-text">Color Mode</h2>
+          <h2 className="text-sm font-extrabold uppercase tracking-wider text-brand-text">Color Mode</h2>
           <p className="text-xs text-brand-muted">
             Choose Dark Mode (Obsidian Studio) or Light Mode (Clean Crisp) for the admin workspace.
           </p>
@@ -77,7 +77,7 @@ export default function AdminAppearanceSetupPage() {
           <button
             type="button"
             onClick={() => updateAppearance({ colorMode: "dark" }, true)}
-            className={`group rounded-2xl border p-4 text-left transition-all ${
+            className={`group rounded-[4px] border p-4 text-left transition-all ${
               isDark
                 ? "border-emerald-500 ring-2 ring-emerald-500/20 bg-zinc-950 text-white"
                 : "border-brand-border bg-zinc-950 text-white opacity-80 hover:opacity-100"
@@ -89,19 +89,19 @@ export default function AdminAppearanceSetupPage() {
                 <span className="text-sm font-bold">Dark Mode (Obsidian)</span>
               </div>
               {isDark && (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-emerald-500 text-white">
                   <Check className="h-3 w-3" />
                 </span>
               )}
             </div>
-            <div className="rounded-xl border border-zinc-800 bg-[#121215] p-3 space-y-2">
+            <div className="rounded-[4px] border border-zinc-800 bg-[#121215] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] text-zinc-400">
                 <span>Revenue</span>
                 <span className="text-emerald-400 font-semibold">+8.0%</span>
               </div>
               <div className="text-base font-bold text-white">$30,240</div>
-              <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
-                <div className="h-full w-2/3 rounded-full bg-zinc-300" />
+              <div className="h-1.5 w-full rounded-[2px] bg-zinc-800 overflow-hidden">
+                <div className="h-full w-2/3 rounded-[2px] bg-zinc-300" />
               </div>
             </div>
           </button>
@@ -109,7 +109,7 @@ export default function AdminAppearanceSetupPage() {
           <button
             type="button"
             onClick={() => updateAppearance({ colorMode: "light" }, true)}
-            className={`group rounded-2xl border p-4 text-left transition-all ${
+            className={`group rounded-[4px] border p-4 text-left transition-all ${
               !isDark
                 ? "border-teal-600 ring-2 ring-teal-500/20 bg-zinc-100 text-zinc-900"
                 : "border-brand-border bg-zinc-100 text-zinc-900 opacity-85 hover:opacity-100"
@@ -121,19 +121,19 @@ export default function AdminAppearanceSetupPage() {
                 <span className="text-sm font-bold text-zinc-900">Light Mode (Crisp)</span>
               </div>
               {!isDark && (
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-teal-600 text-white">
                   <Check className="h-3 w-3" />
                 </span>
               )}
             </div>
-            <div className="rounded-xl border border-zinc-200 bg-white p-3 space-y-2">
+            <div className="rounded-[4px] border border-zinc-200 bg-white p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] text-zinc-500">
                 <span>Revenue</span>
                 <span className="text-emerald-600 font-semibold">+8.0%</span>
               </div>
               <div className="text-base font-bold text-zinc-900">$30,240</div>
-              <div className="h-1.5 w-full rounded-full bg-zinc-100 overflow-hidden">
-                <div className="h-full w-2/3 rounded-full bg-zinc-900" />
+              <div className="h-1.5 w-full rounded-[2px] bg-zinc-100 overflow-hidden">
+                <div className="h-full w-2/3 rounded-[2px] bg-zinc-900" />
               </div>
             </div>
           </button>
@@ -141,7 +141,7 @@ export default function AdminAppearanceSetupPage() {
       </section>
 
       {/* 2. Color Palettes & Custom Accent */}
-      <section className="rounded-2xl border border-brand-border bg-brand-surface p-5 space-y-4">
+      <section className="rounded-[6px] border border-brand-border bg-brand-surface p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-brand-text flex items-center gap-2">
@@ -177,14 +177,14 @@ export default function AdminAppearanceSetupPage() {
                 onClick={() =>
                   updateAppearance({ paletteId: preset.id, customAccentHex: "" }, true)
                 }
-                className={`flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all ${
+                className={`flex items-start gap-3 rounded-[4px] border p-3.5 text-left transition-all ${
                   active
                     ? "border-teal-500 ring-1 ring-teal-500/30 bg-brand-background"
                     : "border-brand-border hover:bg-brand-background/60"
                 }`}
               >
                 <span
-                  className="mt-0.5 h-5 w-5 rounded-full shrink-0 border border-white/20 shadow-xs"
+                  className="mt-0.5 h-5 w-5 rounded-[3px] shrink-0 border border-white/20"
                   style={{ backgroundColor: preset.accentHex }}
                 />
                 <div className="min-w-0 flex-1">
@@ -205,8 +205,8 @@ export default function AdminAppearanceSetupPage() {
       </section>
 
       {/* 3. Layout Density */}
-      <section className="rounded-2xl border border-brand-border bg-brand-surface p-5 space-y-4">
-        <h2 className="text-sm font-bold text-brand-text">Layout Preferences</h2>
+      <section className="rounded-[6px] border border-brand-border bg-brand-surface p-5 space-y-4">
+        <h2 className="text-sm font-extrabold uppercase tracking-wider text-brand-text">Layout Preferences</h2>
 
         <div className="max-w-sm">
           <label className="block text-xs font-semibold text-brand-muted mb-1.5">
@@ -218,7 +218,7 @@ export default function AdminAppearanceSetupPage() {
                 key={d}
                 type="button"
                 onClick={() => updateAppearance({ density: d }, true)}
-                className={`rounded-xl border px-3 py-2 text-xs font-bold capitalize transition-colors ${
+                className={`rounded-[4px] border px-3 py-2 text-xs font-bold capitalize transition-colors ${
                   appearance.density === d
                     ? "border-teal-500 bg-teal-500/10 text-brand-text"
                     : "border-brand-border text-brand-muted hover:text-brand-text"

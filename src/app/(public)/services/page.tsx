@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { getTreatmentsStoreData } from "@/lib/treatments-store";
 
 const WhiteDentalTreatmentShowcase = dynamic(
@@ -25,8 +26,6 @@ export const metadata: Metadata = {
 };
 
 export const revalidate = 60;
-
-import Link from "next/link";
 
 export default function ServicesPage() {
   const store = getTreatmentsStoreData();
@@ -79,22 +78,22 @@ export default function ServicesPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {/* Top Breadcrumb Navigation */}
+      {/* Top Boxy Breadcrumb Bar */}
       <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 pt-8 sm:pt-10">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-xs text-zinc-500 font-medium"
+          className="inline-flex items-center gap-2 rounded-[4px] border border-zinc-200 bg-zinc-50 px-3.5 py-2 text-xs font-mono text-zinc-500"
         >
-          <Link href="/" className="hover:text-black transition-colors">
+          <Link href="/" className="hover:text-zinc-950 transition-colors">
             Home
           </Link>
           <span>/</span>
-          <span className="text-zinc-900 font-semibold">Services &amp; Diagnostics</span>
+          <span className="text-zinc-950 font-bold">Services &amp; Diagnostics</span>
         </nav>
       </div>
 
@@ -106,8 +105,9 @@ export default function ServicesPage() {
         initialShowDiagnostics={showDiagnostics}
         initialSettings={store.settings}
         allOpen={true}
+        headingLevel="h1"
       />
-    </main>
+    </div>
   );
 }
 

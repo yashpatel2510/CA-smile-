@@ -268,26 +268,37 @@ export function AdminSidebar() {
       >
         <div className="flex h-full w-64 flex-col justify-between">
           <div className="flex-1 overflow-y-auto">
-            {/* Compact Top Logo + Collapse Toggle */}
-            <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2">
+            {/* Compact Top Boxy Logo + Collapse Toggle */}
+            <div
+              className={`px-4 pt-4 pb-3 mb-3 flex items-center justify-between gap-2 border-b ${
+                isDark ? "border-zinc-800/90" : "border-zinc-200"
+              }`}
+            >
               <Link
                 href="/admin/today"
                 onClick={() => setMobileOpen(false)}
                 className="group flex items-center gap-2.5 min-w-0"
               >
-                <ClinicLogo size="sm" />
+                <div
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border p-1 ${
+                    isDark
+                      ? "border-zinc-800 bg-zinc-900"
+                      : "border-zinc-200 bg-zinc-50"
+                  }`}
+                >
+                  <ClinicLogo size="sm" />
+                </div>
                 <div className="min-w-0">
-                  <div className="font-heading text-sm font-bold truncate">
+                  <div className="font-heading text-sm font-extrabold tracking-tight truncate">
                     {brandConfig?.logo?.clinicDisplayName || "CA Smile"}
                   </div>
-                  <div
-                    className={`text-[11px] truncate ${
-                      isDark ? "text-zinc-500" : "text-zinc-500"
-                    }`}
-                  >
-                    {isAdmin
-                      ? "Owner Portal"
-                      : userPermissions.role.replace(/_/g, " ").toLowerCase()}
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500 truncate">
+                    <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      {isAdmin
+                        ? "Owner Portal"
+                        : userPermissions.role.replace(/_/g, " ")}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -300,17 +311,17 @@ export function AdminSidebar() {
                 }}
                 title="Hide sidebar (Cmd/Ctrl + B)"
                 aria-label="Hide sidebar"
-                className={`inline-flex items-center justify-center h-8 w-8 shrink-0 rounded-lg border transition-colors cursor-pointer ${
+                className={`inline-flex items-center justify-center h-8 w-8 shrink-0 rounded-[4px] border transition-colors cursor-pointer ${
                   isDark
-                    ? "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:text-white hover:bg-zinc-800"
-                    : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
+                    ? "border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:border-zinc-600 hover:text-white hover:bg-zinc-800"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-600 hover:border-zinc-950 hover:text-zinc-950 hover:bg-zinc-100"
                 }`}
               >
                 <PanelLeftClose className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Sidebar Quick Search (Search... Cmd+K) */}
+            {/* Sidebar Boxy Quick Search (Search... Cmd+K) */}
             <div className="px-3 pb-3">
               <div className="relative">
                 <Search
@@ -324,15 +335,17 @@ export function AdminSidebar() {
                   value={navSearch}
                   onChange={(e) => setNavSearch(e.target.value)}
                   placeholder="Search..."
-                  className={`w-full rounded-lg border py-1.5 pl-8 pr-11 text-xs focus:outline-none transition-colors ${
+                  className={`w-full rounded-[4px] border py-1.5 pl-8 pr-11 text-xs focus:outline-none transition-colors ${
                     isDark
-                      ? "border-zinc-800 bg-[#141418] text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-600"
-                      : "border-zinc-200 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-400"
+                      ? "border-zinc-800 bg-[#141418] text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-500"
+                      : "border-zinc-200 bg-zinc-50 text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-950"
                   }`}
                 />
                 <span
-                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-[10px] font-mono ${
-                    isDark ? "bg-zinc-800 text-zinc-400" : "bg-zinc-200/80 text-zinc-500"
+                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[2px] border px-1.5 py-0.5 text-[10px] font-mono ${
+                    isDark
+                      ? "border-zinc-700 bg-zinc-800 text-zinc-400"
+                      : "border-zinc-200 bg-white text-zinc-500"
                   }`}
                 >
                   ⌘K
@@ -341,13 +354,20 @@ export function AdminSidebar() {
             </div>
 
             {/* Operational Navigation */}
-            <nav className="space-y-0.5 px-3 pb-4">
-              <div
-                className={`px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-wider ${
-                  isDark ? "text-zinc-500" : "text-zinc-400"
-                }`}
-              >
-                Platform
+            <nav className="space-y-1 px-3 pb-4">
+              <div className="flex items-center gap-2 px-1.5 pb-1.5">
+                <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                <span
+                  className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
+                    isDark ? "text-zinc-500" : "text-zinc-500"
+                  }`}
+                >
+                  Platform
+                </span>
+                <span
+                  className={`h-px flex-1 ${isDark ? "bg-zinc-800" : "bg-zinc-200"}`}
+                  aria-hidden="true"
+                />
               </div>
 
               {visibleOperationalNav.map((item) => {
@@ -363,19 +383,19 @@ export function AdminSidebar() {
                     onClick={() => setMobileOpen(false)}
                     style={
                       isActive && appearance.paletteId !== "obsidian-zinc"
-                        ? { backgroundColor: accentColor, color: "#ffffff" }
+                        ? { backgroundColor: accentColor, borderColor: accentColor, color: "#ffffff" }
                         : undefined
                     }
-                    className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                    className={`flex items-center justify-between rounded-[4px] border px-2.5 py-2 text-xs font-semibold transition-colors ${
                       isActive
                         ? appearance.paletteId === "obsidian-zinc"
                           ? isDark
-                            ? "bg-[#1f1f24] text-white border border-white/10 shadow-xs"
-                            : "bg-zinc-900 text-white shadow-xs"
-                          : "font-semibold shadow-xs"
+                            ? "bg-[#1f1f24] text-white border-zinc-700"
+                            : "bg-zinc-950 text-white border-zinc-950"
+                          : "font-bold"
                         : isDark
-                        ? "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
-                        : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                        ? "border-transparent text-zinc-400 hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"
+                        : "border-transparent text-zinc-600 hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-950"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 truncate">
@@ -384,18 +404,18 @@ export function AdminSidebar() {
                     </div>
                     {item.badge && (
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                        className={`rounded-[3px] border px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider ${
                           (item as any).isDbBadge
                             ? dbStatus === "TEST"
-                              ? "bg-amber-500/20 text-amber-400"
+                              ? "border-amber-500/30 bg-amber-500/15 text-amber-400"
                               : dbStatus === "ONLINE"
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-rose-500/20 text-rose-400"
+                              ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-500"
+                              : "border-rose-500/30 bg-rose-500/15 text-rose-400"
                             : isActive
-                            ? "bg-white/20 text-white"
+                            ? "border-white/25 bg-white/15 text-white"
                             : isDark
-                            ? "bg-zinc-800 text-zinc-400"
-                            : "bg-zinc-100 text-zinc-600"
+                            ? "border-zinc-700 bg-zinc-800 text-zinc-400"
+                            : "border-zinc-200 bg-zinc-100 text-zinc-600"
                         }`}
                       >
                         {item.badge}
@@ -412,21 +432,26 @@ export function AdminSidebar() {
                     isDark ? "border-zinc-800/80" : "border-zinc-200"
                   }`}
                 >
-                  <div className="flex items-center justify-between px-2.5 pb-1.5">
+                  <div className="flex items-center gap-2 px-1.5 pb-1.5">
+                    <span className="h-1.5 w-1.5 bg-zinc-500 shrink-0" aria-hidden="true" />
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider ${
-                        isDark ? "text-zinc-500" : "text-zinc-400"
+                      className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
+                        isDark ? "text-zinc-500" : "text-zinc-500"
                       }`}
                     >
                       System
                     </span>
+                    <span
+                      className={`h-px flex-1 ${isDark ? "bg-zinc-800" : "bg-zinc-200"}`}
+                      aria-hidden="true"
+                    />
                     {!isAdmin && (
-                      <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-bold text-blue-400">
+                      <span className="rounded-[3px] border border-blue-500/30 bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase text-blue-400">
                         Access
                       </span>
                     )}
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {permittedManagementNav.map((item) => {
                       const Icon = item.icon;
                       const isActive =
@@ -439,19 +464,19 @@ export function AdminSidebar() {
                           onClick={() => setMobileOpen(false)}
                           style={
                             isActive && appearance.paletteId !== "obsidian-zinc"
-                              ? { backgroundColor: accentColor, color: "#ffffff" }
+                              ? { backgroundColor: accentColor, borderColor: accentColor, color: "#ffffff" }
                               : undefined
                           }
-                          className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                          className={`flex items-center justify-between rounded-[4px] border px-2.5 py-2 text-xs font-semibold transition-colors ${
                             isActive
                               ? appearance.paletteId === "obsidian-zinc"
                                 ? isDark
-                                  ? "bg-[#1f1f24] text-white border border-white/10 shadow-xs"
-                                  : "bg-zinc-900 text-white shadow-xs"
-                                : "font-semibold shadow-xs"
+                                  ? "bg-[#1f1f24] text-white border-zinc-700"
+                                  : "bg-zinc-950 text-white border-zinc-950"
+                                : "font-bold"
                               : isDark
-                              ? "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100"
-                              : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                              ? "border-transparent text-zinc-400 hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"
+                              : "border-transparent text-zinc-600 hover:border-zinc-200 hover:bg-zinc-50 hover:text-zinc-950"
                           }`}
                         >
                           <div className="flex items-center gap-2.5 truncate">
@@ -460,12 +485,12 @@ export function AdminSidebar() {
                           </div>
                           {item.badge && (
                             <span
-                              className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${
+                              className={`rounded-[3px] border px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider ${
                                 isActive
-                                  ? "bg-white/20 text-white"
+                                  ? "border-white/25 bg-white/15 text-white"
                                   : isDark
-                                  ? "bg-zinc-800 text-zinc-400"
-                                  : "bg-zinc-100 text-zinc-600"
+                                  ? "border-zinc-700 bg-zinc-800 text-zinc-400"
+                                  : "border-zinc-200 bg-zinc-100 text-zinc-600"
                               }`}
                             >
                               {item.badge}
@@ -479,8 +504,8 @@ export function AdminSidebar() {
               )}
 
               {!isAdmin && permittedManagementNav.length === 0 && (
-                <div className="mt-4 rounded-xl border border-amber-500/20 bg-amber-500/10 p-2.5 text-[11px] text-amber-500">
-                  <div className="flex items-center gap-1.5 font-bold">
+                <div className="mt-4 rounded-[4px] border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-500">
+                  <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]">
                     <Shield className="h-3.5 w-3.5" />
                     <span>Staff Access</span>
                   </div>
@@ -489,15 +514,15 @@ export function AdminSidebar() {
             </nav>
           </div>
 
-          {/* Bottom Section: Clean Log Out */}
+          {/* Bottom Section: Boxy Log Out */}
           <div className="p-3 border-t border-brand-border/60">
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/admin/login" })}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl py-2 px-3 text-xs font-semibold transition-colors cursor-pointer border ${
+              className={`flex w-full items-center justify-center gap-2 rounded-[4px] py-2 px-3 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border ${
                 isDark
-                  ? "border-zinc-800 text-zinc-400 hover:text-rose-400 hover:bg-rose-950/30"
-                  : "border-zinc-200 text-zinc-600 hover:text-rose-600 hover:bg-rose-50"
+                  ? "border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:border-rose-800 hover:text-rose-400 hover:bg-rose-950/30"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-rose-300 hover:text-rose-600 hover:bg-rose-50"
               }`}
             >
               <LogOut className="h-3.5 w-3.5" />

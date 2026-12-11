@@ -1213,7 +1213,7 @@ export function ClinicBrandingGalleryManager() {
         {/* Live Container with Responsive Frame */}
         <div className="p-4 sm:p-6 bg-zinc-950/90 flex justify-center overflow-x-auto">
           <div
-            className={`w-full transition-all duration-300 ${
+            className={`admin-preview-exempt w-full transition-all duration-300 ${
               previewDevice === "mobile" ? "max-w-[420px] rounded-3xl overflow-hidden border-4 border-zinc-800 shadow-2xl" : "max-w-full"
             }`}
           >

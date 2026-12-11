@@ -3,6 +3,17 @@ export type PharmacyPrintMode = "combined" | "invoice" | "rx";
 export type PharmacyInvoiceTemplate = "modern-clinic" | "classic-minimal" | "structured-receipt";
 export type PaymentMethod = "Cash" | "UPI" | "Card" | "Split";
 
+export interface PharmacyMedicineBatch {
+  id: string;
+  batchNumber: string;
+  expiryDate: string; // YYYY-MM or YYYY-MM-DD
+  qty: number;
+  costPrice?: number;
+  mrp?: number;
+  supplierName?: string;
+  receivedAt: string;
+}
+
 export interface PharmacyMedicine {
   id: string;
   name: string;
@@ -12,8 +23,14 @@ export interface PharmacyMedicine {
   hsnCode: string;
   batchNumber: string;
   expiryDate: string; // YYYY-MM
+  batches?: PharmacyMedicineBatch[];
   mrp: number;
   unitPrice: number; // Selling price per unit
+  costPrice?: number; // Purchase cost per unit
+  packSize?: number; // Units per strip/box (e.g., 10 tabs per strip)
+  packLabel?: string; // e.g., "Strip", "Box", "Bottle"
+  supplierName?: string;
+  reorderQty?: number;
   gstRate: number; // 0, 5, 12, 18
   stockQty: number;
   lowStockThreshold: number;
@@ -40,9 +57,18 @@ export interface PharmacyInvoiceItem {
   durationDays: number;
   qty: number;
   unitPrice: number;
+  customLineTotal?: number;
+  buyOutside?: boolean;
   gstRate: number;
   batchNumber?: string;
   hsnCode?: string;
+  returnedQty?: number;
+  batchAllocations?: Array<{
+    batchId?: string;
+    batchNumber: string;
+    expiryDate?: string;
+    qty: number;
+  }>;
 }
 
 export interface PharmacyRxKit {
@@ -88,11 +114,14 @@ export interface PharmacySettings {
   showWhatsappQr: boolean;
   showToothDiagram: boolean;
   showDoctorSignature: boolean;
+  signatureUrl?: string;
+  signatureLabel?: string;
   showChiefComplaint: boolean;
   showPricesOnRx: boolean;
   showRateColumn: boolean;
   showGstBreakdown: boolean;
   showCareInstructions: boolean;
+  showOutsideMedicines?: boolean;
   dotMatrixMode: boolean;
   invoiceTemplate: PharmacyInvoiceTemplate;
   defaultPaperSize: PharmacyPaperSize;
@@ -124,9 +153,39 @@ export interface PharmacyInvoice {
   grandTotal: number;
   amountPaid: number;
   paymentMethod: PaymentMethod;
+  paymentStatusLabel?: string;
   printMode: PharmacyPrintMode;
   careInstructions?: string;
+  signatureUrl?: string;
+  signatureLabel?: string;
+  customGrandTotal?: number;
+  flatDiscountAmount?: number;
+  returnedAmount?: number;
+  lastReturnedAt?: string;
   notes?: string;
+}
+
+export type PharmacyStockMovementType =
+  | "PURCHASE"
+  | "SALE"
+  | "RETURN"
+  | "DAMAGE"
+  | "ADJUSTMENT";
+
+export interface PharmacyStockMovement {
+  id: string;
+  medicineId: string;
+  medicineName: string;
+  type: PharmacyStockMovementType;
+  deltaQty: number;
+  balanceAfter: number;
+  batchNumber?: string;
+  expiryDate?: string;
+  unitCost?: number;
+  supplierName?: string;
+  reference?: string;
+  note?: string;
+  createdAt: string;
 }
 
 export interface PharmacyStoreData {
@@ -134,6 +193,7 @@ export interface PharmacyStoreData {
   medicines: PharmacyMedicine[];
   rxKits: PharmacyRxKit[];
   invoices: PharmacyInvoice[];
+  stockMovements?: PharmacyStockMovement[];
 }
 
 export const DEFAULT_PHARMACY_SETTINGS: PharmacySettings = {
@@ -171,11 +231,14 @@ export const DEFAULT_PHARMACY_SETTINGS: PharmacySettings = {
   showWhatsappQr: true,
   showToothDiagram: true,
   showDoctorSignature: true,
+  signatureUrl: "",
+  signatureLabel: "Authorized Signatory",
   showChiefComplaint: false,
   showPricesOnRx: true,
   showRateColumn: false,
   showGstBreakdown: false,
   showCareInstructions: true,
+  showOutsideMedicines: true,
   dotMatrixMode: false,
   invoiceTemplate: "modern-clinic",
   defaultPaperSize: "a4",

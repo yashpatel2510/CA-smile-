@@ -72,43 +72,56 @@ const setupSections: SetupSection[] = [
 export default function SetupPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-brand-text sm:text-3xl">
+      {/* Architectural Header */}
+      <div className="mb-8 border-b border-brand-border pb-5">
+        <div className="inline-flex items-center gap-2 text-[10px] font-mono font-extrabold uppercase tracking-[0.16em] text-brand-muted mb-2">
+          <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+          <span>System Configuration</span>
+        </div>
+        <h1 className="font-heading text-2xl font-black tracking-tight text-brand-text sm:text-3xl">
           Setup
         </h1>
         <p className="mt-1 text-sm text-brand-muted">
-          Everything that configures the clinic, in one place.
+          Everything that configures the clinic, in one structured workspace.
         </p>
       </div>
 
-      {/* Sections List */}
+      {/* Sections List: 1px Wireframe Directory */}
       <div className="space-y-8">
         {setupSections.map((section) => (
           <div key={section.category}>
-            {/* Category Header */}
-            <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-brand-muted">
-              {section.category}
-            </h2>
+            {/* Category Header with hairline rule */}
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+              <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-brand-muted shrink-0">
+                {section.category}
+              </h2>
+              <span className="h-px flex-1 bg-brand-border" aria-hidden="true" />
+            </div>
 
-            {/* Grouped Options Box */}
-            <div className="overflow-hidden rounded-2xl border border-brand-border bg-brand-surface shadow-xs transition-colors">
-              <div className="divide-y divide-brand-border/70">
-                {section.items.map((item) => (
+            {/* Boxy Grouped Options Wireframe Box */}
+            <div className="overflow-hidden rounded-[6px] border border-brand-border bg-brand-surface transition-colors">
+              <div className="divide-y divide-brand-border/80">
+                {section.items.map((item, idx) => (
                   <Link
                     key={item.title}
                     href={item.href}
-                    className="group flex items-center justify-between px-5 py-4 text-sm font-medium text-brand-text transition-colors hover:bg-brand-background/60"
+                    className="group flex items-center justify-between px-4 sm:px-5 py-3.5 text-sm font-medium text-brand-text transition-colors hover:bg-brand-background/70"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-semibold">{item.title}</span>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="font-mono text-[11px] font-bold text-brand-muted bg-brand-background border border-brand-border rounded-[3px] px-2 py-0.5 shrink-0">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-bold truncate">{item.title}</span>
                       {item.badge && (
-                        <span className="rounded-full bg-teal-500/10 px-2 py-0.5 text-[10px] font-bold text-teal-600 dark:bg-teal-950/60 dark:text-teal-400 border border-teal-500/20">
+                        <span className="rounded-[3px] border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:bg-teal-950/60 dark:text-teal-400 shrink-0">
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <ChevronRight className="h-4 w-4 text-brand-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-brand-text" />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border border-brand-border bg-brand-background text-brand-muted transition-colors group-hover:border-brand-text group-hover:text-brand-text">
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </span>
                   </Link>
                 ))}
               </div>

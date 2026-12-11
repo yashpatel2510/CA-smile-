@@ -20,7 +20,7 @@ export function AdminHeader() {
           <input
             type="text"
             placeholder="Search patients, charts, appointment IDs..."
-            className="w-full rounded-clinic border border-brand-border bg-brand-background py-1.5 pl-9 pr-4 text-xs text-brand-text placeholder:text-brand-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
+            className="w-full rounded-[4px] border border-brand-border bg-brand-background py-1.5 pl-9 pr-4 text-xs text-brand-text placeholder:text-brand-muted focus:outline-none focus:ring-1 focus:ring-brand-primary"
           />
         </div>
       </div>
@@ -28,7 +28,7 @@ export function AdminHeader() {
       <div className="flex items-center gap-3 sm:gap-4">
         {/* User Identity & Role Badge */}
         <div className="flex items-center gap-3 border-r border-brand-border pr-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-clinic bg-brand-primary text-xs font-bold text-brand-primary-foreground">
+          <div className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-brand-border bg-brand-primary text-xs font-bold text-brand-primary-foreground">
             {userName.charAt(0)}
           </div>
           <div className="hidden text-left sm:block">
@@ -38,7 +38,7 @@ export function AdminHeader() {
               </span>
               <Badge
                 variant={userRole === "ADMIN" ? "default" : "secondary"}
-                className="px-1.5 py-0 text-[9px]"
+                className="rounded-[3px] px-1.5 py-0 text-[9px] font-mono uppercase"
               >
                 {userRole}
               </Badge>

@@ -97,6 +97,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     ["--color-primary-hover" as any]: activePreset.accentHoverHex,
     ["--color-primary-foreground" as any]: activePreset.accentForegroundHex,
     ["--admin-accent" as any]: accentColor,
+    ["--radius" as any]: "4px",
   };
 
   return (
@@ -108,25 +109,29 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="relative flex flex-1 flex-col overflow-hidden print:overflow-visible">
         {/* Global Test Mode Notification Banner */}
         {isTestMode && (
-          <div className="bg-amber-500 text-amber-950 px-4 py-1.5 text-xs font-bold flex items-center justify-between border-b border-amber-600/60 shadow-xs z-30 shrink-0 print:hidden">
+          <div className="bg-amber-500 text-amber-950 px-4 py-1.5 text-xs font-bold flex items-center justify-between border-b border-amber-700/60 z-30 shrink-0 print:hidden">
             <div className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 animate-pulse shrink-0" />
-              <span className="truncate">
-                TEST DATABASE ACTIVE — Operations are isolated in the Sandbox Database.
+              <span className="h-2 w-2 bg-amber-950 shrink-0" aria-hidden="true" />
+              <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate font-mono uppercase tracking-wider text-[11px]">
+                TEST DATABASE ACTIVE — Sandbox Isolated
               </span>
             </div>
-            <Link href="/admin/database" className="underline hover:text-black shrink-0 ml-2">
+            <Link
+              href="/admin/database"
+              className="rounded-[3px] border border-amber-950/30 bg-amber-950/10 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider hover:bg-amber-950 hover:text-amber-50 transition-colors shrink-0 ml-2"
+            >
               Switch
             </Link>
           </div>
         )}
 
-        {/* Unified Sleek Admin Top Header (Desktop & Mobile) */}
+        {/* Unified Boxy Architectural Admin Top Header */}
         <header
           className={`flex items-center justify-between gap-3 border-b px-4 py-2.5 shrink-0 print:hidden transition-colors ${
             isDark
-              ? "border-zinc-800/90 bg-[#0d0d10] text-zinc-100"
-              : "border-zinc-200 bg-white text-zinc-900"
+              ? "border-zinc-800 bg-[#0d0d10] text-zinc-100"
+              : "border-zinc-200 bg-white text-zinc-950"
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -134,10 +139,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleMobileOpen}
               aria-label="Open navigation menu"
-              className={`inline-flex items-center justify-center h-8 w-8 rounded-lg border lg:hidden ${
+              className={`inline-flex items-center justify-center h-8 w-8 rounded-[4px] border lg:hidden ${
                 isDark
-                  ? "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-950 hover:bg-zinc-100"
               }`}
             >
               <Menu className="h-4 w-4" />
@@ -149,19 +154,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 onClick={toggleSidebar}
                 title="Open sidebar (Cmd/Ctrl + B)"
                 aria-label="Open sidebar"
-                className={`hidden lg:inline-flex items-center justify-center h-8 w-8 rounded-lg border transition-colors ${
+                className={`hidden lg:inline-flex items-center justify-center h-8 w-8 rounded-[4px] border transition-colors ${
                   isDark
-                    ? "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800"
-                    : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                    ? "border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600 hover:bg-zinc-800"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-950 hover:bg-zinc-100"
                 }`}
               >
                 <PanelLeftOpen className="h-4 w-4" />
               </button>
             )}
 
-            <h2 className="text-sm font-semibold tracking-tight truncate">
-              {pageTitle}
-            </h2>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="h-2.5 w-2.5 shrink-0 bg-[#9e0000]"
+                aria-hidden="true"
+              />
+              <h2 className="font-heading text-sm font-extrabold tracking-tight uppercase truncate">
+                {pageTitle}
+              </h2>
+            </div>
           </div>
 
           {/* Right: Quick Dark/Light Mode Switch & Color Setup Shortcut */}
@@ -170,21 +181,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleColorMode}
               aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                 isDark
-                  ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-zinc-950 hover:bg-white"
               }`}
             >
               {isDark ? (
                 <>
                   <Sun className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Light</span>
+                  <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider">Light</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5 text-indigo-600" />
-                  <span className="hidden sm:inline">Dark</span>
+                  <Moon className="h-3.5 w-3.5 text-zinc-700" />
+                  <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider">Dark</span>
                 </>
               )}
             </button>
@@ -192,18 +203,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/admin/setup/appearance"
               title="Customize Admin UI Design & Colors"
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-bold transition-colors ${
                 isDark
-                  ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "border-zinc-800 bg-zinc-900 text-zinc-200 hover:border-zinc-600 hover:bg-zinc-800"
+                  : "border-zinc-200 bg-zinc-50 text-zinc-800 hover:border-zinc-950 hover:bg-white"
               }`}
             >
               <span
-                className="h-2.5 w-2.5 rounded-full shrink-0"
+                className="h-2.5 w-2.5 rounded-[2px] shrink-0 border border-black/15"
                 style={{ backgroundColor: accentColor }}
               />
               <Palette className="h-3.5 w-3.5 sm:hidden" />
-              <span className="hidden sm:inline">Theme</span>
+              <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider">Theme</span>
             </Link>
           </div>
         </header>

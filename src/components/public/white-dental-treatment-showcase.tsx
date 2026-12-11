@@ -3,8 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { useContactModal } from "@/components/public/contact-modal";
 
 export interface ShowcaseItem {
@@ -468,6 +468,7 @@ interface ShowcaseBlockProps {
   defaultOpenId?: string | null;
   speed?: TransitionSpeed;
   allOpen?: boolean;
+  headingLevel?: "h1" | "h2";
 }
 
 function ShowcaseBlock({
@@ -477,7 +478,9 @@ function ShowcaseBlock({
   defaultOpenId = null,
   speed = "slow",
   allOpen = false,
+  headingLevel = "h2",
 }: ShowcaseBlockProps) {
+  const shouldReduceMotion = useReducedMotion();
   const [openIds, setOpenIds] = useState<Set<string>>(() => {
     if (allOpen) {
       return new Set(items.map((i) => i.id));
@@ -557,21 +560,31 @@ function ShowcaseBlock({
     };
   }, []);
 
+  const HeadingTag = headingLevel;
+
   return (
     <div className="w-full">
-      {/* Top Header: Title on Left, Subtitle on Right (Exact layout from user image 1:1) */}
-      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 pb-8 sm:pb-12">
-        <h2 className="text-4xl sm:text-6xl lg:text-[88px] xl:text-[96px] font-bold tracking-tight text-black leading-tight sm:leading-none font-sans">
-          {title}
-        </h2>
-        <p className="text-xs sm:text-[13px] text-zinc-500 font-normal leading-relaxed max-w-[320px] md:pt-3 text-left">
-          {subtitle}
-        </p>
+      {/* Top Architectural Header: Title on Left, Boxy Subtitle Note on Right */}
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 sm:pb-10 mb-6 sm:mb-8 border-b border-zinc-200">
+        <div className="space-y-2.5 min-w-0">
+          <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500">
+            <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+            <span>Clinical Directory • {String(items.length).padStart(2, "0")} Procedures</span>
+          </div>
+          <HeadingTag className="text-4xl sm:text-6xl lg:text-[84px] xl:text-[92px] font-black tracking-[-0.03em] text-zinc-950 leading-[0.98] font-heading">
+            {title}
+          </HeadingTag>
+        </div>
+        <div className="rounded-[4px] border border-zinc-200 bg-zinc-50/70 px-4 py-3 max-w-[360px]">
+          <p className="text-xs sm:text-[13px] text-zinc-600 font-normal leading-relaxed text-left">
+            {subtitle}
+          </p>
+        </div>
       </div>
 
-      {/* Accordion Rows */}
+      {/* Accordion Rows: Sharp Boxy Architectural Stack */}
       <div
-        className="w-full"
+        className="w-full space-y-3"
         onMouseLeave={() => {
           if (allOpen) return;
           if (!isLaptopOrTablet) return;
@@ -585,9 +598,6 @@ function ShowcaseBlock({
       >
         {displayedItems.map((item, idx) => {
           const isOpen = openIds.has(item.id);
-          const isFirst = idx === 0;
-          const nextIsOpen = idx + 1 < displayedItems.length && openIds.has(displayedItems[idx + 1].id);
-          const prevIsOpen = idx > 0 && openIds.has(displayedItems[idx - 1].id);
           const num = String(idx + 1).padStart(2, "0");
 
           return (
@@ -596,38 +606,36 @@ function ShowcaseBlock({
               className="w-full relative"
               onMouseLeave={() => handleMouseLeave(item.id)}
             >
-              {/* Collapsed State Row: aligned precisely within left 12-col grid column */}
+              {/* Collapsed State Row: Crisp Boxy Wireframe Bar */}
               {!isOpen && (
-                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
                   <div
-                    className={`lg:col-span-6 ${
-                      !nextIsOpen ? "border-b border-zinc-200" : ""
-                    } ${isFirst && !prevIsOpen ? "border-t border-zinc-200" : ""}`}
+                    className="lg:col-span-6"
                     onMouseEnter={() => handleMouseEnter(item.id)}
                   >
                     <button
                       type="button"
                       onClick={() => toggleItem(item.id)}
-                      className="group w-full flex items-center justify-between py-4 sm:py-5 text-left transition-colors focus:outline-none"
+                      className="group w-full flex items-center justify-between gap-4 rounded-[4px] border border-zinc-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4 text-left transition-colors duration-150 hover:border-zinc-950 hover:bg-zinc-50/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                       aria-expanded={false}
                     >
-                      <div className="flex items-center gap-4 sm:gap-5">
-                        <span className="font-mono text-xs sm:text-sm text-zinc-400 font-normal w-6 sm:w-7 shrink-0">
+                      <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                        <span className="font-mono text-xs font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2 py-1 shrink-0 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors">
                           {num}
                         </span>
-                        <div className="flex flex-col">
-                          <span className="text-xl sm:text-2xl lg:text-[26px] font-normal tracking-tight text-zinc-900 group-hover:font-medium group-hover:text-black transition-all duration-150">
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-lg sm:text-xl lg:text-[22px] font-bold tracking-tight text-zinc-950 truncate">
                             {item.title}
                           </span>
                           {item.subtitle && (
-                            <span className="text-xs text-zinc-400 group-hover:text-zinc-600 transition-colors">
+                            <span className="text-xs text-zinc-500 truncate mt-0.5">
                               {item.subtitle}
                             </span>
                           )}
                         </div>
                       </div>
-                      <span className="p-1 text-black transition-transform duration-200 group-hover:scale-110">
-                        <ArrowDownLeft className="h-5 w-5 sm:h-6 sm:w-6 stroke-[1.8]" />
+                      <span className="h-8 w-8 rounded-[3px] border border-zinc-200 bg-zinc-50 text-zinc-900 flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#9e0000] group-hover:border-[#9e0000] group-hover:text-white">
+                        <ArrowDownLeft className="h-4 w-4 stroke-[2]" />
                       </span>
                     </button>
                   </div>
@@ -635,130 +643,149 @@ function ShowcaseBlock({
                 </div>
               )}
 
-              {/* Expanded State Panel: smooth left-to-right entrance and right-to-left exit */}
+              {/* Expanded State Panel: Sharp Boxy Architectural Split Card */}
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
                     onMouseEnter={handleKeepOpen}
                     onMouseMove={handleKeepOpen}
                     onMouseLeave={() => handleMouseLeave(item.id)}
-                    initial={{ opacity: 0, height: 0, x: -36 }}
+                    initial={shouldReduceMotion ? { opacity: 1, height: "auto", x: 0 } : { opacity: 0, height: 0, x: -24 }}
                     animate={{
                       opacity: 1,
                       height: "auto",
                       x: 0,
-                      transition: {
-                        height: { duration: cfg.heightOpenDuration, ease: cfg.easeOpen },
-                        opacity: { duration: cfg.opacityOpenDuration, ease: "easeOut" },
-                        x: { duration: cfg.xOpenDuration, ease: cfg.easeOpen },
-                      },
+                      transition: shouldReduceMotion
+                        ? { duration: 0 }
+                        : {
+                            height: { duration: cfg.heightOpenDuration, ease: cfg.easeOpen },
+                            opacity: { duration: cfg.opacityOpenDuration, ease: "easeOut" },
+                            x: { duration: cfg.xOpenDuration, ease: cfg.easeOpen },
+                          },
                     }}
-                    exit={{
-                      opacity: 0,
-                      height: 0,
-                      x: -36,
-                      transition: {
-                        height: { duration: cfg.heightExitDuration, ease: cfg.easeExit },
-                        opacity: { duration: cfg.opacityExitDuration, ease: "easeIn" },
-                        x: { duration: cfg.xExitDuration, ease: cfg.easeExit },
-                      },
-                    }}
-                    className="overflow-hidden border-t border-b border-zinc-200"
+                    exit={
+                      shouldReduceMotion
+                        ? { opacity: 0, transition: { duration: 0 } }
+                        : {
+                            opacity: 0,
+                            height: 0,
+                            x: -24,
+                            transition: {
+                              height: { duration: cfg.heightExitDuration, ease: cfg.easeExit },
+                              opacity: { duration: cfg.opacityExitDuration, ease: "easeIn" },
+                              x: { duration: cfg.xExitDuration, ease: cfg.easeExit },
+                            },
+                          }
+                    }
+                    className="overflow-hidden rounded-[6px] border border-zinc-200 bg-white transition-colors hover:border-zinc-300"
                   >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 py-4 sm:py-5 items-stretch">
-                      {/* Left: Clean Studio Image sized strictly to match content height */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                      {/* Left Column: Square-Cut Studio Photo Plinth */}
                       <motion.div
-                        initial={{ opacity: 0, x: -30 }}
+                        initial={shouldReduceMotion ? false : { opacity: 0, x: -20 }}
                         animate={{
                           opacity: 1,
                           x: 0,
-                          transition: { duration: cfg.imgDuration, delay: cfg.stagger1, ease: cfg.easeOpen },
+                          transition: shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: cfg.imgDuration, delay: cfg.stagger1, ease: cfg.easeOpen },
                         }}
                         exit={{
                           opacity: 0,
-                          x: -30,
-                          transition: { duration: cfg.opacityExitDuration, ease: "easeIn" },
+                          transition: { duration: shouldReduceMotion ? 0 : cfg.opacityExitDuration, ease: "easeIn" },
                         }}
-                        className="lg:col-span-6 relative overflow-hidden rounded-xs bg-zinc-100 w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-0"
+                        className="lg:col-span-5 p-4 sm:p-5 lg:p-6 bg-zinc-50/80 border-b lg:border-b-0 lg:border-r border-zinc-200 flex flex-col justify-between gap-3"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          width={800}
-                          height={500}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover object-center lg:absolute lg:inset-0"
-                        />
+                        <div className="relative overflow-hidden rounded-[4px] border border-zinc-200 bg-zinc-950 w-full aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[250px]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            width={800}
+                            height={500}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover object-center lg:absolute lg:inset-0"
+                          />
+                          {item.category && (
+                            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-[3px] bg-zinc-950/90 border border-white/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white">
+                              <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                              <span>{item.category}</span>
+                            </span>
+                          )}
+                        </div>
                       </motion.div>
 
-                      {/* Right: Title, ONLY What It Is and How It Works, Action Buttons */}
+                      {/* Right Column: Architectural Title + 1px Wireframe Info Grid + Boxy Actions */}
                       <motion.div
-                        initial={{ opacity: 0, x: -24 }}
+                        initial={shouldReduceMotion ? false : { opacity: 0, x: -16 }}
                         animate={{
                           opacity: 1,
                           x: 0,
-                          transition: { duration: cfg.txtDuration, delay: cfg.stagger2, ease: cfg.easeOpen },
+                          transition: shouldReduceMotion
+                            ? { duration: 0 }
+                            : { duration: cfg.txtDuration, delay: cfg.stagger2, ease: cfg.easeOpen },
                         }}
                         exit={{
                           opacity: 0,
-                          x: -24,
-                          transition: { duration: cfg.opacityExitDuration, ease: "easeIn" },
+                          transition: { duration: shouldReduceMotion ? 0 : cfg.opacityExitDuration, ease: "easeIn" },
                         }}
-                        className="lg:col-span-6 flex flex-col justify-start pt-1 lg:pt-0"
+                        className="lg:col-span-7 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-5 min-w-0"
                       >
-                        {/* Heading with Arrow pointing up-right (↗) */}
-                        <div
-                          onClick={() => toggleItem(item.id)}
-                          className="flex items-start justify-between cursor-pointer group select-none gap-3"
-                        >
-                          <div className="flex items-start gap-3 sm:gap-4">
-                            <span className="font-mono text-xs sm:text-sm text-zinc-400 font-normal shrink-0 mt-1 sm:mt-1.5 w-6 sm:w-7">
+                        {/* Heading Block with Heavy Architectural Rule */}
+                        <div className="border-b border-zinc-200 pb-4 flex items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
+                            <span className="font-mono text-xs font-extrabold text-zinc-950 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2.5 py-1 shrink-0 mt-0.5">
                               {num}
                             </span>
-                            <div>
-                              <h3 className="text-2xl sm:text-3xl lg:text-[32px] font-semibold tracking-tight text-black group-hover:opacity-85 transition-opacity leading-tight">
+                            <div className="min-w-0">
+                              <h3 className="font-heading text-xl sm:text-2xl lg:text-[28px] font-black tracking-[-0.02em] text-zinc-950 leading-tight">
                                 {item.title}
                               </h3>
                               {item.subtitle && (
-                                <p className="text-xs sm:text-sm text-zinc-500 font-medium mt-1">
-                                  {item.subtitle}
+                                <p className="mt-1 inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] text-zinc-500">
+                                  <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                                  <span>{item.subtitle}</span>
                                 </p>
                               )}
                             </div>
                           </div>
+
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleItem(item.id);
-                            }}
-                            className="p-1 text-black transition-transform duration-200 group-hover:scale-110 focus:outline-none shrink-0"
+                            onClick={() => toggleItem(item.id)}
+                            className="h-9 w-9 rounded-[4px] border border-zinc-200 bg-zinc-50 text-zinc-900 flex items-center justify-center shrink-0 transition-colors hover:bg-zinc-950 hover:border-zinc-950 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+                            aria-expanded={true}
                             aria-label={`Collapse ${item.title}`}
                           >
-                            <ArrowUpRight className="h-6 w-6 sm:h-7 sm:w-7 stroke-[2]" />
+                            <ArrowUpRight className="h-4 w-4 stroke-[2.2]" />
                           </button>
                         </div>
 
-                        {/* Only these two details are shown on the home page card: 1. What it is, 2. How it works */}
-                        <div className="mt-4 sm:mt-5 space-y-3.5">
-                          {/* 1. What it is */}
-                          <div className="rounded-xl bg-zinc-50 border border-zinc-100 p-3 sm:p-3.5">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-teal-600 inline-block" />
-                              What it is
+                        {/* Hairline 1px Wireframe Architectural Grid (What It Is / How It Works) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-[4px] border border-zinc-200 bg-zinc-200 overflow-hidden">
+                          {/* Cell 1: What it is */}
+                          <div className="bg-white p-3.5 sm:p-4 hover:bg-zinc-50/70 transition-colors">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="h-2 w-2 bg-teal-600 shrink-0" aria-hidden="true" />
+                              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-teal-800 shrink-0">
+                                What It Is
+                              </span>
+                              <span className="h-px flex-1 bg-zinc-200" aria-hidden="true" />
                             </div>
-                            <p className="text-xs sm:text-[13.5px] text-zinc-800 leading-relaxed font-normal">
+                            <p className="text-xs sm:text-[13px] text-zinc-800 leading-relaxed font-normal">
                               {item.whatItIs || item.paragraphs[0]}
                             </p>
                           </div>
 
-                          {/* 2. How it works */}
-                          <div className="rounded-xl bg-zinc-50 border border-zinc-100 p-3 sm:p-3.5">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 mb-1 flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 inline-block" />
-                              How it works
+                          {/* Cell 2: How it works */}
+                          <div className="bg-white p-3.5 sm:p-4 hover:bg-zinc-50/70 transition-colors">
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#9e0000] shrink-0">
+                                How It Works
+                              </span>
+                              <span className="h-px flex-1 bg-zinc-200" aria-hidden="true" />
                             </div>
                             <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed font-normal">
                               {item.howItWorks || item.paragraphs[1] || item.paragraphs[0]}
@@ -766,14 +793,19 @@ function ShowcaseBlock({
                           </div>
                         </div>
 
-                        {/* Actions: Full separate treatment page & Book appointment */}
-                        <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+                        {/* Boxy Action Buttons: Full Treatment Page & Book Appointment */}
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 pt-1">
                           <Link
                             href={`/treatments/${item.id}`}
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-black text-white px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-all duration-150 active:scale-95 shadow-sm text-center"
+                            className="group/btn w-full sm:w-auto inline-flex items-center justify-between gap-3 rounded-[4px] bg-zinc-950 text-white h-11 pl-4 pr-2 text-xs sm:text-sm font-semibold hover:bg-zinc-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                           >
                             <span>View Full Treatment &amp; Timeline</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
+                            <span
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] bg-white text-zinc-950 transition-transform duration-200 group-hover/btn:translate-x-0.5"
+                              aria-hidden="true"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5 stroke-[2.4]" />
+                            </span>
                           </Link>
                           <Link
                             href={`/contact?treatment=${encodeURIComponent(item.title)}`}
@@ -783,9 +815,9 @@ function ShowcaseBlock({
                                 openContactModal({ service: item.title });
                               }
                             }}
-                            className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-zinc-300/90 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-normal text-zinc-800 bg-white hover:border-black hover:text-black transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer text-center"
+                            className="w-full sm:w-auto inline-flex items-center justify-center h-11 px-5 rounded-[4px] border border-zinc-300 bg-zinc-50/70 text-xs sm:text-sm font-bold text-zinc-900 hover:border-zinc-950 hover:bg-white transition-colors cursor-pointer text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                           >
-                            Book an appointment
+                            Book an Appointment
                           </Link>
                         </div>
                       </motion.div>
@@ -798,16 +830,21 @@ function ShowcaseBlock({
         })}
       </div>
 
-      {/* View More / View All 13 Treatments option below 8th treatment */}
+      {/* Boxy View More / View All Treatments button below 8th treatment */}
       {items.length > 8 && !allOpen && (
-        <div className="pt-8 sm:pt-10 flex items-center justify-center border-t border-zinc-200 mt-6">
+        <div className="pt-8 sm:pt-10 flex items-center justify-center border-t border-zinc-200 mt-8">
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
-            className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full border border-black bg-black text-white text-xs sm:text-sm font-medium hover:bg-zinc-800 transition-all duration-200 active:scale-95 shadow-sm"
+            className="group inline-flex items-center justify-between gap-4 h-12 pl-5 pr-2 rounded-[4px] border border-zinc-950 bg-zinc-950 text-white text-xs sm:text-sm font-semibold hover:bg-zinc-800 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
           >
             <span>{showAll ? "Show Top 8 Treatments" : `View All ${items.length} Treatments (${items.length - 8} More)`}</span>
-            <ArrowDownLeft className={`h-4 w-4 transition-transform duration-200 ${showAll ? "rotate-180" : ""}`} />
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] bg-white text-zinc-950"
+              aria-hidden="true"
+            >
+              <ArrowDownLeft className={`h-4 w-4 stroke-[2.2] transition-transform duration-200 ${showAll ? "rotate-180" : ""}`} />
+            </span>
           </button>
         </div>
       )}
@@ -910,19 +947,27 @@ function DiagnosticFramerShowcase({
 
   return (
     <div className="w-full">
-      {/* Top Header: Title on Left, Subtitle on Right */}
-      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 pb-8 sm:pb-12">
-        <h2 className="text-4xl sm:text-6xl lg:text-[88px] xl:text-[96px] font-bold tracking-tight text-black leading-tight sm:leading-none font-sans">
-          {title}
-        </h2>
-        <p className="text-xs sm:text-[13px] text-zinc-500 font-normal leading-relaxed max-w-[320px] md:pt-3 text-left">
-          {subtitle}
-        </p>
+      {/* Top Architectural Header: Title on Left, Boxy Subtitle Note on Right */}
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 sm:pb-10 mb-6 sm:mb-8 border-b border-zinc-200">
+        <div className="space-y-2.5 min-w-0">
+          <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500">
+            <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+            <span>Diagnostic Suite • {String(items.length).padStart(2, "0")} Exams</span>
+          </div>
+          <h2 className="text-4xl sm:text-6xl lg:text-[84px] xl:text-[92px] font-black tracking-[-0.03em] text-zinc-950 leading-[0.98] font-heading">
+            {title}
+          </h2>
+        </div>
+        <div className="rounded-[4px] border border-zinc-200 bg-zinc-50/70 px-4 py-3 max-w-[360px]">
+          <p className="text-xs sm:text-[13px] text-zinc-600 font-normal leading-relaxed text-left">
+            {subtitle}
+          </p>
+        </div>
       </div>
 
-      {/* Accordion Rows: All closed first, expanding to Framer card design (spacer.framer.ai) when opened */}
+      {/* Accordion Rows: Sharp Boxy Architectural Stack */}
       <div
-        className="w-full"
+        className="w-full space-y-3"
         onMouseLeave={() => {
           if (allOpen) return;
           if (!isLaptopOrTablet) return;
@@ -936,9 +981,6 @@ function DiagnosticFramerShowcase({
       >
         {items.map((item, idx) => {
           const isOpen = openIds.has(item.id);
-          const isFirst = idx === 0;
-          const nextIsOpen = idx + 1 < items.length && openIds.has(items[idx + 1].id);
-          const prevIsOpen = idx > 0 && openIds.has(items[idx - 1].id);
           const num = String(idx + 1).padStart(2, "0");
           const description = item.paragraphs[0] || "";
 
@@ -948,31 +990,29 @@ function DiagnosticFramerShowcase({
               className="w-full relative"
               onMouseLeave={() => handleMouseLeave(item.id)}
             >
-              {/* Collapsed State Row: All closed first, matching treatment section */}
+              {/* Collapsed State Row: Crisp Boxy Wireframe Bar */}
               {!isOpen && (
-                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+                <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
                   <div
-                    className={`lg:col-span-6 ${
-                      !nextIsOpen ? "border-b border-zinc-200" : ""
-                    } ${isFirst && !prevIsOpen ? "border-t border-zinc-200" : ""}`}
+                    className="lg:col-span-6"
                     onMouseEnter={() => handleMouseEnter(item.id)}
                   >
                     <button
                       type="button"
                       onClick={() => toggleItem(item.id)}
-                      className="group w-full flex items-center justify-between py-4 sm:py-5 text-left transition-colors focus:outline-none"
+                      className="group w-full flex items-center justify-between gap-4 rounded-[4px] border border-zinc-200 bg-white px-4 py-3.5 sm:px-5 sm:py-4 text-left transition-colors duration-150 hover:border-zinc-950 hover:bg-zinc-50/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                       aria-expanded={false}
                     >
-                      <div className="flex items-center gap-4 sm:gap-5">
-                        <span className="font-mono text-xs sm:text-sm text-zinc-400 font-normal w-6 sm:w-7">
+                      <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                        <span className="font-mono text-xs font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2 py-1 shrink-0 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors">
                           {num}
                         </span>
-                        <span className="text-xl sm:text-2xl lg:text-[26px] font-normal tracking-tight text-zinc-900 group-hover:font-medium group-hover:text-black transition-all duration-150">
+                        <span className="text-lg sm:text-xl lg:text-[22px] font-bold tracking-tight text-zinc-950 truncate">
                           {item.title}
                         </span>
                       </div>
-                      <span className="p-1 text-black transition-transform duration-200 group-hover:scale-110">
-                        <ArrowDownLeft className="h-5 w-5 sm:h-6 sm:w-6 stroke-[1.8]" />
+                      <span className="h-8 w-8 rounded-[3px] border border-zinc-200 bg-zinc-50 text-zinc-900 flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#9e0000] group-hover:border-[#9e0000] group-hover:text-white">
+                        <ArrowDownLeft className="h-4 w-4 stroke-[2]" />
                       </span>
                     </button>
                   </div>
@@ -1011,42 +1051,37 @@ function DiagnosticFramerShowcase({
                     className="overflow-hidden"
                   >
                     <div className="py-3 sm:py-4">
-                      <div className="w-full rounded-2xl sm:rounded-[24px] border border-zinc-200/90 bg-[#f9f9fb] p-6 sm:p-8 lg:p-9 shadow-2xs hover:border-zinc-300 hover:bg-white hover:shadow-md transition-colors duration-200">
+                      <div className="w-full rounded-[6px] border border-zinc-200 bg-zinc-50/70 p-5 sm:p-7 lg:p-8 hover:border-zinc-300 hover:bg-white transition-colors duration-200">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 sm:gap-8 lg:gap-10">
                           {/* 01 Index */}
                           <motion.span
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0, transition: { duration: cfg.txtDuration, delay: cfg.stagger1, ease: cfg.easeOpen } }}
                             exit={{ opacity: 0, transition: { duration: cfg.opacityExitDuration } }}
-                            className="font-mono text-xs sm:text-sm text-zinc-400 font-normal shrink-0 self-start lg:self-center w-8 sm:w-10"
+                            className="font-mono text-xs font-bold text-zinc-700 bg-white border border-zinc-200 rounded-[3px] px-2.5 py-1 shrink-0 self-start lg:self-center"
                           >
                             {num}
                           </motion.span>
 
-                          {/* Procedure Title & Price */}
+                          {/* Procedure Title */}
                           <motion.div
                             initial={{ opacity: 0, x: -24 }}
                             animate={{ opacity: 1, x: 0, transition: { duration: cfg.txtDuration, delay: cfg.stagger2, ease: cfg.easeOpen } }}
                             exit={{ opacity: 0, transition: { duration: cfg.opacityExitDuration } }}
                             className="lg:w-[30%] xl:w-[28%] shrink-0"
                           >
-                            <div
-                              onClick={() => toggleItem(item.id)}
-                              className="flex items-center justify-between cursor-pointer group select-none"
-                            >
-                              <h3 className="text-xl sm:text-2xl lg:text-[28px] font-semibold tracking-tight text-black leading-snug group-hover:text-zinc-800 transition-colors">
+                            <div className="flex items-center justify-between gap-3">
+                              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-zinc-950 leading-snug">
                                 {item.title}
                               </h3>
                               <button
                                 type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleItem(item.id);
-                                }}
-                                className="p-1 text-black transition-transform duration-200 group-hover:scale-110 focus:outline-none lg:hidden"
+                                onClick={() => toggleItem(item.id)}
+                                className="h-8 w-8 rounded-[3px] border border-zinc-200 bg-white text-zinc-900 flex items-center justify-center lg:hidden"
+                                aria-expanded={true}
                                 aria-label={`Collapse ${item.title}`}
                               >
-                                <ArrowUpRight className="h-6 w-6 stroke-[2]" />
+                                <ArrowUpRight className="h-4 w-4 stroke-[2]" />
                               </button>
                             </div>
                           </motion.div>
@@ -1075,19 +1110,19 @@ function DiagnosticFramerShowcase({
                                     openContactModal({ service: item.title });
                                   }
                                 }}
-                                className="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-zinc-300/90 px-5 sm:px-6 py-2.5 sm:py-2 text-xs sm:text-sm font-normal text-zinc-800 bg-white hover:border-black hover:bg-black hover:text-white transition-all duration-200 active:scale-95 shadow-2xs cursor-pointer text-center"
+                                className="w-full sm:w-auto inline-flex items-center justify-center h-10 px-5 rounded-[4px] border border-zinc-300 text-xs sm:text-sm font-bold text-zinc-900 bg-white hover:border-zinc-950 hover:bg-zinc-950 hover:text-white transition-colors cursor-pointer text-center"
                               >
                                 Book this diagnostic
                               </Link>
                             </div>
                           </motion.div>
 
-                          {/* Rounded Cinematic Thumbnail */}
+                          {/* Square-Cut Cinematic Thumbnail */}
                           <motion.div
                             initial={{ opacity: 0, x: -28 }}
                             animate={{ opacity: 1, x: 0, transition: { duration: cfg.imgDuration, delay: cfg.stagger4, ease: cfg.easeOpen } }}
                             exit={{ opacity: 0, transition: { duration: cfg.opacityExitDuration } }}
-                            className="w-full sm:w-72 md:w-80 lg:w-72 xl:w-80 shrink-0 relative overflow-hidden rounded-xl sm:rounded-2xl aspect-[16/10] bg-zinc-100 shadow-2xs group/img"
+                            className="w-full sm:w-72 md:w-80 lg:w-72 xl:w-80 shrink-0 relative overflow-hidden rounded-[4px] border border-zinc-200 aspect-[16/10] bg-zinc-100 group/img"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
@@ -1102,10 +1137,11 @@ function DiagnosticFramerShowcase({
                             <button
                               type="button"
                               onClick={() => toggleItem(item.id)}
-                              className="hidden lg:flex absolute top-3 right-3 p-2 rounded-full bg-white/80 hover:bg-white text-black transition-all shadow-xs"
+                              className="hidden lg:flex absolute top-2.5 right-2.5 h-8 w-8 items-center justify-center rounded-[3px] border border-zinc-200 bg-white/95 hover:bg-zinc-950 hover:text-white hover:border-zinc-950 text-black transition-colors"
+                              aria-expanded={true}
                               aria-label={`Collapse ${item.title}`}
                             >
-                              <ArrowUpRight className="h-5 w-5 stroke-[2]" />
+                              <ArrowUpRight className="h-4 w-4 stroke-[2]" />
                             </button>
                           </motion.div>
                         </div>
@@ -1130,6 +1166,7 @@ export function WhiteDentalTreatmentShowcase({
   initialShowTreatments,
   initialSettings,
   allOpen = false,
+  headingLevel = "h2",
 }: {
   mode?: "both" | "diagnostic" | "treatment";
   initialTreatments?: ShowcaseItem[];
@@ -1146,6 +1183,7 @@ export function WhiteDentalTreatmentShowcase({
     transitionSpeed?: TransitionSpeed;
   };
   allOpen?: boolean;
+  headingLevel?: "h1" | "h2";
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [treatments, setTreatments] = useState<ShowcaseItem[]>(() => {
@@ -1277,6 +1315,7 @@ export function WhiteDentalTreatmentShowcase({
             defaultOpenId={null}
             speed={transitionSpeed}
             allOpen={allOpen}
+            headingLevel={headingLevel}
           />
         )}
 
@@ -1293,8 +1332,8 @@ export function WhiteDentalTreatmentShowcase({
 
         {/* Informative fallback if both sections are temporarily hidden by admin */}
         {!showTreatments && !showDiagnostics && (
-          <div className="py-16 text-center border border-dashed border-zinc-200 rounded-3xl bg-zinc-50/50 p-8">
-            <h3 className="text-xl font-semibold text-zinc-800">Procedures &amp; Diagnostics Currently Updating</h3>
+          <div className="py-16 text-center border border-dashed border-zinc-300 rounded-[6px] bg-zinc-50/70 p-8">
+            <h3 className="text-xl font-bold text-zinc-900">Procedures &amp; Diagnostics Currently Updating</h3>
             <p className="mt-2 text-sm text-zinc-500 max-w-md mx-auto">
               Our clinical directory is currently undergoing scheduled updates. Please check back shortly or contact our reception.
             </p>

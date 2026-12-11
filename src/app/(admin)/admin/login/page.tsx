@@ -2,39 +2,26 @@
 
 import React, { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ShieldCheck,
-  Stethoscope,
   Lock,
   Mail,
   AlertCircle,
   ArrowRight,
-  Sparkles,
-  KeyRound,
-  UserCheck,
 } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { useClinicTheme } from "@/components/theme/clinic-theme-provider";
 import { ClinicLogo } from "@/components/ui/clinic-logo";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/admin/today";
   const urlError = searchParams.get("error");
 
-  const { currentTheme, brandConfig } = useClinicTheme();
+  const { brandConfig } = useClinicTheme();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -81,41 +68,52 @@ function LoginForm() {
   };
 
   return (
-    <div className="from-brand-accent/25 flex min-h-screen flex-col items-center justify-center bg-gradient-to-b via-brand-background to-brand-background px-4 py-12">
+    <div className="admin-ui-root flex min-h-screen flex-col items-center justify-center bg-zinc-100 px-4 py-12 dark:bg-[#09090b]">
       <div className="w-full max-w-md space-y-6">
         {/* Clinic Brand Header */}
-        <div className="space-y-2 text-center">
-          <Link href="/" className="group inline-flex items-center gap-2.5">
-            <ClinicLogo size="lg" />
+        <div className="space-y-2.5 text-center">
+          <Link href="/" className="group inline-flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-zinc-200 bg-white p-1.5">
+              <ClinicLogo size="lg" />
+            </div>
             <div className="text-left">
-              <span className="block font-heading text-xl font-bold text-brand-text">
+              <span className="block font-heading text-xl font-black tracking-tight text-zinc-950 dark:text-white">
                 {brandConfig?.logo?.clinicDisplayName || "CA Smile Dental Clinic"}
               </span>
-              <span className="-mt-1 block text-xs font-medium text-brand-muted">
-                {brandConfig?.logo?.tagline || "Multispeciality Dental Care"}
+              <span className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+                <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                <span>{brandConfig?.logo?.tagline || "Multispeciality Dental Care"}</span>
               </span>
             </div>
           </Link>
 
-          <h1 className="pt-2 font-heading text-2xl font-extrabold tracking-tight text-brand-text">
+          <h1 className="pt-1 font-heading text-2xl font-black tracking-tight text-zinc-950 dark:text-white">
             Staff &amp; Admin Portal
           </h1>
-          <p className="text-xs text-brand-muted">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Authenticated clinical operations, calendar, and clinic management.
           </p>
         </div>
 
-        {/* Login Form Card */}
-        <Card className="border-brand-border shadow-xl">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-lg">Staff &amp; Admin Authentication</CardTitle>
-            <CardDescription>
-              Sign in with your Google Account or assigned clinic credentials
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        {/* Boxy Architectural Login Frame */}
+        <div className="overflow-hidden rounded-[6px] border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#121215]">
+          <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-5 py-3 text-white">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
+              <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">
+                Clinic Authentication
+              </span>
+            </div>
+            <ShieldCheck className="h-4 w-4 text-zinc-400" />
+          </div>
+
+          <div className="space-y-4 p-5 sm:p-6">
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">
+              Sign in with your Google Account or assigned clinic credentials.
+            </p>
+
             {errorMsg && (
-              <div className="flex items-center gap-2 rounded-clinic border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="flex items-center gap-2 rounded-[4px] border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
@@ -126,9 +124,9 @@ function LoginForm() {
               type="button"
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="flex w-full items-center justify-center gap-3 rounded-clinic border border-brand-border bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:shadow disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
+              className="flex h-11 w-full items-center justify-center gap-3 rounded-[4px] border border-zinc-300 bg-white px-4 text-sm font-bold text-zinc-900 transition-colors hover:border-zinc-950 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
             >
-              <svg className="h-5 w-5" viewBox="0 0 24 24">
+              <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -149,26 +147,26 @@ function LoginForm() {
               <span>Sign in with Google</span>
             </button>
 
-            {/* Divider */}
+            {/* Hairline Divider */}
             <div className="relative my-2 flex items-center justify-center">
-              <div className="w-full border-t border-brand-border" />
-              <span className="absolute bg-brand-surface px-3 text-[11px] font-medium uppercase tracking-wider text-brand-muted">
+              <div className="w-full border-t border-zinc-200 dark:border-zinc-800" />
+              <span className="absolute bg-white px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:bg-[#121215]">
                 or email credentials
               </span>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-brand-text">
+                <label className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-400">
                   Staff / Admin Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-brand-muted" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                   <Input
                     required
                     type="email"
                     placeholder="you@gmail.com or staff email"
-                    className="pl-9"
+                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 dark:border-zinc-700 dark:bg-zinc-900"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -176,16 +174,16 @@ function LoginForm() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-brand-text">
+                <label className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-400">
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-brand-muted" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
                   <Input
                     required
                     type="password"
                     placeholder="••••••••••••"
-                    className="pl-9"
+                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 dark:border-zinc-700 dark:bg-zinc-900"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -197,24 +195,24 @@ function LoginForm() {
                 variant="primary"
                 size="lg"
                 disabled={loading}
-                className="w-full font-semibold shadow-sm"
+                className="h-11 w-full rounded-[4px] bg-zinc-950 font-bold text-white hover:bg-zinc-800 dark:bg-[#9e0000] dark:hover:bg-[#7f0000]"
               >
                 {loading ? "Authenticating..." : "Sign In to Clinic Portal"}
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Back to Public Site */}
-        <div className="text-center space-y-2">
+        <div className="space-y-2 text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 text-xs text-brand-muted transition-colors hover:text-brand-primary"
+            className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-600 transition-colors hover:border-zinc-950 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:text-white"
           >
             <span>Return to Public Clinic Website</span>
             <ArrowRight className="h-3 w-3" />
           </Link>
-          <p className="text-[11px] text-brand-muted">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
             CA Smile Dental Clinic Management Platform
           </p>
         </div>
