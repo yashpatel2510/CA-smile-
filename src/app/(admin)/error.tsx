@@ -18,17 +18,14 @@ export default function AdminError({
 
   return (
     <div className="mx-auto max-w-lg space-y-6 px-4 py-20 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-[6px] bg-rose-500/10 text-rose-600 dark:text-rose-400">
         <ShieldAlert className="h-7 w-7" />
       </div>
 
       <div className="space-y-2">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-rose-500">
-          Admin Portal Error
-        </span>
-        <h2 className="font-heading text-xl font-bold text-brand-text">
+        <h1 className="font-heading text-xl font-bold text-brand-text">
           Clinical Operations View Failed to Render
-        </h2>
+        </h1>
         <p className="text-xs leading-relaxed text-brand-muted">
           The requested admin view or data query encountered a runtime
           exception. Database transactions and patient EMR records remain

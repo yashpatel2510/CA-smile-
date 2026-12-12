@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   User,
@@ -53,6 +53,15 @@ export function AppointmentDetailDrawer({
 }: AppointmentDetailDrawerProps) {
   const [activeTab, setActiveTab] = useState<"DETAILS" | "TIMELINE" | "HISTORY">("DETAILS");
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
   const [cancelReason, setCancelReason] = useState("");
 
   if (!isOpen || !appointment) return null;
@@ -114,13 +123,13 @@ export function AppointmentDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+    <div role="dialog" aria-modal="true" aria-label="Appointment Details" className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <div
-        className="w-full max-w-xl h-full bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
+        className="w-full max-w-xl h-full bg-white dark:bg-[#111216] shadow-xl flex flex-col animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-5 border-b border-brand-border bg-slate-50/70 flex items-start justify-between">
+        <div className="p-5 border-b border-brand-border bg-slate-50/70 dark:bg-zinc-900 flex items-start justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <h3 className="font-heading text-lg font-bold text-brand-text">

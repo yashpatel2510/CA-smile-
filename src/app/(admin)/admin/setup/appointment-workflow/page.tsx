@@ -201,14 +201,14 @@ export default function AppointmentWorkflowPage() {
 
       <div className="space-y-6">
         {/* ========================================================================= */}
-        {/* CLINIC READINESS CARD (MATCHING USER SCREENSHOTS)                         */}
+        {/* CLINIC READINESS CARD                                                     */}
         {/* ========================================================================= */}
-        <div className="rounded-2xl border border-[#e2e8f0]/90 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-[#e2e8f0] dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-base font-bold text-[#0f172a] dark:text-zinc-100">
               Clinic Readiness
             </h2>
-            <span className="text-sm font-bold text-[#4f46e5]">
+            <span className="text-sm font-bold text-[#4f46e5] dark:text-indigo-400">
               4 / 5 steps configured
             </span>
           </div>
@@ -218,7 +218,7 @@ export default function AppointmentWorkflowPage() {
             <div className="h-full w-[80%] rounded-full bg-[#6366f1] transition-all duration-300" />
           </div>
 
-          <p className="mt-2.5 text-xs text-[#94a3b8]">
+          <p className="mt-2.5 text-xs text-slate-600 dark:text-zinc-400">
             Expand any step below to configure it.
           </p>
         </div>
@@ -340,36 +340,36 @@ export default function AppointmentWorkflowPage() {
               <h2 className="font-heading text-lg font-bold text-[#0f172a] dark:text-zinc-100">
                 Consent Settings
               </h2>
-              <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-bold text-[#64748b]">
+              <span className="rounded-[4px] bg-[#f1f5f9] dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:text-zinc-300">
                 PER DOCTOR
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#94a3b8]">
+            <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
               Configure consent requirements per doctor. Each doctor saves independently. This does not affect the workflow settings above.
             </p>
           </div>
 
           {/* Doctor Row */}
-          <div className="rounded-2xl border border-[#e2e8f0]/90 bg-white shadow-xs dark:border-zinc-800 dark:bg-zinc-900 overflow-hidden">
+          <div className="rounded-[6px] border border-[#e2e8f0] bg-white shadow-xs dark:border-zinc-800 dark:bg-[#111216] overflow-hidden">
             <button
               type="button"
               onClick={() => setConsentDoctorOpen(!consentDoctorOpen)}
-              className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-slate-50/50"
+              className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-slate-50/50 dark:hover:bg-zinc-900/50"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
                   <Shield className="h-4 w-4" />
                 </div>
                 <div>
                   <h3 className="font-heading text-sm font-bold text-[#0f172a] dark:text-zinc-100">
                     Dr. Deep Arvindbhai Patel
                   </h3>
-                  <p className="text-xs text-[#94a3b8]">Consent not required</p>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400">Consent not required</p>
                 </div>
               </div>
 
               <ChevronDown
-                className={`h-4 w-4 text-[#94a3b8] transition-transform ${
+                className={`h-4 w-4 text-slate-500 dark:text-zinc-400 transition-transform ${
                   consentDoctorOpen ? "rotate-180" : ""
                 }`}
               />
@@ -378,22 +378,23 @@ export default function AppointmentWorkflowPage() {
             {/* Expanded Appointment Workflow Box (Screenshot 1) */}
             {consentDoctorOpen && (
               <div className="p-6 pt-2 border-t border-[#f1f5f9] dark:border-zinc-800">
-                <div className="rounded-2xl border border-[#e2e8f0] bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
+                <div className="rounded-[6px] border border-[#e2e8f0] bg-slate-50/50 p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
                   <h4 className="font-heading text-base font-bold text-[#0f172a] dark:text-zinc-100">
                     Appointment workflow
                   </h4>
-                  <p className="mt-1 text-xs text-[#94a3b8]">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
                     Describe who does what, in order. The last step is the approver — drafts route to them, and approving closes the visit.
                   </p>
 
                   {/* Target input row */}
                   <div className="mt-4 flex items-center gap-2">
-                    <span className="text-xs text-[#64748b]">For an</span>
+                    <span className="text-xs text-slate-600 dark:text-zinc-300">For an</span>
                     <input
                       type="text"
+                      aria-label="Workflow target type"
                       value={targetName}
                       onChange={(e) => setTargetName(e.target.value)}
-                      className="rounded-xl border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs font-bold text-[#0f172a] focus:outline-none focus:border-blue-500"
+                      className="rounded-[6px] border border-[#cbd5e1] dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-bold text-[#0f172a] dark:text-zinc-100 focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
@@ -402,22 +403,23 @@ export default function AppointmentWorkflowPage() {
                     {customSteps.map((s, idx) => (
                       <div
                         key={s.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#f1f5f9] bg-[#f8fafc] p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-800/40"
+                        className="flex items-center justify-between gap-3 rounded-[6px] border border-[#e2e8f0] bg-white p-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-900"
                       >
                         <div className="flex items-center gap-2.5 flex-1">
-                          <span className="text-xs font-bold text-[#94a3b8] w-4">
+                          <span className="text-xs font-bold text-slate-500 dark:text-zinc-400 w-4">
                             {idx + 1}
                           </span>
 
                           <input
                             type="text"
+                            aria-label={`Custom step ${idx + 1} name`}
                             value={s.name}
                             onChange={(e) => {
                               const updated = [...customSteps];
                               updated[idx].name = e.target.value;
                               setCustomSteps(updated);
                             }}
-                            className="rounded-lg border border-[#cbd5e1] bg-white px-3 py-1.5 text-xs text-[#0f172a] font-medium flex-1 max-w-xs focus:outline-none focus:border-blue-500"
+                            className="rounded-[4px] border border-[#cbd5e1] dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-1.5 text-xs text-[#0f172a] dark:text-zinc-100 font-medium flex-1 max-w-xs focus:outline-none focus:border-blue-500"
                           />
 
                           {/* Role Select / Label */}

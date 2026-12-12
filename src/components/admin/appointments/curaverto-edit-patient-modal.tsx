@@ -348,8 +348,8 @@ export function CuravertoEditPatientModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-xl rounded-3xl bg-white shadow-2xl border border-slate-100 flex flex-col my-8 overflow-hidden max-h-[92vh]">
+    <div role="dialog" aria-modal="true" aria-label="Edit Patient" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto">
+      <div className="relative w-full max-w-xl rounded-[6px] bg-white dark:bg-[#111216] shadow-xl border border-slate-200 dark:border-zinc-700 flex flex-col my-8 overflow-hidden max-h-[92vh]">
         {/* ================================================================= */}
         {/* 1. HEADER (Matches Screenshot 1)                                  */}
         {/* ================================================================= */}

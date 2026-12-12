@@ -109,9 +109,9 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
         )}
 
         <div className="min-w-0 flex-1 text-left">
-          <h4 className="font-heading text-xs sm:text-[15px] font-extrabold leading-tight tracking-[-0.015em] text-white truncate">
+          <p className="font-heading text-xs sm:text-[15px] font-extrabold leading-tight tracking-[-0.015em] text-white truncate">
             {hero.doctorBoxName || "Dr. DEEP A PATEL"}
-          </h4>
+          </p>
 
           {hero.doctorBoxShowRole !== false && hero.doctorBoxRole && (
             <p className="text-[11px] sm:text-xs font-semibold text-zinc-200 leading-tight truncate mt-0.5">
@@ -119,7 +119,7 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
             </p>
           )}
 
-          <div className="mt-1.5 flex items-center gap-1.5 text-[10px] sm:text-[11px] font-medium text-zinc-400 truncate">
+          <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 truncate">
             <span className="h-1.5 w-1.5 bg-[#b91c1c] shrink-0" aria-hidden="true" />
             <span className="truncate">BDS (Dental Surgeon)</span>
           </div>
@@ -127,8 +127,8 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
       </div>
 
       {/* Right: Boxy Architectural Clinic Plate */}
-      <div className="shrink-0 pl-3 border-l border-white/12 flex items-center">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-white text-zinc-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.1em] leading-none">
+      <div className="shrink-0 pl-3 border-l border-white/15 flex items-center">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] bg-white text-zinc-950 text-[11px] font-extrabold uppercase tracking-[0.1em] leading-none">
           <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
           <span>CA Smile</span>
         </div>
@@ -163,18 +163,33 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
     hero.topInfoLocationValue ||
     "1st Floor, Labdhi Arcade, Convent Rd, above HDFC Bank/ Krishna Dairy, Kutchhi Friends Society, Bilimora, Gujarat 396321";
 
+  const rawSubtitle = hero.subtitleTextColor?.toLowerCase().trim() || "";
+  const isWeakLightSubtitle = [
+    "#ffffff",
+    "#fff",
+    "white",
+    "#475569",
+    "#52525b",
+    "#64748b",
+    "#71717a",
+    "#94a3b8",
+    "#a1a1aa",
+  ].includes(rawSubtitle);
+
+  const resolvedSubtitleColor =
+    hero.subtitleTextColor && (isDarkBg || !isWeakLightSubtitle)
+      ? hero.subtitleTextColor
+      : isDarkBg
+      ? "#f4f4f5"
+      : "#18181b";
+
   // =========================================================================
   // 1. MOBILE VIEW LAYOUT (Full Hero Image Canvas Spanning Behind Navbar)
   // =========================================================================
   // 1. MOBILE VIEW LAYOUT (Image first, content AFTER the image)
   // =========================================================================
   const renderMobileLayout = (isContainerPreview: boolean) => {
-    const mobileSubtitleColor =
-      hero.subtitleTextColor &&
-      hero.subtitleTextColor.toLowerCase() !== "#ffffff" &&
-      hero.subtitleTextColor.toLowerCase() !== "#fff"
-        ? hero.subtitleTextColor
-        : "#475569";
+    const mobileSubtitleColor = resolvedSubtitleColor;
 
     const mobileImageFit = hero.mobileImageFit || "cover";
     const mobileImageHeight = hero.mobileImageHeight || "440px";
@@ -316,7 +331,7 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
                   style={{ color: topInfoLabelColor }}
                 />
                 <p
-                  className="text-[11px] sm:text-xs font-normal"
+                  className="text-xs font-normal"
                   style={{ color: topInfoLabelColor }}
                 >
                   {workingHoursLabel}
@@ -338,7 +353,7 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
                   style={{ color: topInfoLabelColor }}
                 />
                 <p
-                  className="text-[11px] sm:text-xs font-normal"
+                  className="text-xs font-normal"
                   style={{ color: topInfoLabelColor }}
                 >
                   {locationLabel}
@@ -666,7 +681,7 @@ export function Hero({ customConfig, previewMode }: HeroProps) {
                   : "text-xs sm:text-sm lg:text-[15px] text-center md:text-left drop-shadow-xs"
               }`}
               style={{
-                color: hero.subtitleTextColor || "#475569",
+                color: resolvedSubtitleColor,
               }}
             >
               {hero.subtitleText ||

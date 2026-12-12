@@ -26,6 +26,8 @@ export default function WaitingRoomTvScreen() {
   const [upcomingList, setUpcomingList] = useState<{ token: number; name: string }[]>([]);
   const [queueStatus, setQueueStatus] = useState<"CALLING" | "CONSULTING" | "READY" | "COMPLETED">("READY");
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [initialLoading, setInitialLoading] = useState<boolean>(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const prevTokenRef = useRef<number>(0);
   const prevCallTimestampRef = useRef<number>(0);
 
@@ -81,8 +83,10 @@ export default function WaitingRoomTvScreen() {
     const fetchQueue = async () => {
       try {
         const res = await fetch("/api/admin/queue/live");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (json.success && json.data) {
+          setFetchError(null);
           const data = json.data;
           const activeT = data.currentToken || 1;
           const activeP = data.currentPatient || "Welcome to CA Smile Dental Clinic";
@@ -108,9 +112,14 @@ export default function WaitingRoomTvScreen() {
 
           setCurrentToken(activeT);
           setCurrentPatient(activeP);
+        } else {
+          setFetchError("Queue data unavailable — waiting for next update.");
         }
       } catch (err) {
         console.error("Error fetching live queue for TV:", err);
+        setFetchError("Connection interrupted — attempting to reconnect to clinic queue...");
+      } finally {
+        setInitialLoading(false);
       }
     };
 
@@ -147,10 +156,10 @@ export default function WaitingRoomTvScreen() {
 
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="text-right">
-            <span className="block text-2xl sm:text-3xl font-mono font-bold text-slate-200">
+            <span className="block text-2xl sm:text-3xl font-mono font-bold text-slate-100">
               {time || "12:00:00 PM"}
             </span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-300">
               Bilimora Clinic
             </span>
           </div>
@@ -162,10 +171,11 @@ export default function WaitingRoomTvScreen() {
                 setSoundEnabled(!soundEnabled);
                 if (!soundEnabled) playChime();
               }}
+              aria-label={soundEnabled ? "Mute queue voice and chime" : "Enable queue voice and chime"}
               className={`p-2.5 rounded-xl border transition-colors ${
                 soundEnabled
-                  ? "border-blue-500/40 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
-                  : "border-slate-700 bg-slate-800 text-slate-500 hover:text-slate-300"
+                  ? "border-blue-500/40 bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
+                  : "border-slate-700 bg-slate-800 text-slate-300 hover:text-white"
               }`}
               title={soundEnabled ? "Audio Bell & Voice: ON" : "Muted"}
             >
@@ -175,15 +185,16 @@ export default function WaitingRoomTvScreen() {
             <button
               type="button"
               onClick={toggleFullScreen}
-              className="p-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 hover:text-white transition-colors"
+              aria-label="Toggle fullscreen waiting room view"
+              className="p-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white transition-colors"
               title="Fullscreen Mode"
             >
               <Maximize2 className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-400">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-300">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
             LIVE
           </div>
         </div>
@@ -191,71 +202,87 @@ export default function WaitingRoomTvScreen() {
 
       {/* Main Calling Box */}
       <main className="my-auto py-12 flex flex-col items-center justify-center text-center space-y-6">
-        {queueStatus === "CALLING" ? (
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-blue-500/25 border border-blue-400 px-6 py-2.5 text-xs sm:text-sm font-black tracking-widest uppercase text-blue-300 animate-pulse shadow-xl shadow-blue-500/30">
-            <span className="h-3 w-3 rounded-full bg-blue-400 animate-ping" />
-            NOW CALLING — PLEASE PROCEED TO ROOM
-          </div>
-        ) : queueStatus === "CONSULTING" ? (
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-amber-500/20 border border-amber-400/50 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-300">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-            CURRENTLY IN CONSULTATION
-          </div>
-        ) : queueStatus === "COMPLETED" || currentPatient.includes("All Consultations Completed") ? (
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-emerald-300">
-            <Sparkles className="w-4 h-4 text-emerald-400" />
-            ALL CONSULTATIONS COMPLETED FOR TODAY
-          </div>
-        ) : (
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-slate-800 border border-slate-700 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-slate-300">
-            <Sparkles className="w-4 h-4 text-slate-400" />
-            DOCTOR CHAIR READY — WAITING FOR PATIENT
+        {fetchError && (
+          <div role="status" className="rounded-xl border border-amber-500/40 bg-amber-950/50 px-4 py-2 text-xs font-semibold text-amber-200">
+            {fetchError}
           </div>
         )}
 
-        <div className="text-8xl sm:text-9xl lg:text-[11rem] font-black tracking-tight text-white drop-shadow-2xl font-mono leading-none">
-          TOKEN {currentToken}
-        </div>
-
-        <div className="text-4xl sm:text-6xl font-bold tracking-tight text-slate-100 max-w-4xl truncate px-4">
-          {currentPatient}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
-          <div className="rounded-2xl border border-slate-700/80 bg-slate-800/80 px-6 py-3 text-base sm:text-lg font-semibold text-slate-200 shadow-md flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-blue-500" />
-            <span>{doctorName}</span>
+        {initialLoading ? (
+          <div className="space-y-4 w-full max-w-lg animate-none">
+            <div className="mx-auto h-10 w-64 rounded-full bg-slate-800/80" />
+            <div className="mx-auto h-32 w-80 rounded-2xl bg-slate-800/60" />
+            <div className="mx-auto h-10 w-72 rounded-xl bg-slate-800/50" />
           </div>
-          <div className="rounded-2xl border border-blue-500/40 bg-blue-600/30 px-6 py-3 text-base sm:text-lg font-bold text-blue-300 shadow-md">
-            {roomName}
-          </div>
-        </div>
+        ) : (
+          <>
+            {queueStatus === "CALLING" ? (
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-blue-500/25 border border-blue-400 px-6 py-2.5 text-xs sm:text-sm font-black tracking-widest uppercase text-blue-200 shadow-lg">
+                <span className="h-2.5 w-2.5 rounded-full bg-blue-300" aria-hidden="true" />
+                NOW CALLING — PLEASE PROCEED TO ROOM
+              </div>
+            ) : queueStatus === "CONSULTING" ? (
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-amber-500/20 border border-amber-400/50 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-amber-200">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" aria-hidden="true" />
+                CURRENTLY IN CONSULTATION
+              </div>
+            ) : queueStatus === "COMPLETED" || currentPatient.includes("All Consultations Completed") ? (
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-emerald-200">
+                <Sparkles className="w-4 h-4 text-emerald-300" aria-hidden="true" />
+                ALL CONSULTATIONS COMPLETED FOR TODAY
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2.5 rounded-full bg-slate-800 border border-slate-700 px-6 py-2.5 text-xs sm:text-sm font-bold tracking-widest uppercase text-slate-200">
+                <Sparkles className="w-4 h-4 text-slate-300" aria-hidden="true" />
+                DOCTOR CHAIR READY — WAITING FOR PATIENT
+              </div>
+            )}
 
-        {/* Next In Queue Strip */}
-        {upcomingList.length > 0 && (
-          <div className="pt-6 flex items-center gap-3 bg-slate-900/60 border border-slate-800 px-6 py-3 rounded-2xl">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              NEXT UP:
-            </span>
-            <div className="flex items-center gap-4 text-sm font-semibold text-slate-300">
-              {upcomingList.map((item, idx) => (
-                <span key={item.token} className="flex items-center gap-1.5">
-                  <span className="text-blue-400 font-bold font-mono">#{item.token}</span>
-                  <span>{item.name}</span>
-                  {idx < upcomingList.length - 1 && <span className="text-slate-600">·</span>}
-                </span>
-              ))}
+            <h1 className="text-8xl sm:text-9xl lg:text-[11rem] font-black tracking-tight text-white font-mono leading-none">
+              TOKEN {currentToken}
+            </h1>
+
+            <div className="text-4xl sm:text-6xl font-bold tracking-tight text-slate-100 max-w-4xl truncate px-4">
+              {currentPatient}
             </div>
-          </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+              <div className="rounded-2xl border border-slate-700/80 bg-slate-800/80 px-6 py-3 text-base sm:text-lg font-semibold text-slate-100 shadow-md flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-blue-400" aria-hidden="true" />
+                <span>{doctorName}</span>
+              </div>
+              <div className="rounded-2xl border border-blue-500/40 bg-blue-600/30 px-6 py-3 text-base sm:text-lg font-bold text-blue-200 shadow-md">
+                {roomName}
+              </div>
+            </div>
+
+            {/* Next In Queue Strip */}
+            {upcomingList.length > 0 && (
+              <div className="pt-6 flex items-center gap-3 bg-slate-900/60 border border-slate-800 px-6 py-3 rounded-2xl">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  NEXT UP:
+                </span>
+                <div className="flex items-center gap-4 text-sm font-semibold text-slate-200">
+                  {upcomingList.map((item, idx) => (
+                    <span key={item.token} className="flex items-center gap-1.5">
+                      <span className="text-blue-300 font-bold font-mono">#{item.token}</span>
+                      <span>{item.name}</span>
+                      {idx < upcomingList.length - 1 && <span className="text-slate-400">·</span>}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </main>
 
       {/* Footer Info Banner */}
-      <footer className="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between text-slate-400 text-xs sm:text-sm gap-3">
+      <footer className="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row items-center justify-between text-slate-300 text-xs sm:text-sm gap-3">
         <p>
           Please watch this screen for your token number. Approach the front desk if you require assistance.
         </p>
-        <div className="flex items-center gap-3 text-slate-400 font-mono text-xs">
+        <div className="flex items-center gap-3 text-slate-300 font-mono text-xs">
           <span>TV LINK ACTIVE</span>
           <span>•</span>
           <span className="truncate max-w-[150px]">{tokenParam || "LIVE-QUEUE"}</span>

@@ -1858,10 +1858,10 @@ export default function AdminBookingFormBuilderPage() {
             {/* Quick Uploaded Presets Banner */}
             <div className="rounded-2xl border border-brand-border bg-brand-background p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h4 className="font-heading text-sm font-bold text-brand-text flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4 text-amber-500" />
+                <p className="font-heading text-sm font-bold text-brand-text flex items-center gap-1.5">
+                  <Sparkles className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                   <span>Official Transparent CA Smile Logos Ready</span>
-                </h4>
+                </p>
                 <p className="text-xs text-brand-muted mt-0.5">
                   Both high-resolution transparent logos are saved and ready to be used anywhere on the website.
                 </p>
@@ -1899,22 +1899,22 @@ export default function AdminBookingFormBuilderPage() {
                       <Moon className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-heading text-sm font-bold text-brand-text">
+                      <h3 className="font-heading text-sm font-bold text-brand-text">
                         Dark Theme Logo (Transparent White)
-                      </h4>
-                      <p className="text-[10px] text-brand-muted">
+                      </h3>
+                      <p className="text-[11px] text-brand-muted">
                         Used on dark mode booking cards, dark header bars &amp; dark backgrounds
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] bg-zinc-900 text-white border-zinc-700">
+                  <Badge variant="outline" className="text-[11px] bg-zinc-900 text-white border-zinc-700">
                     Dark Backgrounds
                   </Badge>
                 </div>
 
                 {/* Dark Preview Canvas */}
                 <div className="rounded-xl border border-white/10 bg-[#0e0f12] p-6 flex flex-col items-center justify-center min-h-[160px] text-center">
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 mb-2">Live Dark Canvas Preview</span>
+                  <span className="text-[11px] uppercase font-bold text-zinc-300 mb-2">Live Dark Canvas Preview</span>
                   <img
                     src={config.logoDarkUrl || "/images/ca-smile-logo-dark.png"}
                     alt="Dark Theme Logo"
@@ -1938,7 +1938,7 @@ export default function AdminBookingFormBuilderPage() {
                     placeholder="/images/ca-smile-logo-dark.png"
                     className="h-9 font-mono text-xs"
                   />
-                  <p className="text-[10px] text-brand-muted">
+                  <p className="text-[11px] text-brand-muted">
                     Defaults to <code className="font-mono text-brand-text font-bold">/images/ca-smile-logo-dark.png</code>
                   </p>
                 </div>
@@ -1967,22 +1967,22 @@ export default function AdminBookingFormBuilderPage() {
                       <Sun className="h-4 w-4" />
                     </div>
                     <div>
-                      <h4 className="font-heading text-sm font-bold text-brand-text">
+                      <h3 className="font-heading text-sm font-bold text-brand-text">
                         Light Theme Logo (Transparent Dark)
-                      </h4>
-                      <p className="text-[10px] text-brand-muted">
+                      </h3>
+                      <p className="text-[11px] text-brand-muted">
                         Used on Dress Gray mode, white cards, light navbar &amp; bright surfaces
                       </p>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] bg-slate-100 text-slate-800 border-slate-300">
+                  <Badge variant="outline" className="text-[11px] bg-slate-100 text-slate-800 border-slate-300">
                     Dress Gray Mode
                   </Badge>
                 </div>
 
                 {/* Light / Dress Gray Preview Canvas */}
                 <div className="rounded-xl border border-slate-300 bg-[#e2e8f0] p-6 flex flex-col items-center justify-center min-h-[160px] text-center">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 mb-2">Live Dress Gray Canvas Preview</span>
+                  <span className="text-[11px] uppercase font-bold text-slate-700 mb-2">Live Dress Gray Canvas Preview</span>
                   <img
                     src={config.logoLightUrl || "/images/ca-smile-logo-light.png"}
                     alt="Light Theme Logo"
@@ -2006,7 +2006,7 @@ export default function AdminBookingFormBuilderPage() {
                     placeholder="/images/ca-smile-logo-light.png"
                     className="h-9 font-mono text-xs"
                   />
-                  <p className="text-[10px] text-brand-muted">
+                  <p className="text-[11px] text-brand-muted">
                     Defaults to <code className="font-mono text-brand-text font-bold">/images/ca-smile-logo-light.png</code>
                   </p>
                 </div>
@@ -2031,9 +2031,9 @@ export default function AdminBookingFormBuilderPage() {
 
             {/* Global Sync Overview Callout */}
             <div className="rounded-2xl border border-brand-border bg-brand-surface p-5 space-y-3">
-              <h4 className="font-heading text-sm font-bold text-brand-text">
+              <h3 className="font-heading text-sm font-bold text-brand-text">
                 Where are these logos displayed?
-              </h4>
+              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="rounded-xl border border-brand-border p-3 bg-brand-background space-y-1">
                   <span className="font-bold text-brand-text block">1. Booking Card (Desktop &amp; Mobile)</span>
@@ -2288,10 +2288,10 @@ export default function AdminBookingFormBuilderPage() {
                       /* STEP 1 PREVIEW: Calendar & Slots */
                       <div className="space-y-3.5">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-heading text-base font-bold">
+                          <p className="font-heading text-base font-bold">
                             {config.title || "Book Your Appointment"}
-                          </h4>
-                          <span className="rounded bg-brand-primary/10 px-2 py-0.5 text-[9px] font-bold text-brand-primary">
+                          </p>
+                          <span className="rounded bg-brand-primary/10 px-2 py-0.5 text-[11px] font-bold text-brand-primary">
                             Step 1 Preview
                           </span>
                         </div>
@@ -2409,10 +2409,10 @@ export default function AdminBookingFormBuilderPage() {
                       /* STEP 2 PREVIEW: Enabled Patient Details Form */
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-heading text-base font-bold">
+                          <p className="font-heading text-base font-bold">
                             {config.title || "Book Your Appointment"}
-                          </h4>
-                          <span className="rounded bg-brand-primary/10 px-2 py-0.5 text-[9px] font-bold text-brand-primary">
+                          </p>
+                          <span className="rounded bg-brand-primary/10 px-2 py-0.5 text-[11px] font-bold text-brand-primary">
                             Step 2 Preview
                           </span>
                         </div>
@@ -2487,8 +2487,8 @@ export default function AdminBookingFormBuilderPage() {
 
       {/* MODAL: ADD NEW FIELD */}
       {addFieldModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg space-y-4 rounded-clinic border border-brand-border bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Add custom booking field">
+          <div className="w-full max-w-lg space-y-4 rounded-clinic border border-brand-border bg-white dark:bg-zinc-900 p-6 shadow-xl">
             <div className="flex items-start justify-between border-b border-brand-border pb-3">
               <div>
                 <h3 className="font-heading text-lg font-bold text-brand-text">
@@ -2662,13 +2662,13 @@ export default function AdminBookingFormBuilderPage() {
 
       {/* MODAL: EDIT FIELD SETTINGS */}
       {editingField && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg space-y-4 rounded-clinic border border-brand-border bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={`Edit field ${editingField.label}`}>
+          <div className="w-full max-w-lg space-y-4 rounded-clinic border border-brand-border bg-white dark:bg-zinc-900 p-6 shadow-xl">
             <div className="flex items-start justify-between border-b border-brand-border pb-3">
               <div>
-                <h3 className="font-heading text-lg font-bold text-brand-text">
+                <h2 className="font-heading text-lg font-bold text-brand-text">
                   Edit Field: {editingField.label}
-                </h3>
+                </h2>
                 <p className="text-xs text-brand-muted">
                   Update label, placeholder, background color, text color, and
                   visibility.
@@ -2676,8 +2676,9 @@ export default function AdminBookingFormBuilderPage() {
               </div>
               <button
                 type="button"
+                aria-label="Close edit field modal"
                 onClick={() => setEditingField(null)}
-                className="text-base text-brand-muted hover:text-brand-text"
+                className="rounded-md p-1 text-base text-brand-muted hover:text-brand-text"
               >
                 <X className="h-5 w-5" />
               </button>

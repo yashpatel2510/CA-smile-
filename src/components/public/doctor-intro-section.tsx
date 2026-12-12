@@ -125,7 +125,7 @@ export function DoctorIntroSection({
                 <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black tracking-[-0.03em] text-zinc-950 dark:text-white font-sans leading-[1.04]">
                   {doctorName}
                 </h2>
-                <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 pt-2.5 text-[10px] sm:text-xs font-bold tracking-[0.07em] sm:tracking-[0.14em] uppercase text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 sm:gap-x-2.5 gap-y-1 pt-2.5 text-xs font-bold tracking-[0.07em] sm:tracking-[0.12em] uppercase text-zinc-600 dark:text-zinc-300">
                   <span className="inline-flex items-center gap-2 text-zinc-950 dark:text-zinc-100 font-extrabold">
                     <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
                     <span>{degree}</span>
@@ -141,31 +141,31 @@ export function DoctorIntroSection({
 
               {/* Specialities: Hairline 1px Wireframe Architectural Grid (Zero Orphan Slots) */}
               <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400 mb-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-600 dark:text-zinc-300 mb-3">
                   {specialityHeading.replace(/\s*:\s*$/, "")}
                 </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 border-t border-zinc-200 dark:border-zinc-800">
                   {specialities.map((item, index) => {
                     const isLastOddItem =
                       specialities.length % 2 === 1 && index === specialities.length - 1;
                     return (
                       <div
                         key={item.id || index}
-                        className={`group/card bg-white dark:bg-[#111216] p-3.5 sm:p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900/90 transition-colors ${
-                          isLastOddItem ? "sm:col-span-2" : ""
+                        className={`group/card py-3.5 sm:p-4 sm:border-b border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 transition-colors ${
+                          isLastOddItem ? "sm:col-span-2" : index % 2 === 0 ? "sm:border-r" : ""
                         }`}
                       >
                         <div className="flex items-center gap-2.5 mb-1.5">
-                          <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#9e0000] dark:text-red-400 shrink-0">
+                          <span className="text-xs font-bold uppercase tracking-[0.1em] text-[#9e0000] dark:text-red-400 shrink-0">
                             {item.tag || "Clinical Care"}
                           </span>
-                          <span className="h-px flex-1 bg-zinc-100 dark:bg-zinc-800/80" aria-hidden="true" />
+                          <span className="h-px flex-1 bg-zinc-200/70 dark:bg-zinc-800" aria-hidden="true" />
                         </div>
-                        <p className="text-sm sm:text-[15px] font-bold text-zinc-950 dark:text-zinc-100 leading-snug tracking-[-0.01em]">
+                        <p className="text-sm sm:text-[15px] font-bold text-zinc-950 dark:text-zinc-100 leading-relaxed tracking-[-0.01em]">
                           {item.title}
                         </p>
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mt-1">
+                        <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mt-1">
                           {item.subtitle}
                         </p>
                       </div>

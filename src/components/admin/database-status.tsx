@@ -235,9 +235,9 @@ export function DatabaseStatusSection() {
       <Card className="border-2 border-brand-primary/30 shadow-md">
         <CardContent className="flex flex-col items-center justify-center p-12 text-center">
           <RefreshCw className="h-8 w-8 animate-spin text-brand-primary" />
-          <h3 className="mt-4 text-base font-bold text-brand-text">
+          <h2 className="mt-4 text-base font-bold text-brand-text">
             Querying Database &amp; System Health...
-          </h3>
+          </h2>
           <p className="mt-1 text-xs text-brand-muted">
             Inspecting PostgreSQL instances, storage meters, and table registers
           </p>
@@ -970,17 +970,17 @@ export function DatabaseStatusSection() {
       {/* 9. SAFE DELETE CONFIRMATION MODAL                                         */}
       {/* ========================================================================= */}
       {deleteModalOpen && recordToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-2xl">
+        <div role="dialog" aria-modal="true" aria-label="Delete Database Record" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111216] p-6 shadow-xl">
             <div className="flex items-center gap-3 text-red-600">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/60">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Delete {selectedTable.replace("_", " ")} Record?
                 </h3>
-                <p className="text-xs text-red-700">This action cannot be undone.</p>
+                <p className="text-xs text-red-700 dark:text-red-300">This action cannot be undone.</p>
               </div>
             </div>
 

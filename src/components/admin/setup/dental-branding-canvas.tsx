@@ -197,18 +197,18 @@ export function DentalBrandingCanvas({
   return (
     <div className="relative flex w-full flex-col items-center justify-center rounded-2xl bg-slate-900/90 p-3 sm:p-6 backdrop-blur-md">
       {/* Top Paper Info Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 w-full max-w-[210mm] text-[11px] font-medium text-slate-400">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 w-full max-w-[210mm] text-[11px] font-medium text-slate-300">
         <div className="flex items-center gap-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-slate-200">{paperDimensions.label}</span>
-          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-teal-400 font-mono">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+          <span className="font-semibold text-slate-100">{paperDimensions.label}</span>
+          <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-teal-300 font-mono">
             Scale: {layout.font_scale.toFixed(2)}x
           </span>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-400">View Mode:</span>
+          <span className="text-slate-300">View Mode:</span>
           <span
-            className={`rounded-full px-2.5 py-0.5 font-bold text-[10px] uppercase tracking-wider ${
+            className={`rounded-full px-2.5 py-0.5 font-bold text-[11px] uppercase tracking-wider ${
               isPad
                 ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
                 : "bg-teal-500/20 text-teal-300 border border-teal-500/30"

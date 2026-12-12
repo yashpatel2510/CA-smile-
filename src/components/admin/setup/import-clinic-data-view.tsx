@@ -469,7 +469,8 @@ export function ImportClinicDataView() {
               <button
                 type="button"
                 onClick={clearFile}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                aria-label="Remove uploaded file"
+                className="rounded-lg p-1.5 text-slate-500 dark:text-zinc-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 transition-colors"
                 title="Remove file"
               >
                 <Trash2 className="h-4 w-4" />
@@ -658,31 +659,32 @@ export function ImportClinicDataView() {
         )}
 
         {/* Step 4: Recent Import History Log */}
-        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+        <div className="rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 Recent Import History
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 Audit trail of bulk data files processed into the clinic database.
               </p>
             </div>
             <button
               type="button"
               onClick={fetchStats}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+              aria-label="Refresh import history"
+              className="rounded-lg p-1.5 text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-700 dark:hover:text-white transition-colors"
               title="Refresh log"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-[6px] border border-slate-200 dark:border-zinc-800">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-[11px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-slate-50 dark:bg-zinc-900 text-[11px] font-bold text-slate-600 dark:text-zinc-300 uppercase tracking-wider border-b border-slate-200 dark:border-zinc-800">
                 <tr>
-                  <th className="py-2.5 px-4">Date & Time</th>
+                  <th className="py-2.5 px-4">Date &amp; Time</th>
                   <th className="py-2.5 px-4">File Name</th>
                   <th className="py-2.5 px-4">Entity Type</th>
                   <th className="py-2.5 px-4">Records</th>
@@ -690,36 +692,36 @@ export function ImportClinicDataView() {
                   <th className="py-2.5 px-4">Performed By</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
                 {history.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-xs text-slate-400">
+                    <td colSpan={6} className="py-8 text-center text-xs text-slate-500 dark:text-zinc-400">
                       No previous imports found. Select a data type and upload a CSV or JSON file above to import records.
                     </td>
                   </tr>
                 ) : (
                   history.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="py-3 px-4 font-mono text-slate-500 text-[11px]">
+                    <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-zinc-900/40 transition-colors">
+                      <td className="py-3 px-4 font-mono text-slate-500 dark:text-zinc-400 text-[11px]">
                         {item.date}
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-800 flex items-center gap-2">
-                        <FileSpreadsheet className="h-3.5 w-3.5 text-slate-400" />
+                      <td className="py-3 px-4 font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-2">
+                        <FileSpreadsheet className="h-3.5 w-3.5 text-slate-500 dark:text-zinc-400" />
                         <span>{item.fileName}</span>
                       </td>
-                      <td className="py-3 px-4 text-slate-600 font-medium">
+                      <td className="py-3 px-4 text-slate-600 dark:text-zinc-300 font-medium">
                         {item.entityType}
                       </td>
-                      <td className="py-3 px-4 font-bold text-slate-900">
+                      <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
                         {item.recordsCount}
                       </td>
                       <td className="py-3 px-4">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                           <Check className="h-3 w-3" />
                           <span>{item.status}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-slate-500 text-[11px]">
+                      <td className="py-3 px-4 text-slate-500 dark:text-zinc-400 text-[11px]">
                         {item.performedBy}
                       </td>
                     </tr>

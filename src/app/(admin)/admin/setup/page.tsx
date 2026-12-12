@@ -114,7 +114,7 @@ export default function SetupPage() {
                       </span>
                       <span className="font-bold truncate">{item.title}</span>
                       {item.badge && (
-                        <span className="rounded-[3px] border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:bg-teal-950/60 dark:text-teal-400 shrink-0">
+                        <span className="rounded-[3px] border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 shrink-0">
                           {item.badge}
                         </span>
                       )}

@@ -374,7 +374,7 @@ export const TestimonialsSection = ({
                     href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-teal-500 to-emerald-600 px-7 py-3 text-xs sm:text-sm font-semibold text-white shadow-md hover:from-teal-600 hover:to-emerald-700 hover:shadow-lg hover:scale-105 transition-all w-full sm:w-auto group"
+                    className="inline-flex items-center justify-center gap-2.5 rounded-full bg-teal-700 hover:bg-teal-800 px-7 py-3 text-xs sm:text-sm font-semibold text-white shadow-md hover:shadow-lg hover:scale-[1.02] transition-all w-full sm:w-auto group"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24">
                       <path
@@ -399,7 +399,7 @@ export const TestimonialsSection = ({
                   </a>
                 </div>
 
-                <p className="mt-3.5 text-[11px] text-neutral-400 dark:text-neutral-500">
+                <p className="mt-3.5 text-xs text-neutral-600 dark:text-neutral-300">
                   Takes less than a minute • Directly opens Google Reviews
                 </p>
               </div>

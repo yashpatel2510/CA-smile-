@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Clock, Calendar, User, X, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,15 @@ export function RescheduleModal({
   const [reason, setReason] = useState("Patient requested rescheduled appointment time");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -58,9 +67,9 @@ export function RescheduleModal({
   if (!isOpen || !appointment) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div role="dialog" aria-modal="true" aria-label="Reschedule Appointment" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-brand-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-md rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-brand-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between border-b border-brand-border pb-3">
@@ -81,15 +90,16 @@ export function RescheduleModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Close reschedule modal"
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Current Schedule Summary */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <div className="rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-900 p-3 text-xs space-y-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
             Current Booking
           </span>
           <div className="flex items-center justify-between font-semibold text-brand-text">

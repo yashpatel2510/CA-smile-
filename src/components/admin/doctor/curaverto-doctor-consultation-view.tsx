@@ -73,6 +73,16 @@ export function CuravertoDoctorConsultationView() {
   // WhatsApp Booking Link Share State
   const [copiedLink, setCopiedLink] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeNotesPatient) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveNotesPatient(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeNotesPatient]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -242,6 +252,7 @@ export function CuravertoDoctorConsultationView() {
       await fetchDoctorQueue(true);
     } catch (err) {
       console.error("Error completing consultation:", err);
+      setErrorMsg("Could not mark consultation completed. Please retry.");
     }
   };
 
@@ -293,11 +304,11 @@ export function CuravertoDoctorConsultationView() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                     Doctor Section
                   </h1>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                     Today Live
                   </span>
                 </div>
@@ -364,15 +375,15 @@ export function CuravertoDoctorConsultationView() {
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-sm font-black text-slate-900 tracking-tight">
+                <h2 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
                   Direct Patient Booking Link
-                </h3>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                </h2>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700/50 px-2 py-0.5 text-[11px] font-bold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
                   Instant WhatsApp Share
                 </span>
                 {selectedDoctor && selectedDoctor !== "All Doctors" && (
-                  <span className="inline-flex items-center rounded-full bg-blue-100 text-blue-800 border border-blue-200 px-2 py-0.5 text-[10px] font-bold">
+                  <span className="inline-flex items-center rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-700/50 px-2 py-0.5 text-[11px] font-bold">
                     For {selectedDoctor}
                   </span>
                 )}
@@ -496,14 +507,21 @@ export function CuravertoDoctorConsultationView() {
           </div>
         </div>
 
+        {errorMsg && (
+          <div role="alert" className="rounded-[6px] border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+            <span>{errorMsg}</span>
+            <button type="button" onClick={() => setErrorMsg(null)} className="font-semibold hover:underline">Dismiss</button>
+          </div>
+        )}
+
         {/* ================================================================= */}
         {/* 3. SECTION A: CURRENTLY IN COUNSELING (ACTIVE CHAIR)              */}
         {/* ================================================================= */}
-        <div className="rounded-2xl border border-blue-200/90 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="rounded-[6px] border border-blue-200/90 dark:border-zinc-800 bg-white dark:bg-[#111216] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-3 w-3 rounded-full bg-blue-500 animate-pulse" />
-              <h2 className="text-base font-bold text-slate-900">
+              <span className="flex h-2.5 w-2.5 rounded-full bg-blue-500" aria-hidden="true" />
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 Currently in Counseling / Active Dental Chair
               </h2>
             </div>
@@ -547,7 +565,7 @@ export function CuravertoDoctorConsultationView() {
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 text-white text-[10px] font-extrabold px-2.5 py-1 uppercase tracking-wider shadow-2xs">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-1 uppercase tracking-wider shadow-2xs">
                       <Stethoscope className="w-3 h-3" />
                       In Counseling
                     </span>
@@ -683,26 +701,30 @@ export function CuravertoDoctorConsultationView() {
         {/* ================================================================= */}
         {activeNotesPatient && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Clinical and Counseling Notes"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4"
             onClick={() => setActiveNotesPatient(null)}
           >
             <div
-              className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 space-y-4"
+              className="w-full max-w-lg rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-start justify-between border-b border-slate-100 dark:border-zinc-800 pb-3">
                 <div>
-                  <h3 className="font-bold text-base text-slate-900">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
                     Clinical &amp; Counseling Notes
                   </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                     {activeNotesPatient.patientName} (Token #{activeNotesPatient.tokenNumber})
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveNotesPatient(null)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Close notes modal"
+                  className="rounded-lg p-1 text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-700 dark:hover:text-white"
                 >
                   ✕
                 </button>

@@ -75,6 +75,7 @@ export function CuravertoFeeScheduleView() {
   const [categories, setCategories] = useState<FeeCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingBatch, setSavingBatch] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Search query
   const [searchQuery, setSearchQuery] = useState("");
@@ -122,14 +123,18 @@ export function CuravertoFeeScheduleView() {
   // Fetch Fee Schedule
   const fetchFeeSchedule = async () => {
     try {
+      setErrorMsg(null);
       setLoading(true);
       const res = await fetch("/api/admin/setup/fee-schedule");
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setCategories(json.data);
+      } else {
+        setErrorMsg(json.error || "Unable to load fee schedule.");
       }
     } catch (err) {
       console.error("Failed to load fee schedule:", err);
+      setErrorMsg("Network error while loading fee schedule.");
     } finally {
       setLoading(false);
     }
@@ -137,6 +142,19 @@ export function CuravertoFeeScheduleView() {
 
   useEffect(() => {
     fetchFeeSchedule();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddCatOpen(false);
+        setAddProcCatId(null);
+        setSinglePriceModal(null);
+        setEditProcItem(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const toggleExpand = (catId: string) => {
@@ -298,9 +316,12 @@ export function CuravertoFeeScheduleView() {
         setQuickServiceName("");
         setQuickCategory("");
         setQuickPrice("");
+      } else {
+        setErrorMsg(json.error || "Failed to add procedure.");
       }
     } catch (err) {
       console.error("Error adding quick service:", err);
+      setErrorMsg("Network error while adding procedure.");
     }
   };
 
@@ -520,15 +541,22 @@ export function CuravertoFeeScheduleView() {
   return (
     <div className="max-w-6xl mx-auto space-y-4 pb-16 font-sans">
       {/* 1. BACK TO SETUP LINK */}
-      <div>
+      <div className="space-y-2">
         <Link
           href="/admin/setup"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Setup</span>
         </Link>
       </div>
+
+      {errorMsg && (
+        <div role="alert" className="rounded-[6px] border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <button type="button" onClick={() => setErrorMsg(null)} className="font-semibold hover:underline">Dismiss</button>
+        </div>
+      )}
 
       {/* 2. TOP HEADER CARD (Matches Screenshot 1) */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-5">
@@ -556,7 +584,7 @@ export function CuravertoFeeScheduleView() {
                   /{totalProcedures}
                 </span>
               </div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 mt-0.5">
+              <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-zinc-400 mt-0.5">
                 PROCEDURES PRICED
               </div>
             </div>
@@ -747,10 +775,10 @@ export function CuravertoFeeScheduleView() {
                   {/* Category Title + Dot + Offered count */}
                   <div className="flex items-center gap-2.5">
                     <span className={`w-2.5 h-2.5 rounded-full ${style.dot}`} />
-                    <h3 className={`font-bold text-sm ${style.text}`}>
+                    <h2 className={`font-bold text-sm ${style.text}`}>
                       {cat.name}
-                    </h3>
-                    <span className="text-xs text-slate-400 font-medium">
+                    </h2>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400 font-medium">
                       {enabledCount}/{totalCount} offered
                     </span>
                   </div>
@@ -1099,14 +1127,15 @@ export function CuravertoFeeScheduleView() {
       {/* MODAL 1: ADD CATEGORY                                               */}
       {/* =================================================================== */}
       {isAddCatOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm">Add Fee Category</h3>
+        <div role="dialog" aria-modal="true" aria-label="Add Fee Category" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm">Add Fee Category</h3>
               <button
                 type="button"
                 onClick={() => setIsAddCatOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close add category dialog"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1173,14 +1202,15 @@ export function CuravertoFeeScheduleView() {
       {/* MODAL 2: ADD PROCEDURE TO CATEGORY                                  */}
       {/* =================================================================== */}
       {addProcCatId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm">Add New Procedure</h3>
+        <div role="dialog" aria-modal="true" aria-label="Add New Procedure" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm">Add New Procedure</h3>
               <button
                 type="button"
                 onClick={() => setAddProcCatId(null)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close add procedure dialog"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1278,14 +1308,15 @@ export function CuravertoFeeScheduleView() {
       {/* MODAL 3: SET SINGLE CLINIC PRICE                                    */}
       {/* =================================================================== */}
       {singlePriceModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm">Set Procedure Price</h3>
+        <div role="dialog" aria-modal="true" aria-label="Set Procedure Price" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm">Set Procedure Price</h3>
               <button
                 type="button"
                 onClick={() => setSinglePriceModal(null)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close set price dialog"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1342,14 +1373,15 @@ export function CuravertoFeeScheduleView() {
       {/* MODAL 4: EDIT PROCEDURE DETAILS                                     */}
       {/* =================================================================== */}
       {editProcItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-sm">Edit Procedure</h3>
+        <div role="dialog" aria-modal="true" aria-label="Edit Procedure" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm">Edit Procedure</h3>
               <button
                 type="button"
                 onClick={() => setEditProcItem(null)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close edit procedure dialog"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>

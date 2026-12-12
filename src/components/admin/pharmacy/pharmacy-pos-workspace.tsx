@@ -7,7 +7,6 @@ import {
   Check,
   Download,
   Edit2,
-  FileText,
   History,
   Maximize2,
   MessageCircle,
@@ -16,10 +15,8 @@ import {
   PackageCheck,
   PackagePlus,
   PenTool,
-  Pill,
   Plus,
   Printer,
-  RefreshCw,
   RotateCcw,
   Save,
   Search,
@@ -28,7 +25,6 @@ import {
   SlidersHorizontal,
   Trash2,
   Upload,
-  User,
   X,
 } from "lucide-react";
 import html2canvas from "html2canvas";
@@ -1279,109 +1275,138 @@ export function PharmacyPosWorkspace() {
 
   const currencyLabel = settingsDraft.dotMatrixMode ? "Rs. " : "₹";
   const lowStockCount = inventorySummary.lowStockCount;
+  const expiryAlertCount = inventorySummary.expiredCount + inventorySummary.expiringSoonCount;
   const totalSalesRevenue = store.invoices.reduce(
     (acc, inv) => acc + (Number(inv.grandTotal) || 0),
     0
   );
 
+  useEffect(() => {
+    if (!deletingInvoice && !isKitModalOpen && !isMedModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (deletingInvoice) setDeletingInvoice(null);
+      else if (isKitModalOpen) setIsKitModalOpen(false);
+      else if (isMedModalOpen) setIsMedModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deletingInvoice, isKitModalOpen, isMedModalOpen]);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`fixed bottom-20 xl:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 flex items-center gap-2 rounded-[6px] px-4 py-3 text-xs font-bold shadow-xl border ${
-            toast.type === "success"
-              ? "bg-emerald-950 text-emerald-100 border-emerald-700"
-              : "bg-rose-950 text-rose-100 border-rose-700"
-          }`}
+          role="status"
+          className="fixed bottom-20 xl:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 flex items-center gap-2.5 rounded-[4px] border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs font-medium text-zinc-100 shadow-lg"
         >
-          {toast.type === "success" ? (
-            <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-          ) : (
-            <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
-          )}
+          <span
+            className={`h-2 w-2 rounded-full shrink-0 ${
+              toast.type === "success" ? "bg-emerald-400" : "bg-rose-400"
+            }`}
+          />
           <span>{toast.text}</span>
         </div>
       )}
 
-      {/* Top Header & Navigation Tabs */}
-      <div className="flex flex-col gap-3 rounded-[6px] border border-slate-200/90 bg-white p-3 sm:p-5 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] bg-teal-600 text-white shadow-xs">
-              <Pill className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-heading text-base sm:text-xl font-bold text-slate-900 truncate">
-                Pharmacy POS &amp; Invoice Generator
-              </h1>
-              <p className="text-[11px] sm:text-xs text-slate-500 truncate">
-                Dispense clinic stock, outside Rx &amp; print A4/A5/Thermal bills
-              </p>
-            </div>
-          </div>
+      {/* Workspace Navigation & Status Rail */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 dark:border-zinc-800 pb-0">
+        <div
+          role="tablist"
+          aria-label="Pharmacy sections"
+          className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mb-px"
+        >
+          {(
+            [
+              { id: "pos" as const, label: "Billing & POS", icon: ShoppingCart },
+              {
+                id: "catalog" as const,
+                label: "Inventory",
+                icon: Package,
+                badge: lowStockCount > 0 ? lowStockCount : undefined,
+                alert: lowStockCount > 0,
+              },
+              {
+                id: "history" as const,
+                label: "Invoices",
+                icon: History,
+                badge: store.invoices.length,
+              },
+              { id: "settings" as const, label: "Settings", icon: Settings },
+            ]
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative shrink-0 inline-flex items-center gap-2 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? "text-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{tab.label}</span>
+                {tab.badge !== undefined && (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
+                      tab.alert
+                        ? "bg-amber-100/80 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
+                        : "bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                    }`}
+                  >
+                    {tab.alert && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+                    {tab.badge}
+                  </span>
+                )}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-1 bottom-0 h-[2px] bg-zinc-950 dark:bg-zinc-100"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full lg:w-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-2 pb-2.5 sm:pb-1.5 shrink-0">
+          {(lowStockCount > 0 || expiryAlertCount > 0) && activeTab === "pos" && (
             <button
               type="button"
-              onClick={() => setActiveTab("pos")}
-              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-[4px] px-3 py-2 text-xs font-bold transition-colors ${
-                activeTab === "pos"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
+              onClick={() => {
+                setCatalogFilter(lowStockCount > 0 ? "low" : "expiring");
+                setActiveTab("catalog");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 transition-colors"
             >
-              <ShoppingCart className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">POS &amp; Invoice</span>
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  inventorySummary.expiredCount > 0 ? "bg-rose-500" : "bg-amber-500"
+                }`}
+              />
+              <span>
+                {lowStockCount > 0
+                  ? `${lowStockCount} low stock`
+                  : `${expiryAlertCount} expiring`}
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("catalog")}
-              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-[4px] px-3 py-2 text-xs font-bold transition-colors ${
-                activeTab === "catalog"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <Package className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Prices &amp; Stock</span>
-              {lowStockCount > 0 && (
-                <span className="rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] text-white shrink-0">
-                  {lowStockCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("history")}
-              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-[4px] px-3 py-2 text-xs font-bold transition-colors ${
-                activeTab === "history"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <History className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Invoices ({store.invoices.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("settings")}
-              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-[4px] px-3 py-2 text-xs font-bold transition-colors ${
-                activeTab === "settings"
-                  ? "bg-slate-900 text-white shadow-xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              <Settings className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Settings</span>
-            </button>
-          </div>
+          )}
+          <span className="rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2.5 py-1 font-mono text-[11px] font-medium text-zinc-700 dark:text-zinc-300 tabular-nums">
+            {activeInvoiceNumber}
+          </span>
         </div>
       </div>
 
       {loading ? (
-        <div className="rounded-[6px] border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-          Loading Pharmacy POS workspace...
+        <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-12 text-center text-xs text-zinc-500">
+          Loading Pharmacy workspace...
         </div>
       ) : (
         <>
@@ -1390,29 +1415,29 @@ export function PharmacyPosWorkspace() {
           {/* ============================================================== */}
           {activeTab === "pos" && (
             <div className="space-y-4 pb-24 xl:pb-0">
-              {/* Mobile Pane Switcher (< xl) - sticks flush to top of <main> scroll container */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-[6px] border border-slate-200 bg-white p-1.5 xl:hidden sticky top-0 z-20 shadow-sm">
+              {/* Mobile Pane Switcher (< xl) */}
+              <div className="grid grid-cols-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-100/90 dark:bg-zinc-900 p-1 xl:hidden sticky top-2 z-20">
                 <button
                   type="button"
                   onClick={() => setMobilePosPane("builder")}
-                  className={`rounded-[4px] py-2.5 text-xs font-bold transition-colors ${
+                  className={`rounded-[3px] py-2 text-xs font-medium transition-colors ${
                     mobilePosPane === "builder"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-sm"
+                      : "text-zinc-600 dark:text-zinc-400"
                   }`}
                 >
-                  1. Bill Builder ({items.length})
+                  Composer ({items.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setMobilePosPane("preview")}
-                  className={`rounded-[4px] py-2.5 text-xs font-bold transition-colors ${
+                  className={`rounded-[3px] py-2 text-xs font-medium transition-colors ${
                     mobilePosPane === "preview"
-                      ? "bg-teal-700 text-white"
-                      : "text-slate-600 hover:bg-slate-100"
+                      ? "bg-white dark:bg-zinc-800 text-zinc-950 dark:text-zinc-100 shadow-sm"
+                      : "text-zinc-600 dark:text-zinc-400"
                   }`}
                 >
-                  2. Live Edit &amp; Print
+                  Invoice preview
                 </button>
               </div>
 
@@ -1424,20 +1449,19 @@ export function PharmacyPosWorkspace() {
                 }`}
               >
                 {/* Patient Lookup & Demographics */}
-                <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+                <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                      <User className="h-3.5 w-3.5 text-teal-600" />
-                      <span>Patient &amp; Invoice Details</span>
+                    <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      Patient details
                     </h2>
-                    <span className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-700">
+                    <span className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                       {activeInvoiceNumber}
                     </span>
                   </div>
 
                   {/* Quick Patient Search */}
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
                     <input
                       type="text"
                       value={patientSearch}
@@ -1447,11 +1471,11 @@ export function PharmacyPosWorkspace() {
                         setPatientSearch(e.target.value);
                         setShowPatientDropdown(true);
                       }}
-                      placeholder="Search existing patient by name or phone..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none"
+                      placeholder="Search patient by name or phone..."
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950 pl-8 pr-3 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-900 dark:focus:border-zinc-400 focus:bg-white focus:outline-none"
                     />
                     {showPatientDropdown && filteredPatients.length > 0 && (
-                      <div className="absolute z-20 mt-1 w-full rounded-xl border border-slate-200 bg-white shadow-lg max-h-48 overflow-y-auto">
+                      <div className="absolute z-20 mt-1 w-full rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] shadow-lg max-h-48 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800">
                         {filteredPatients.map((p) => (
                           <button
                             key={p.id}
@@ -1468,10 +1492,12 @@ export function PharmacyPosWorkspace() {
                               setPatientSearch("");
                               setShowPatientDropdown(false);
                             }}
-                            className="w-full flex items-center justify-between px-3 py-2 text-left text-xs hover:bg-teal-50 border-b border-slate-100 last:border-0"
+                            className="w-full flex items-center justify-between px-3 py-2 text-left text-xs hover:bg-zinc-50 dark:hover:bg-zinc-900"
                           >
-                            <span className="font-semibold text-slate-800">{p.name}</span>
-                            <span className="font-mono text-[11px] text-slate-500">{p.phone}</span>
+                            <span className="font-medium text-zinc-900 dark:text-zinc-100">
+                              {p.name}
+                            </span>
+                            <span className="font-mono text-[11px] text-zinc-500">{p.phone}</span>
                           </button>
                         ))}
                       </div>
@@ -1479,20 +1505,20 @@ export function PharmacyPosWorkspace() {
                   </div>
 
                   {/* Editable Patient Fields */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
-                        Patient Name
+                      <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        Patient name
                       </label>
                       <input
                         type="text"
                         value={patientName}
                         onChange={(e) => setPatientName(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium"
+                        className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                      <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                         Phone
                       </label>
                       <input
@@ -1500,223 +1526,231 @@ export function PharmacyPosWorkspace() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 ..."
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-mono"
+                        className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-mono text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
-                        Duration Header
+                      <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        Duration
                       </label>
                       <input
                         type="text"
                         value={durationSummary}
                         onChange={(e) => setDurationSummary(e.target.value)}
                         placeholder="Next 7 days"
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                        className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
-                        Age, Sex
+                      <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        Age &amp; sex
                       </label>
                       <input
                         type="text"
                         value={ageSex}
                         onChange={(e) => setAgeSex(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                        className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
                     <div className="col-span-2">
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
-                        Seen On / Date
+                      <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                        Date &amp; time
                       </label>
                       <input
                         type="text"
                         value={seenOn}
                         onChange={(e) => setSeenOn(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                        className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                {/* 1-Click Dental Procedure Prescription Kits */}
-                <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      1-Click Dental Rx Kits
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("settings")}
-                      className="text-[10.5px] font-semibold text-teal-700 hover:underline"
-                    >
-                      Manage Kits
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {store.rxKits.map((kit) => (
-                      <button
-                        key={kit.id}
-                        type="button"
-                        onClick={() => applyDentalKit(kit)}
-                        className="rounded-xl border border-teal-200 bg-teal-50/70 hover:bg-teal-100 px-2.5 py-1.5 text-[11px] font-bold text-teal-800 transition-colors"
-                      >
-                        + {kit.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                {/* Quick Kits & Medicine Picker */}
+                <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] divide-y divide-zinc-200 dark:divide-zinc-800">
+                  {store.rxKits.length > 0 && (
+                    <div className="p-3.5 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                          Quick kits
+                        </h2>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab("settings")}
+                          className="text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        >
+                          Manage
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {store.rxKits.map((kit) => (
+                          <button
+                            key={kit.id}
+                            type="button"
+                            onClick={() => applyDentalKit(kit)}
+                            className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+                          >
+                            + {kit.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                {/* Quick-Add Medicines from Catalog */}
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                      <Pill className="h-3.5 w-3.5 text-teal-600" />
-                      <span>Add Medicines</span>
-                    </h2>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        Medicines
+                      </h2>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingMedicine(null);
+                            setMedForm(EMPTY_MEDICINE_FORM);
+                            setAddNewMedToBill(true);
+                            setIsMedModalOpen(true);
+                          }}
+                          className="inline-flex items-center gap-1 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-2.5 py-1 text-[11px] font-medium text-white"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>New med</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addCustomBlankItem(false)}
+                          className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+                        >
+                          <Plus className="h-3 w-3" />
+                          <span>Custom</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addCustomBlankItem(true)}
+                          title="Prescribe medicine for patient to buy from outside chemist"
+                          className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-500 shrink-0" />
+                          <span>Outside Rx</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
+                      <input
+                        type="text"
+                        value={posMedSearch}
+                        onChange={(e) => setPosMedSearch(e.target.value)}
+                        placeholder="Search by medicine name, salt, or category..."
+                        className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950 pl-8 pr-3 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-zinc-900 dark:focus:border-zinc-400 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+
+                    {posMedSearch.trim() && (
                       <button
                         type="button"
                         onClick={() => {
-                          setEditingMedicine(null);
-                          setMedForm(EMPTY_MEDICINE_FORM);
-                          setAddNewMedToBill(true);
-                          setIsMedModalOpen(true);
+                          addCustomBlankItem(true, posMedSearch.trim());
+                          setPosMedSearch("");
                         }}
-                        className="inline-flex items-center gap-1 rounded-[4px] bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                        className="w-full flex items-center justify-between gap-2 rounded-[4px] border border-dashed border-amber-400 bg-amber-50/60 hover:bg-amber-50 px-3 py-2 text-left text-xs font-medium text-zinc-800 transition-colors"
                       >
-                        <Plus className="h-3 w-3" />
-                        <span>New Med</span>
+                        <span className="truncate">
+                          + Add &ldquo;{posMedSearch.trim()}&rdquo; to outside chemist list
+                        </span>
+                        <span className="shrink-0 rounded-[3px] bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
+                          Outside
+                        </span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => addCustomBlankItem(false)}
-                        className="inline-flex items-center gap-1 rounded-[4px] border border-slate-200 bg-slate-50 hover:bg-slate-100 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700"
-                      >
-                        <Plus className="h-3 w-3" />
-                        <span>Custom</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addCustomBlankItem(true)}
-                        title="Prescribe medicine not in clinic stock (patient buys from outside chemist)"
-                        className="inline-flex items-center gap-1 rounded-[4px] border border-amber-300 bg-amber-50 hover:bg-amber-100 px-2.5 py-1.5 text-[11px] font-bold text-amber-900"
-                      >
-                        <Plus className="h-3 w-3" />
-                        <span>Outside Rx</span>
-                      </button>
-                    </div>
-                  </div>
+                    )}
 
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-                    <input
-                      type="text"
-                      value={posMedSearch}
-                      onChange={(e) => setPosMedSearch(e.target.value)}
-                      placeholder="Search medicine by name, salt, category..."
-                      className="w-full rounded-[4px] border border-slate-200 bg-slate-50 py-2.5 pl-8 pr-3 text-[13px] sm:text-xs text-slate-800 focus:border-teal-500 focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  {posMedSearch.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        addCustomBlankItem(true, posMedSearch.trim());
-                        setPosMedSearch("");
-                      }}
-                      className="w-full flex items-center justify-between gap-2 rounded-[4px] border border-dashed border-amber-400 bg-amber-50/80 hover:bg-amber-100 px-3 py-2 text-left text-xs font-bold text-amber-950 transition"
-                    >
-                      <span className="truncate">
-                        + Add &ldquo;{posMedSearch.trim()}&rdquo; as Buy Outside Rx
-                      </span>
-                      <span className="shrink-0 rounded-[3px] bg-amber-200 px-1.5 py-0.5 text-[10px] uppercase">
-                        Outside Store
-                      </span>
-                    </button>
-                  )}
-
-                  <div className="max-h-52 overflow-y-auto space-y-1.5 pr-1">
-                    {filteredPosMedicines.map((med) => {
-                      const outOfStock = med.stockQty <= 0;
-                      const lowStock = med.stockQty <= med.lowStockThreshold;
-                      const exp = getExpiryStatus(med.expiryDate);
-                      return (
-                        <div
-                          key={med.id}
-                          className="flex items-stretch justify-between gap-1.5 rounded-[4px] border border-slate-100 bg-slate-50/70 hover:bg-teal-50/60 hover:border-teal-200 transition-colors overflow-hidden"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => addMedicineToCart(med, false)}
-                            className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2.5 text-left"
+                    <div className="max-h-52 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
+                      {filteredPosMedicines.map((med) => {
+                        const outOfStock = med.stockQty <= 0;
+                        const lowStock = med.stockQty <= med.lowStockThreshold;
+                        const exp = getExpiryStatus(med.expiryDate);
+                        return (
+                          <div
+                            key={med.id}
+                            className="flex items-stretch justify-between bg-white dark:bg-zinc-950/30 hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors"
                           >
-                            <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
-                                {med.name}
-                              </div>
-                              <div className="text-[10.5px] text-slate-500 flex flex-wrap items-center gap-1.5">
-                                <span>{med.form}</span>
-                                <span>&bull;</span>
-                                <span className={lowStock ? "text-rose-600 font-bold" : ""}>
-                                  {outOfStock ? "Out of Stock (0)" : `Stock: ${med.stockQty}`}
-                                </span>
-                                {(exp.status === "expired" ||
-                                  exp.status === "expiring_30" ||
-                                  exp.status === "expiring_90") && (
+                            <button
+                              type="button"
+                              onClick={() => addMedicineToCart(med, false)}
+                              className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 text-left"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                                  {med.name}
+                                </div>
+                                <div className="text-[11px] text-zinc-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                                  <span>{med.form}</span>
+                                  <span>&middot;</span>
                                   <span
-                                    className={`rounded-[3px] px-1 py-0.2 text-[9px] font-bold uppercase ${
-                                      exp.status === "expired"
-                                        ? "bg-rose-100 text-rose-700"
-                                        : "bg-amber-100 text-amber-800"
-                                    }`}
+                                    className={
+                                      lowStock
+                                        ? "text-rose-600 font-medium"
+                                        : "text-zinc-500"
+                                    }
                                   >
-                                    {exp.label}
+                                    {outOfStock ? "Out of stock" : `${med.stockQty} left`}
                                   </span>
-                                )}
+                                  {(exp.status === "expired" ||
+                                    exp.status === "expiring_30" ||
+                                    exp.status === "expiring_90") && (
+                                    <span
+                                      className={`rounded-[3px] px-1.5 py-0.5 text-[11px] font-medium ${
+                                        exp.status === "expired"
+                                          ? "bg-rose-100 text-rose-800"
+                                          : "bg-amber-100 text-amber-900"
+                                      }`}
+                                    >
+                                      {exp.label}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                            <div className="shrink-0 text-right font-mono text-xs font-bold text-teal-700">
-                              {currencyLabel}
-                              {med.unitPrice.toFixed(2)}
-                            </div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => addMedicineToCart(med, true)}
-                            title="Add to Buy Outside Medical Store section (not billed)"
-                            className="shrink-0 border-l border-slate-200/80 bg-amber-50/80 hover:bg-amber-100 px-2.5 py-2 text-[10px] font-bold text-amber-900 flex items-center"
-                          >
-                            + Outside
-                          </button>
-                        </div>
-                      );
-                    })}
+                              <div className="shrink-0 text-right font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100 tabular-nums">
+                                {currencyLabel}
+                                {med.unitPrice.toFixed(2)}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => addMedicineToCart(med, true)}
+                              title="Add to outside chemist list (not billed)"
+                              className="shrink-0 border-l border-zinc-200 dark:border-zinc-800 px-2.5 text-[11px] font-medium text-zinc-500 hover:bg-amber-50/70 hover:text-amber-900 dark:hover:bg-zinc-800 flex items-center transition-colors"
+                            >
+                              Outside
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
                 {/* Editable Cart Items */}
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-3">
+                <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                      Prescription &amp; Bill Items ({items.length})
+                    <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      Prescription &amp; bill items ({items.length})
                     </h2>
                     {items.some((i) => i.buyOutside) && (
-                      <span className="rounded-[3px] bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                        {items.filter((i) => !i.buyOutside).length} Clinic &bull;{" "}
-                        {items.filter((i) => i.buyOutside).length} Outside
+                      <span className="rounded-[3px] border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-0.5 text-[10.5px] font-medium text-zinc-600 dark:text-zinc-300">
+                        {items.filter((i) => !i.buyOutside).length} clinic &middot;{" "}
+                        {items.filter((i) => i.buyOutside).length} outside
                       </span>
                     )}
                   </div>
 
                   {items.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic py-4 text-center">
-                      Tap any medicine above (or Outside Rx) to add it to the prescription &amp; invoice.
-                    </p>
+                    <div className="rounded-[4px] border border-dashed border-zinc-200 dark:border-zinc-800 py-6 text-center text-xs text-zinc-400">
+                      Select a medicine or quick kit above to start building the bill.
+                    </div>
                   ) : (
-                    <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+                    <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-0.5">
                       {items.map((item) => {
                         const lineAmount = getPharmacyItemLineTotal(item);
                         const isOutside = Boolean(item.buyOutside);
@@ -1734,22 +1768,22 @@ export function PharmacyPosWorkspace() {
                         return (
                           <div
                             key={item.id}
-                            className={`rounded-[6px] border p-3 space-y-2.5 ${
+                            className={`rounded-[4px] border p-3 space-y-2.5 ${
                               isOutside
-                                ? "border-amber-300 bg-amber-50/45"
+                                ? "border-amber-300/70 bg-amber-50/25 dark:border-amber-800/60 dark:bg-amber-950/15"
                                 : hasShortage || itemExp?.status === "expired"
-                                ? "border-rose-300 bg-rose-50/35"
-                                : "border-slate-200 bg-slate-50/70"
+                                ? "border-rose-300 bg-rose-50/30 dark:border-rose-900/70 dark:bg-rose-950/15"
+                                : "border-zinc-200 dark:border-zinc-800 bg-zinc-50/45 dark:bg-zinc-950/40"
                             }`}
                           >
                             {(hasShortage || (!isOutside && itemExp?.status === "expired")) && (
-                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px]">
-                                <span className="font-bold text-rose-800">
+                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 px-2.5 py-1.5 text-[11px]">
+                                <span className="font-medium text-rose-800 dark:text-rose-200">
                                   {itemExp?.status === "expired"
-                                    ? `Expired Batch (${linkedMed?.expiryDate})`
+                                    ? `Expired batch (${linkedMed?.expiryDate})`
                                     : availableQty === 0
-                                    ? "Out of clinic stock (0 left)"
-                                    : `Only ${availableQty} in clinic stock (short by ${
+                                    ? "Out of clinic stock"
+                                    : `Only ${availableQty} on hand (short ${
                                         requestedQty - (availableQty || 0)
                                       })`}
                                 </span>
@@ -1759,13 +1793,11 @@ export function PharmacyPosWorkspace() {
                                     onClick={() =>
                                       handleSplitShortageToOutside(item.id, availableQty)
                                     }
-                                    className="rounded-[3px] bg-amber-600 hover:bg-amber-700 px-2 py-1 text-[10px] font-bold text-white"
+                                    className="rounded-[3px] bg-zinc-900 hover:bg-zinc-800 px-2 py-0.5 text-[10.5px] font-medium text-white"
                                   >
                                     {availableQty > 0
-                                      ? `Split: ${availableQty} Clinic + ${
-                                          requestedQty - availableQty
-                                        } Outside`
-                                      : "Move to Buy Outside"}
+                                      ? `Split ${availableQty} + ${requestedQty - availableQty} outside`
+                                      : "Move to outside"}
                                   </button>
                                 )}
                               </div>
@@ -1774,9 +1806,9 @@ export function PharmacyPosWorkspace() {
                               <input
                                 type="text"
                                 value={item.name}
-                                placeholder="Medicine / Item name"
+                                placeholder="Medicine / item name"
                                 onChange={(e) => updateCartItem(item.id, { name: e.target.value })}
-                                className="w-full sm:flex-1 min-w-0 rounded-[4px] border border-slate-200 bg-white px-2.5 py-2 sm:py-1.5 text-[13px] sm:text-xs font-bold text-slate-900"
+                                className="w-full sm:flex-1 min-w-0 h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                               />
                               <div className="flex items-center justify-between w-full sm:w-auto gap-1.5 shrink-0">
                                 <button
@@ -1789,32 +1821,35 @@ export function PharmacyPosWorkspace() {
                                   }
                                   title={
                                     isOutside
-                                      ? "Click to move into Clinic Bill"
-                                      : "Click if patient buys this medicine from outside store"
+                                      ? "Click to include in clinic bill"
+                                      : "Move to outside chemist prescription"
                                   }
-                                  className={`rounded-[4px] border px-2 py-1.5 text-[10px] font-bold transition ${
+                                  className={`inline-flex items-center gap-1 rounded-[4px] border px-2 py-1 text-[10.5px] font-medium transition-colors ${
                                     isOutside
-                                      ? "border-amber-400 bg-amber-200/80 text-amber-950"
-                                      : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+                                      ? "border-amber-300 bg-amber-100/70 text-amber-950"
+                                      : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400"
                                   }`}
                                 >
-                                  {isOutside ? "Buy Outside" : "Clinic Bill"}
+                                  {isOutside && (
+                                    <span className="h-1.5 w-1.5 rounded-full bg-amber-600" />
+                                  )}
+                                  {isOutside ? "Outside" : "Clinic"}
                                 </button>
 
                                 {isOutside ? (
-                                  <span className="font-mono text-[10.5px] font-bold text-amber-800 px-1.5">
-                                    Outside ({currencyLabel}0)
+                                  <span className="font-mono text-[11px] font-medium text-amber-800 px-1.5">
+                                    Unbilled
                                   </span>
                                 ) : (
-                                  <div className="flex items-center rounded-[4px] border border-teal-200 bg-white px-2 py-1 focus-within:border-teal-600">
-                                    <span className="text-[11px] font-bold text-teal-700 mr-0.5">
+                                  <div className="flex items-center h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#18181b] px-2 focus-within:border-zinc-900">
+                                    <span className="text-[11px] font-medium text-zinc-500 mr-0.5">
                                       {currencyLabel}
                                     </span>
                                     <AmountInput
                                       value={lineAmount}
                                       ariaLabel={`Amount for ${item.name || "item"}`}
                                       onCommit={(val) => handleEditCartLineAmount(item.id, val)}
-                                      className="w-16 text-right font-mono text-[13px] sm:text-xs font-extrabold text-teal-700 tabular-nums focus:outline-none"
+                                      className="w-16 bg-transparent text-right font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums focus:outline-none"
                                     />
                                   </div>
                                 )}
@@ -1822,28 +1857,28 @@ export function PharmacyPosWorkspace() {
                                 <button
                                   type="button"
                                   onClick={() => removeCartItem(item.id)}
-                                  className="p-2 rounded-[4px] text-slate-400 hover:bg-rose-50 hover:text-rose-600 shrink-0"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30 shrink-0"
                                   title="Remove item"
                                 >
-                                  <Trash2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                                  <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
 
                             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                               <div>
-                                <label className="block text-[9.5px] font-semibold text-slate-500 mb-0.5">
+                                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-0.5">
                                   Form
                                 </label>
                                 <input
                                   type="text"
                                   value={item.form}
                                   onChange={(e) => updateCartItem(item.id, { form: e.target.value })}
-                                  className="w-full rounded-[4px] border border-slate-200 bg-white px-2 py-2 sm:py-1.5 text-[13px] sm:text-[11px]"
+                                  className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-xs text-zinc-800 dark:text-zinc-200"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9.5px] font-semibold text-slate-500 mb-0.5">
+                                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-0.5">
                                   Days
                                 </label>
                                 <input
@@ -1855,14 +1890,14 @@ export function PharmacyPosWorkspace() {
                                       durationDays: Math.max(1, Number(e.target.value) || 1),
                                     })
                                   }
-                                  className="w-full rounded-[4px] border border-slate-200 bg-white px-2 py-2 sm:py-1.5 text-[13px] sm:text-[11px]"
+                                  className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-xs tabular-nums"
                                 />
                               </div>
                               <div>
-                                <label className="block text-[9.5px] font-semibold text-slate-500 mb-0.5">
+                                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-0.5">
                                   Qty
                                 </label>
-                                <div className="flex items-center rounded-[4px] border border-slate-200 bg-white overflow-hidden h-[36px] sm:h-[30px]">
+                                <div className="flex items-center h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden divide-x divide-zinc-200 dark:divide-zinc-800">
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1870,7 +1905,7 @@ export function PharmacyPosWorkspace() {
                                         qty: Math.max(1, (Number(item.qty) || 1) - 1),
                                       })
                                     }
-                                    className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                                    className="px-2 h-full text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                                   >
                                     -
                                   </button>
@@ -1883,7 +1918,7 @@ export function PharmacyPosWorkspace() {
                                         qty: Math.max(1, Number(e.target.value) || 1),
                                       })
                                     }
-                                    className="w-full text-center text-[13px] sm:text-[11px] font-bold focus:outline-none tabular-nums"
+                                    className="w-full text-center text-xs font-medium bg-transparent focus:outline-none tabular-nums"
                                   />
                                   <button
                                     type="button"
@@ -1892,7 +1927,7 @@ export function PharmacyPosWorkspace() {
                                         qty: (Number(item.qty) || 1) + 1,
                                       })
                                     }
-                                    className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-100"
+                                    className="px-2 h-full text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                                   >
                                     +
                                   </button>
@@ -1901,8 +1936,8 @@ export function PharmacyPosWorkspace() {
                               {!isOutside ? (
                                 <>
                                   <div>
-                                    <label className="block text-[9.5px] font-semibold text-slate-500 mb-0.5">
-                                      Unit Price
+                                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-0.5">
+                                      Rate
                                     </label>
                                     <AmountInput
                                       value={Number(item.unitPrice) || 0}
@@ -1910,32 +1945,32 @@ export function PharmacyPosWorkspace() {
                                       onCommit={(val) =>
                                         updateCartItem(item.id, { unitPrice: val })
                                       }
-                                      className="w-full rounded-[4px] border border-slate-200 bg-white px-2 py-2 sm:py-1.5 text-[13px] sm:text-[11px] font-mono font-bold tabular-nums"
+                                      className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-xs font-mono font-medium tabular-nums"
                                     />
                                   </div>
                                   <div className="col-span-2 sm:col-span-1">
-                                    <label className="block text-[9.5px] font-semibold text-teal-700 mb-0.5">
-                                      Amount ({currencyLabel.trim()})
+                                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-0.5">
+                                      Line ({currencyLabel.trim()})
                                     </label>
                                     <AmountInput
                                       value={lineAmount}
                                       ariaLabel={`Line total amount for ${item.name || "item"}`}
                                       onCommit={(val) => handleEditCartLineAmount(item.id, val)}
-                                      className="w-full rounded-[4px] border border-teal-300 bg-white px-2 py-2 sm:py-1.5 text-[13px] sm:text-[11px] font-mono font-extrabold text-teal-800 tabular-nums"
+                                      className="w-full h-8 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums"
                                     />
                                   </div>
                                 </>
                               ) : (
                                 <div className="col-span-2 flex items-end">
-                                  <div className="w-full rounded-[4px] border border-amber-200 bg-amber-100/60 px-2.5 py-2 sm:py-1.5 text-[11px] font-semibold text-amber-900">
-                                    Listed under Outside Chemist (down side of invoice)
+                                  <div className="w-full h-8 flex items-center rounded-[4px] border border-amber-200/80 bg-amber-50/70 px-2.5 text-[11px] font-medium text-amber-900 truncate">
+                                    Shown under outside store table
                                   </div>
                                 </div>
                               )}
                             </div>
 
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5">
+                              <div className="inline-flex items-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
                                 {(
                                   [
                                     { key: "morn", label: "Morn" },
@@ -1951,10 +1986,10 @@ export function PharmacyPosWorkspace() {
                                       onClick={() =>
                                         updateCartItem(item.id, { [slot.key]: !active })
                                       }
-                                      className={`rounded-[4px] px-3 py-1.5 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-bold transition-colors ${
+                                      className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
                                         active
-                                          ? "bg-slate-900 text-white"
-                                          : "border border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
+                                          ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                          : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                                       }`}
                                     >
                                       {slot.label}
@@ -1966,7 +2001,7 @@ export function PharmacyPosWorkspace() {
                               <select
                                 value={item.food}
                                 onChange={(e) => updateCartItem(item.id, { food: e.target.value })}
-                                className="rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 sm:py-1 text-xs sm:text-[11px] font-medium"
+                                className="h-7 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
                               >
                                 {FOOD_OPTIONS.map((opt) => (
                                   <option key={opt} value={opt}>
@@ -1982,8 +2017,8 @@ export function PharmacyPosWorkspace() {
                               onChange={(e) =>
                                 updateCartItem(item.id, { instruction: e.target.value })
                               }
-                              placeholder="Optional instruction note..."
-                              className="w-full rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 sm:py-1 text-xs sm:text-[10.5px] italic text-slate-600"
+                              placeholder="Optional dosage note..."
+                              className="w-full h-7 rounded-[4px] border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-[11px] text-zinc-600 dark:text-zinc-300 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                             />
                           </div>
                         );
@@ -1991,11 +2026,11 @@ export function PharmacyPosWorkspace() {
                     </div>
                   )}
 
-                  {/* Discount, Payment & Generate Buttons */}
-                  <div className="border-t border-slate-200 pt-3 space-y-3">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {/* Discount, Payment & Settlement Ledger */}
+                  <div className="border-t border-zinc-200 dark:border-zinc-800 pt-3.5 space-y-3">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        <label className="block text-[11px] font-medium text-zinc-500 mb-1">
                           Discount (%)
                         </label>
                         <AmountInput
@@ -2006,11 +2041,11 @@ export function PharmacyPosWorkspace() {
                             setFlatDiscountAmount(null);
                             setCustomGrandTotal(null);
                           }}
-                          className="w-full rounded-[4px] border border-slate-200 px-2.5 py-1.5 text-xs font-mono"
+                          className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-mono tabular-nums"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
+                        <label className="block text-[11px] font-medium text-zinc-500 mb-1">
                           Discount ({currencyLabel.trim()})
                         </label>
                         <AmountInput
@@ -2020,12 +2055,12 @@ export function PharmacyPosWorkspace() {
                             setFlatDiscountAmount(val);
                             setCustomGrandTotal(null);
                           }}
-                          className="w-full rounded-[4px] border border-slate-200 px-2.5 py-1.5 text-xs font-mono"
+                          className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-mono tabular-nums"
                         />
                       </div>
                       <div className="col-span-2 sm:col-span-1">
-                        <label className="block text-[10px] font-semibold text-slate-500 mb-0.5">
-                          Payment Status
+                        <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                          Status
                         </label>
                         <select
                           value={paymentStatusLabel}
@@ -2038,29 +2073,29 @@ export function PharmacyPosWorkspace() {
                               setCustomAmountPaid(0);
                             }
                           }}
-                          className="w-full rounded-[4px] border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-800"
+                          className="w-full h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-xs font-medium text-zinc-800 dark:text-zinc-200"
                         >
-                          <option value="PAID">PAID</option>
-                          <option value="PARTIAL">PARTIAL</option>
-                          <option value="PENDING">PENDING</option>
+                          <option value="PAID">Paid</option>
+                          <option value="PARTIAL">Partial</option>
+                          <option value="PENDING">Pending</option>
                         </select>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500 mb-1">
-                        Payment Mode
+                      <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                        Payment method
                       </label>
-                      <div className="grid grid-cols-4 gap-1.5">
+                      <div className="grid grid-cols-4 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
                         {(["Cash", "UPI", "Card", "Split"] as PaymentMethod[]).map((mode) => (
                           <button
                             key={mode}
                             type="button"
                             onClick={() => setPaymentMethod(mode)}
-                            className={`rounded-[4px] py-2 text-[11px] font-bold transition-colors ${
+                            className={`py-1.5 text-xs font-medium transition-colors ${
                               paymentMethod === mode
-                                ? "bg-slate-900 text-white"
-                                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900"
                             }`}
                           >
                             {mode}
@@ -2069,51 +2104,51 @@ export function PharmacyPosWorkspace() {
                       </div>
                     </div>
 
-                    {/* Editable Net Payable + Amount Paid + E-Signature Quick Row */}
-                    <div className="rounded-[6px] bg-slate-900 p-3.5 text-white space-y-2.5">
+                    {/* Crisp Neutral Ledger Totals */}
+                    <div className="rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/50 p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <div className="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-                            <span>Net Payable</span>
+                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                            <span>Net payable</span>
                             {customGrandTotal !== null && (
                               <button
                                 type="button"
                                 onClick={() => setCustomGrandTotal(null)}
-                                className="rounded-[3px] bg-white/15 px-1.5 py-0.2 text-[9.5px] font-bold text-teal-300 hover:bg-white/25"
+                                className="text-[11px] font-medium text-zinc-500 underline hover:text-zinc-900"
                               >
-                                Reset Auto
+                                Reset
                               </button>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-400">
-                            Editable final bill amount
+                          <div className="text-[11px] text-zinc-500">
+                            Editable final bill total
                           </div>
                         </div>
-                        <div className="flex items-center rounded-[4px] border border-white/20 bg-white/10 px-2.5 py-1 focus-within:border-teal-400">
-                          <span className="font-mono text-sm font-bold text-teal-300 mr-1">
+                        <div className="flex items-center h-9 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#18181b] px-2.5 focus-within:border-zinc-900">
+                          <span className="font-mono text-xs font-medium text-zinc-500 mr-1">
                             {currencyLabel}
                           </span>
                           <AmountInput
                             value={totals.grandTotal}
                             ariaLabel="Net Payable final amount"
                             onCommit={(val) => setCustomGrandTotal(val)}
-                            className="w-24 bg-transparent text-right font-mono text-lg font-extrabold text-white focus:outline-none"
+                            className="w-24 bg-transparent text-right font-mono text-base font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums focus:outline-none"
                           />
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-white/15 pt-2">
-                        <span className="text-[11px] font-semibold text-slate-300">
-                          Amount Paid
+                      <div className="flex items-center justify-between gap-2 border-t border-zinc-200 dark:border-zinc-800 pt-2.5">
+                        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
+                          Amount paid
                           {totals.balanceDue > 0.009 && (
-                            <span className="ml-1.5 text-amber-300 font-mono">
-                              (Due: {currencyLabel}
+                            <span className="ml-2 text-amber-700 dark:text-amber-400 font-mono text-[11px]">
+                              (Due {currencyLabel}
                               {totals.balanceDue.toFixed(2)})
                             </span>
                           )}
                         </span>
-                        <div className="flex items-center rounded-[4px] border border-white/15 bg-white/10 px-2 py-0.5 focus-within:border-teal-400">
-                          <span className="font-mono text-xs text-slate-300 mr-1">
+                        <div className="flex items-center h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 focus-within:border-zinc-900">
+                          <span className="font-mono text-xs text-zinc-400 mr-1">
                             {currencyLabel}
                           </span>
                           <AmountInput
@@ -2129,47 +2164,46 @@ export function PharmacyPosWorkspace() {
                                   : "PAID"
                               );
                             }}
-                            className="w-20 bg-transparent text-right font-mono text-xs font-bold text-white focus:outline-none"
+                            className="w-20 bg-transparent text-right font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100 tabular-nums focus:outline-none"
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Doctor E-Signature Bar */}
-                    <div className="flex items-center justify-between gap-2 rounded-[6px] border border-slate-200 bg-slate-50 px-3 py-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <PenTool className="h-4 w-4 text-teal-700 shrink-0" />
+                    {/* Doctor E-Signature Row */}
+                    <div className="flex items-center justify-between gap-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/30 px-3 py-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <PenTool className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900">
-                            Doctor E-Signature
+                          <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100">
+                            Doctor signature
                           </div>
-                          <div className="text-[10.5px] text-slate-500 truncate">
+                          <div className="text-[11px] text-zinc-500 truncate">
                             {effectiveSignatureUrl
-                              ? `Active (${effectiveSignatureLabel})`
-                              : "Optional handwritten / script / stamp sign"}
+                              ? effectiveSignatureLabel
+                              : "Handwritten, typed, or stamp"}
                           </div>
                         </div>
                       </div>
                       <button
                         type="button"
                         onClick={() => setIsSignatureModalOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-[4px] bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-slate-800 shrink-0"
+                        className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 shrink-0"
                       >
-                        <PenTool className="h-3 w-3" />
-                        <span>{effectiveSignatureUrl ? "Edit Sign" : "Add E-Sign"}</span>
+                        <span>{effectiveSignatureUrl ? "Edit" : "Add sign"}</span>
                       </button>
                     </div>
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="text-[10px] font-semibold text-slate-500">
-                          Post-Op Care / Consent Tip Box (Auto-filled by Rx Kits)
+                        <label className="text-[11px] font-medium text-zinc-500">
+                          Post-op instructions
                         </label>
                         {careInstructions && (
                           <button
                             type="button"
                             onClick={() => setCareInstructions("")}
-                            className="text-[10px] text-rose-600 hover:underline"
+                            className="text-[11px] text-zinc-500 hover:text-rose-600"
                           >
                             Clear
                           </button>
@@ -2179,17 +2213,17 @@ export function PharmacyPosWorkspace() {
                         rows={2}
                         value={careInstructions}
                         onChange={(e) => setCareInstructions(e.target.value)}
-                        placeholder="Optional post-op instructions (e.g. Bite on gauze for 30 mins...)"
-                        className="w-full rounded-[4px] border border-slate-200 px-2.5 py-1.5 text-[11px] text-slate-700"
+                        placeholder="Optional care notes (auto-populated by kits)..."
+                        className="w-full rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 py-2 text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none"
                       />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-2 pt-1">
                       <button
                         type="button"
                         disabled={saving || items.length === 0}
                         onClick={() => handleGenerateAndPrintInvoice(false)}
-                        className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-2.5 text-xs font-bold text-slate-800 disabled:opacity-50"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 disabled:opacity-45"
                       >
                         <Save className="h-3.5 w-3.5" />
                         <span>Save</span>
@@ -2198,19 +2232,19 @@ export function PharmacyPosWorkspace() {
                         type="button"
                         disabled={exportingPdf || items.length === 0}
                         onClick={handleSendWhatsAppPdf}
-                        className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 px-2.5 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] border border-emerald-600/30 bg-emerald-50/70 hover:bg-emerald-100/70 dark:border-emerald-800 dark:bg-emerald-950/30 px-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-300 disabled:opacity-45"
                       >
-                        <MessageCircle className="h-3.5 w-3.5" />
-                        <span>{exportingPdf ? "PDF..." : "WhatsApp"}</span>
+                        <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                        <span>{exportingPdf ? "Exporting..." : "WhatsApp"}</span>
                       </button>
                       <button
                         type="button"
                         disabled={saving || items.length === 0}
                         onClick={() => handleGenerateAndPrintInvoice(true)}
-                        className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[4px] bg-teal-600 hover:bg-teal-700 px-2.5 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-2.5 text-xs font-medium text-white disabled:opacity-45"
                       >
                         <Printer className="h-3.5 w-3.5" />
-                        <span>{saving ? "Saving..." : "Print"}</span>
+                        <span>{saving ? "Saving..." : "Print & Save"}</span>
                       </button>
                     </div>
                   </div>
@@ -2223,7 +2257,7 @@ export function PharmacyPosWorkspace() {
                   mobilePosPane === "preview" ? "block" : "hidden xl:block"
                 }`}
               >
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 shadow-2xs">
+                <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-2.5 sm:px-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                   {/* Design Template, Paper Size & Print Mode */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 lg:flex lg:flex-wrap items-center gap-2 w-full lg:w-auto">
                     <select
@@ -2232,18 +2266,18 @@ export function PharmacyPosWorkspace() {
                         setInvoiceTemplate(e.target.value as PharmacyInvoiceTemplate)
                       }
                       aria-label="Invoice Design Template"
-                      className="rounded-[4px] border border-slate-200 bg-slate-50 px-2.5 py-2 sm:py-1.5 text-xs font-bold text-slate-700"
+                      className="h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                     >
-                      <option value="modern-clinic">Design: Modern Clinic</option>
-                      <option value="classic-minimal">Design: Classic Minimal</option>
-                      <option value="structured-receipt">Design: Structured Receipt</option>
+                      <option value="modern-clinic">Modern Clinic</option>
+                      <option value="classic-minimal">Classic Minimal</option>
+                      <option value="structured-receipt">Structured Receipt</option>
                     </select>
 
                     <select
                       value={paperSize}
                       onChange={(e) => setPaperSize(e.target.value as PharmacyPaperSize)}
                       aria-label="Paper Size"
-                      className="rounded-[4px] border border-slate-200 bg-slate-50 px-2.5 py-2 sm:py-1.5 text-xs font-bold text-slate-700"
+                      className="h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                     >
                       <option value="a4">A4 Document</option>
                       <option value="a5">A5 Dental Pad</option>
@@ -2254,51 +2288,52 @@ export function PharmacyPosWorkspace() {
                       value={printMode}
                       onChange={(e) => setPrintMode(e.target.value as PharmacyPrintMode)}
                       aria-label="Print Content Mode"
-                      className="rounded-[4px] border border-slate-200 bg-slate-50 px-2.5 py-2 sm:py-1.5 text-xs font-bold text-slate-700"
+                      className="h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                     >
-                      <option value="combined">Rx + Pharmacy Bill</option>
-                      <option value="invoice">Pharmacy Invoice Only</option>
-                      <option value="rx">Prescription Only (No Price)</option>
+                      <option value="combined">Rx + Bill</option>
+                      <option value="invoice">Invoice Only</option>
+                      <option value="rx">Rx Only</option>
                     </select>
                   </div>
 
-                  {/* Quick Actions Toolbar */}
-                  <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 w-full lg:w-auto">
+                  {/* Studio Toolbar Actions */}
+                  <div className="flex flex-wrap items-center gap-1.5 w-full lg:w-auto lg:justify-end">
                     <button
                       type="button"
                       onClick={() => setIsSignatureModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-800"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                     >
-                      <PenTool className="h-3.5 w-3.5 text-teal-700" />
-                      <span>{effectiveSignatureUrl ? "E-Sign ✓" : "Add E-Sign"}</span>
+                      <PenTool className="h-3.5 w-3.5 text-zinc-500" />
+                      <span>E-Sign</span>
+                      {effectiveSignatureUrl && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      )}
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setIsCustomizerOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-teal-200 bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 text-xs font-bold text-teal-800 transition-colors"
-                      title="Open slide-over sidebar to add, remove, or restyle invoice sections"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                      title="Add, remove, or restyle invoice sections"
                     >
-                      <SlidersHorizontal className="h-3.5 w-3.5" />
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-500" />
                       <span>Customize</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleToggleDotMatrixQuick}
-                      className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                      className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-medium transition-colors ${
                         settingsDraft.dotMatrixMode
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                          : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400"
                       }`}
-                      title="Optimizes for Epson/TVS 9-pin/24-pin: Monospace, ₹ → Rs., disables images"
+                      title="Monospace Rs. mode for 9-pin/24-pin dot-matrix printers"
                     >
                       <span>Dot-Matrix</span>
                       <span
-                        className={`rounded-[3px] px-1.5 py-0.2 text-[10px] ${
-                          settingsDraft.dotMatrixMode
-                            ? "bg-emerald-500 text-white"
-                            : "bg-slate-200 text-slate-600"
+                        className={`text-[11px] font-mono ${
+                          settingsDraft.dotMatrixMode ? "opacity-90" : "text-zinc-500 dark:text-zinc-400"
                         }`}
                       >
                         {settingsDraft.dotMatrixMode ? "ON" : "OFF"}
@@ -2309,10 +2344,10 @@ export function PharmacyPosWorkspace() {
                       type="button"
                       disabled={saving || items.length === 0}
                       onClick={() => handleGenerateAndPrintInvoice(false)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-50"
-                      title="Save Invoice & Deduct Stock"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-45"
+                      title="Save invoice and deduct stock"
                     >
-                      <Save className="h-3.5 w-3.5" />
+                      <Save className="h-3.5 w-3.5 text-zinc-500" />
                       <span>Save</span>
                     </button>
 
@@ -2320,17 +2355,17 @@ export function PharmacyPosWorkspace() {
                       type="button"
                       disabled={exportingPdf || items.length === 0}
                       onClick={handleDownloadPdf}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 disabled:opacity-50"
-                      title="Download Invoice as PDF"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200 disabled:opacity-45"
+                      title="Download PDF"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5 text-zinc-500" />
                       <span>PDF</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handlePrintFullPaid}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-white"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3 text-xs font-medium text-white"
                     >
                       <Printer className="h-3.5 w-3.5" />
                       <span>Print</span>
@@ -2338,40 +2373,38 @@ export function PharmacyPosWorkspace() {
                   </div>
                 </div>
 
-                {/* Click-to-edit Hint & Mobile Fit/Zoom Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-[11px]">
-                  <span className="font-semibold text-teal-900">
-                    Click or tap any text, tick mark, rate, amount, or signature inside the bill to edit directly.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPreviewZoomMode((m) => (m === "fit" ? "full" : "fit"))
-                    }
-                    className="inline-flex items-center gap-1 rounded-[3px] border border-teal-300 bg-white px-2 py-0.5 text-[10.5px] font-bold text-teal-800 hover:bg-teal-100 shrink-0"
-                  >
-                    {previewZoomMode === "fit" ? (
-                      <>
-                        <Maximize2 className="h-3 w-3" />
-                        <span>100% Zoom</span>
-                      </>
-                    ) : (
-                      <>
-                        <Minimize2 className="h-3 w-3" />
-                        <span>Fit Screen</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Live Preview Container (Scale-to-fit on mobile, full pan option) */}
+                {/* Live Paper Desk Canvas */}
                 <div
                   ref={previewStageRef}
-                  className={`rounded-[6px] bg-slate-900/95 p-2.5 sm:p-4 ${
+                  className={`rounded-[6px] border border-zinc-200/90 dark:border-zinc-800 bg-[#EAECEF] dark:bg-[#0D0D10] p-3 sm:p-5 ${
                     previewScale < 1 ? "overflow-hidden" : "overflow-x-auto"
                   }`}
                 >
+                  <div className="flex items-center justify-between gap-2 mb-3 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span>Click any text, amount, or signature on the sheet to edit directly.</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewZoomMode((m) => (m === "fit" ? "full" : "fit"))
+                      }
+                      className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-300/80 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-500 shrink-0"
+                    >
+                      {previewZoomMode === "fit" ? (
+                        <>
+                          <Maximize2 className="h-3 w-3" />
+                          <span>100%</span>
+                        </>
+                      ) : (
+                        <>
+                          <Minimize2 className="h-3 w-3" />
+                          <span>Fit</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
                   <div
+                    className="shadow-[0_1px_3px_rgba(0,0,0,0.08),0_12px_28px_-8px_rgba(0,0,0,0.12)]"
                     style={
                       previewScale < 1
                         ? {
@@ -2384,6 +2417,7 @@ export function PharmacyPosWorkspace() {
                             overflow: "hidden",
                           }
                         : {
+                            width: "fit-content",
                             margin: "0 auto",
                           }
                     }
@@ -2445,12 +2479,15 @@ export function PharmacyPosWorkspace() {
             </div>
 
             {/* Mobile Sticky Checkout Bar (< xl) */}
-            <div className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2 xl:hidden shadow-lg">
+            <div className="fixed bottom-0 inset-x-0 z-30 border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-md px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-2 xl:hidden">
               <div className="min-w-0">
-                <div className="text-[10px] font-semibold text-slate-500">
-                  Net Payable {totals.balanceDue > 0.009 ? `• Due ${currencyLabel}${totals.balanceDue.toFixed(0)}` : ""}
+                <div className="text-[10.5px] text-zinc-500">
+                  Net payable{" "}
+                  {totals.balanceDue > 0.009
+                    ? `• Due ${currencyLabel}${totals.balanceDue.toFixed(0)}`
+                    : ""}
                 </div>
-                <div className="font-mono text-sm font-extrabold text-slate-900 tabular-nums">
+                <div className="font-mono text-sm font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                   {currencyLabel}
                   {totals.grandTotal.toFixed(2)}
                 </div>
@@ -2461,7 +2498,7 @@ export function PharmacyPosWorkspace() {
                   onClick={() =>
                     setMobilePosPane((p) => (p === "builder" ? "preview" : "builder"))
                   }
-                  className="inline-flex min-h-[38px] items-center rounded-[4px] border border-slate-300 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-800"
+                  className="inline-flex h-9 items-center rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-800 dark:text-zinc-200"
                 >
                   {mobilePosPane === "builder" ? "Preview" : "Edit"}
                 </button>
@@ -2469,7 +2506,7 @@ export function PharmacyPosWorkspace() {
                   type="button"
                   disabled={exportingPdf || items.length === 0}
                   onClick={handleDownloadPdf}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-[4px] border border-slate-300 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-800 disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-800 dark:text-zinc-200 disabled:opacity-45"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>PDF</span>
@@ -2478,7 +2515,8 @@ export function PharmacyPosWorkspace() {
                   type="button"
                   disabled={exportingPdf || items.length === 0}
                   onClick={handleSendWhatsAppPdf}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-[4px] bg-emerald-600 px-2.5 py-2 text-[11px] font-bold text-white disabled:opacity-50"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-emerald-600/30 bg-emerald-50 text-emerald-700 disabled:opacity-45"
+                  aria-label="Send PDF on WhatsApp"
                 >
                   <MessageCircle className="h-3.5 w-3.5" />
                 </button>
@@ -2490,7 +2528,7 @@ export function PharmacyPosWorkspace() {
                       ? handlePrintFullPaid()
                       : handleGenerateAndPrintInvoice(true)
                   }
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-[4px] bg-teal-600 px-3 py-2 text-[11px] font-bold text-white disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1 rounded-[4px] bg-zinc-950 dark:bg-zinc-100 px-3 text-xs font-medium text-white dark:text-zinc-950 disabled:opacity-45"
                 >
                   <Printer className="h-3.5 w-3.5" />
                   <span>Print</span>
@@ -2505,43 +2543,66 @@ export function PharmacyPosWorkspace() {
           {/* ============================================================== */}
           {activeTab === "catalog" && (
             <div className="space-y-4">
-              {/* Phase 1 Inventory KPI Summary Strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] font-semibold text-slate-500">Catalog Items</div>
-                  <div className="mt-1 text-xl font-extrabold text-slate-900">
-                    {inventorySummary.totalSkus}{" "}
-                    <span className="text-xs font-medium text-slate-500">
-                      ({inventorySummary.totalUnits} units)
+              {/* Unified 4-Cell Metric Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800 rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden">
+                <div className="p-4">
+                  <div className="text-[11px] font-medium text-zinc-500">Catalog SKUs</div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                      {inventorySummary.totalSkus}
+                    </span>
+                    <span className="text-xs text-zinc-500 tabular-nums">
+                      {inventorySummary.totalUnits} units
                     </span>
                   </div>
                 </div>
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] font-semibold text-slate-500">Low / Out of Stock</div>
-                  <div className="mt-1 text-xl font-extrabold text-rose-700">
-                    {inventorySummary.lowStockCount}{" "}
-                    <span className="text-xs font-medium text-slate-500">
-                      ({inventorySummary.outOfStockCount} out)
+                <div className="p-4">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+                    {inventorySummary.lowStockCount > 0 && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                    )}
+                    <span>Low / out of stock</span>
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                      {inventorySummary.lowStockCount}
+                    </span>
+                    <span className="text-xs text-zinc-500 tabular-nums">
+                      {inventorySummary.outOfStockCount} out
                     </span>
                   </div>
                 </div>
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] font-semibold text-slate-500">Expiry Alerts (&le;90d)</div>
-                  <div className="mt-1 text-xl font-extrabold text-amber-700">
-                    {inventorySummary.expiredCount + inventorySummary.expiringSoonCount}{" "}
-                    <span className="text-xs font-medium text-rose-600">
-                      ({inventorySummary.expiredCount} expired)
+                <div className="p-4">
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+                    {(inventorySummary.expiredCount > 0 ||
+                      inventorySummary.expiringSoonCount > 0) && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          inventorySummary.expiredCount > 0 ? "bg-rose-500" : "bg-amber-500"
+                        }`}
+                      />
+                    )}
+                    <span>Expiry alerts (&le;90d)</span>
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                      {inventorySummary.expiredCount + inventorySummary.expiringSoonCount}
+                    </span>
+                    <span className="text-xs text-zinc-500 tabular-nums">
+                      {inventorySummary.expiredCount} expired
                     </span>
                   </div>
                 </div>
-                <div className="rounded-[6px] border border-slate-200 bg-white p-3.5">
-                  <div className="text-[11px] font-semibold text-slate-500">Stock Valuation</div>
-                  <div className="mt-1 font-mono text-lg font-extrabold text-teal-700">
-                    {currencyLabel}
-                    {inventorySummary.totalRetailValue.toFixed(0)}
+                <div className="p-4">
+                  <div className="text-[11px] font-medium text-zinc-500">Stock valuation</div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                      {currencyLabel}
+                      {inventorySummary.totalRetailValue.toFixed(0)}
+                    </span>
                     {inventorySummary.totalCostValue > 0 && (
-                      <span className="block text-[10px] font-semibold text-slate-500">
-                        Cost: {currencyLabel}
+                      <span className="font-mono text-xs text-zinc-500 tabular-nums">
+                        Cost {currencyLabel}
                         {inventorySummary.totalCostValue.toFixed(0)}
                       </span>
                     )}
@@ -2549,43 +2610,43 @@ export function PharmacyPosWorkspace() {
                 </div>
               </div>
 
-              <div className="rounded-[6px] border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs space-y-4">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden">
+                <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Medicine Catalog, Inventory &amp; Expiry ({filteredCatalog.length})
+                    <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                      Medicine catalog ({filteredCatalog.length})
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Quick restock strips/boxes, track expiry alerts, inspect stock ledger &amp; send vendor reorders
+                    <p className="text-xs text-zinc-500 mt-0.5">
+                      FEFO batch tracking, strip/box restocks, expiry monitor &amp; audit ledger
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="relative flex-1 sm:flex-initial">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
                       <input
                         type="text"
                         value={catalogSearch}
                         onChange={(e) => setCatalogSearch(e.target.value)}
                         placeholder="Filter catalog or supplier..."
-                        className="w-full sm:w-48 rounded-[4px] border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs"
+                        className="w-full sm:w-52 h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950 pl-8 pr-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:bg-white focus:outline-none"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsReorderModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-amber-300 bg-amber-50 hover:bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-3 text-xs font-medium text-zinc-800 dark:text-zinc-200"
                     >
-                      <PackageCheck className="h-3.5 w-3.5" />
+                      <PackageCheck className="h-3.5 w-3.5 text-zinc-500" />
                       <span>Reorder ({inventorySummary.lowStockCount})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setIsLedgerModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-800"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-3 text-xs font-medium text-zinc-800 dark:text-zinc-200"
                     >
-                      <History className="h-3.5 w-3.5" />
-                      <span>Stock Ledger</span>
+                      <History className="h-3.5 w-3.5 text-zinc-500" />
+                      <span>Ledger</span>
                     </button>
                     <button
                       type="button"
@@ -2594,24 +2655,24 @@ export function PharmacyPosWorkspace() {
                         setMedForm(EMPTY_MEDICINE_FORM);
                         setIsMedModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-teal-600 hover:bg-teal-700 px-3.5 py-2 text-xs font-bold text-white"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3 text-xs font-medium text-white"
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      <span>Add Medicine</span>
+                      <span>Add medicine</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Inventory Quick Filter Chips */}
-                <div className="flex flex-wrap items-center gap-1.5">
+                {/* Filter Bar */}
+                <div className="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/30 flex flex-wrap items-center gap-1.5">
                   {(
                     [
                       { id: "all", label: `All (${store.medicines.length})` },
-                      { id: "low", label: `Low Stock (${inventorySummary.lowStockCount})` },
-                      { id: "out", label: `Out of Stock (${inventorySummary.outOfStockCount})` },
+                      { id: "low", label: `Low stock (${inventorySummary.lowStockCount})` },
+                      { id: "out", label: `Out of stock (${inventorySummary.outOfStockCount})` },
                       {
                         id: "expiring",
-                        label: `Expiring / Expired (${
+                        label: `Expiring / expired (${
                           inventorySummary.expiredCount + inventorySummary.expiringSoonCount
                         })`,
                       },
@@ -2621,10 +2682,10 @@ export function PharmacyPosWorkspace() {
                       key={chip.id}
                       type="button"
                       onClick={() => setCatalogFilter(chip.id)}
-                      className={`rounded-[4px] border px-2.5 py-1.5 text-[11px] font-bold transition ${
+                      className={`rounded-[4px] border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         catalogFilter === chip.id
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                          ? "bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-100 dark:text-zinc-950"
+                          : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"
                       }`}
                     >
                       {chip.label}
@@ -2633,40 +2694,42 @@ export function PharmacyPosWorkspace() {
                 </div>
 
                 {/* Mobile Card View (< md) */}
-                <div className="md:hidden space-y-2.5">
+                <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
                   {filteredCatalog.map((med) => {
                     const lowStock = med.stockQty <= med.lowStockThreshold;
                     const exp = getMedicineWorstExpiryStatus(med);
                     const activeBatchCount = (med.batches || []).filter((b) => b.qty > 0).length;
                     return (
-                      <div
-                        key={med.id}
-                        className="rounded-[6px] border border-slate-200 bg-slate-50/70 p-3 space-y-2"
-                      >
+                      <div key={med.id} className="p-3.5 space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-sm font-bold text-slate-900">{med.name}</div>
-                            <div className="text-[11px] text-slate-500 truncate">
+                            <div className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                              {med.name}
+                            </div>
+                            <div className="text-[11px] text-zinc-500 truncate mt-0.5">
                               {med.genericName || med.category}
                               {med.supplierName ? ` • ${med.supplierName}` : ""}
                             </div>
                           </div>
                           <div className="flex flex-col items-end gap-1 shrink-0">
                             <span
-                              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-bold ${
-                                lowStock ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"
+                              className={`inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-[11px] font-medium tabular-nums ${
+                                lowStock
+                                  ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                  : "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
                               }`}
                             >
-                              Stock: {med.stockQty}
+                              {lowStock && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
+                              {med.stockQty} left
                             </span>
                             {exp.status !== "none" && (
                               <span
-                                className={`rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-bold ${
+                                className={`rounded-[3px] px-1.5 py-0.5 text-[11px] font-medium ${
                                   exp.status === "expired"
-                                    ? "bg-rose-600 text-white"
+                                    ? "bg-rose-100 text-rose-800"
                                     : exp.status === "expiring_30" || exp.status === "expiring_90"
-                                    ? "bg-amber-200 text-amber-950"
-                                    : "bg-slate-200 text-slate-700"
+                                    ? "bg-amber-100 text-amber-900"
+                                    : "text-zinc-500"
                                 }`}
                               >
                                 {exp.label}
@@ -2674,33 +2737,36 @@ export function PharmacyPosWorkspace() {
                             )}
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1 border-t border-slate-200/70">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
                           <div>
-                            <span className="font-semibold text-slate-800">{med.form}</span> &bull;{" "}
-                            <span>
-                              Batch: {med.batchNumber || "—"}
-                              {activeBatchCount > 1 ? ` (+${activeBatchCount - 1} FEFO)` : ""}
+                            <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                              {med.form}
+                            </span>{" "}
+                            &middot;{" "}
+                            <span className="font-mono text-[11px]">
+                              {med.batchNumber || "No batch"}
+                              {activeBatchCount > 1 ? ` (+${activeBatchCount - 1})` : ""}
                             </span>
                           </div>
-                          <div className="font-mono font-extrabold text-teal-700">
+                          <div className="font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                             {currencyLabel}
                             {med.unitPrice.toFixed(2)}
                             {Number(med.costPrice) > 0 && (
-                              <span className="ml-1.5 text-[10px] font-medium text-slate-500">
+                              <span className="ml-1.5 text-[10.5px] font-normal text-zinc-500">
                                 (Cost {currencyLabel}
                                 {Number(med.costPrice).toFixed(2)})
                               </span>
                             )}
                           </div>
                         </div>
-                        <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1">
+                        <div className="flex items-center justify-end gap-1.5 pt-1">
                           <button
                             type="button"
                             onClick={() => setAdjustingMedicine(med)}
-                            className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-700 hover:bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white"
+                            className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-medium text-zinc-900 dark:text-zinc-100"
                           >
                             <PackagePlus className="h-3.5 w-3.5" />
-                            Restock / Adjust
+                            <span>Adjust</span>
                           </button>
                           <button
                             type="button"
@@ -2709,15 +2775,16 @@ export function PharmacyPosWorkspace() {
                               setMedForm({ ...EMPTY_MEDICINE_FORM, ...med });
                               setIsMedModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-[4px] border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800"
+                            className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300"
                           >
                             <Edit2 className="h-3.5 w-3.5" />
-                            Edit
+                            <span>Edit</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteMedicine(med.id)}
-                            className="inline-flex items-center gap-1 rounded-[4px] border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-rose-600"
+                            aria-label="Delete medicine"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -2727,120 +2794,136 @@ export function PharmacyPosWorkspace() {
                   })}
                 </div>
 
-                <div className="hidden md:block overflow-x-auto">
+                {/* Desktop Data Table */}
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Medicine inventory catalog"
+                  className="hidden md:block overflow-x-auto"
+                >
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                        <th className="py-2.5 pr-3">Medicine &amp; Salt</th>
-                        <th className="py-2.5 pr-3">Form / Schedule</th>
-                        <th className="py-2.5 pr-3">Batch / Expiry</th>
-                        <th className="py-2.5 pr-3 text-right">Cost / MRP</th>
-                        <th className="py-2.5 pr-3 text-right">Selling Price</th>
-                        <th className="py-2.5 pr-3 text-right">Stock</th>
-                        <th className="py-2.5 text-right">Actions</th>
+                    <thead className="bg-zinc-50/80 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500">
+                      <tr>
+                        <th className="py-2.5 px-4">Medicine</th>
+                        <th className="py-2.5 px-3">Schedule</th>
+                        <th className="py-2.5 px-3">Batch &amp; expiry</th>
+                        <th className="py-2.5 px-3 text-right">MRP / cost</th>
+                        <th className="py-2.5 px-3 text-right">Rate</th>
+                        <th className="py-2.5 px-3 text-right">On hand</th>
+                        <th className="py-2.5 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                       {filteredCatalog.map((med) => {
                         const lowStock = med.stockQty <= med.lowStockThreshold;
                         const exp = getMedicineWorstExpiryStatus(med);
                         const activeBatchCount = (med.batches || []).filter((b) => b.qty > 0).length;
                         return (
-                          <tr key={med.id} className="hover:bg-slate-50/70">
-                            <td className="py-3 pr-3">
-                              <div className="font-bold text-slate-900">{med.name}</div>
-                              <div className="text-[11px] text-slate-500">
+                          <tr
+                            key={med.id}
+                            className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
+                          >
+                            <td className="py-3 px-4">
+                              <div className="font-medium text-zinc-950 dark:text-zinc-100">
+                                {med.name}
+                              </div>
+                              <div className="text-[11px] text-zinc-500">
                                 {med.genericName || med.category}
                                 {med.supplierName ? ` • ${med.supplierName}` : ""}
                               </div>
                             </td>
-                            <td className="py-3 pr-3">
-                              <div className="font-semibold text-slate-800">{med.form}</div>
-                              <div className="text-[11px] text-slate-500">
-                                {med.morn ? "1" : "0"}-{med.noon ? "1" : "0"}-{med.night ? "1" : "0"} &bull;{" "}
-                                {med.food} &bull; {med.durationDays}d
+                            <td className="py-3 px-3">
+                              <div className="font-medium text-zinc-800 dark:text-zinc-200">
+                                {med.form}
+                              </div>
+                              <div className="text-[11px] text-zinc-500">
+                                {med.morn ? "1" : "0"}-{med.noon ? "1" : "0"}-{med.night ? "1" : "0"}{" "}
+                                &middot; {med.food} &middot; {med.durationDays}d
                               </div>
                             </td>
-                            <td className="py-3 pr-3 font-mono text-[11px] text-slate-600">
-                              <div className="flex items-center gap-1">
+                            <td className="py-3 px-3 font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
+                              <div className="flex items-center gap-1.5">
                                 <span>{med.batchNumber || "—"}</span>
                                 {activeBatchCount > 1 && (
-                                  <span className="rounded-[3px] bg-slate-200 px-1 py-0.2 text-[9.5px] font-bold text-slate-700">
+                                  <span className="rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
                                     {activeBatchCount} batches
                                   </span>
                                 )}
                               </div>
                               <div className="mt-0.5">
                                 {exp.status === "expired" ? (
-                                  <span className="rounded-[3px] bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                    Expired ({med.expiryDate})
+                                  <span className="inline-flex items-center gap-1 rounded-[3px] bg-rose-50 border border-rose-200 px-1.5 py-0.5 text-[11px] font-medium text-rose-800">
+                                    Expired {med.expiryDate}
                                   </span>
                                 ) : exp.status === "expiring_30" || exp.status === "expiring_90" ? (
-                                  <span className="rounded-[3px] bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">
+                                  <span className="inline-flex items-center gap-1 rounded-[3px] bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[11px] font-medium text-amber-900">
                                     {exp.label} ({med.expiryDate})
                                   </span>
                                 ) : (
-                                  <span className="text-slate-400">{med.expiryDate || "—"}</span>
+                                  <span className="text-zinc-400">{med.expiryDate || "—"}</span>
                                 )}
                               </div>
                             </td>
-                            <td className="py-3 pr-3 text-right font-mono text-slate-500">
+                            <td className="py-3 px-3 text-right font-mono text-zinc-500 tabular-nums">
                               <div>
                                 {currencyLabel}
                                 {med.mrp.toFixed(2)}
                               </div>
                               {Number(med.costPrice) > 0 && (
-                                <div className="text-[10px] text-slate-400">
+                                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                   Cost {currencyLabel}
                                   {Number(med.costPrice).toFixed(2)}
                                 </div>
                               )}
                             </td>
-                            <td className="py-3 pr-3 text-right font-mono font-bold text-teal-700">
+                            <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                               {currencyLabel}
                               {med.unitPrice.toFixed(2)}
                             </td>
-                            <td className="py-3 pr-3 text-right">
+                            <td className="py-3 px-3 text-right">
                               <span
-                                className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                className={`inline-flex items-center gap-1.5 rounded-[3px] px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums ${
                                   lowStock
-                                    ? "bg-rose-100 text-rose-700"
-                                    : "bg-emerald-50 text-emerald-700"
+                                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                    : "bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200"
                                 }`}
                               >
+                                {lowStock && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
                                 {med.stockQty}
                               </span>
                             </td>
-                            <td className="py-3 text-right whitespace-nowrap space-x-1">
-                              <button
-                                type="button"
-                                onClick={() => setAdjustingMedicine(med)}
-                                className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-700 hover:bg-emerald-800 px-2 py-1 text-[10.5px] font-bold text-white"
-                                title="Restock, write-off, or count stock"
-                              >
-                                <PackagePlus className="h-3 w-3" />
-                                <span>Stock</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEditingMedicine(med);
-                                  setMedForm({ ...EMPTY_MEDICINE_FORM, ...med });
-                                  setIsMedModalOpen(true);
-                                }}
-                                className="p-1.5 rounded-[4px] text-slate-500 hover:text-blue-600 hover:bg-blue-50"
-                                title="Edit Medicine & Price"
-                              >
-                                <Edit2 className="h-3.5 w-3.5" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteMedicine(med.id)}
-                                className="p-1.5 rounded-[4px] text-slate-500 hover:text-rose-600 hover:bg-rose-50"
-                                title="Delete Medicine"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setAdjustingMedicine(med)}
+                                  className="inline-flex h-7 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 px-2.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 transition-colors"
+                                  title="Restock, write-off, or count stock"
+                                >
+                                  <PackagePlus className="h-3 w-3 text-zinc-500" />
+                                  <span>Adjust</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingMedicine(med);
+                                    setMedForm({ ...EMPTY_MEDICINE_FORM, ...med });
+                                    setIsMedModalOpen(true);
+                                  }}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                                  title="Edit Medicine & Price"
+                                >
+                                  <Edit2 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteMedicine(med.id)}
+                                  className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                                  title="Delete Medicine"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -2857,86 +2940,90 @@ export function PharmacyPosWorkspace() {
           {/* ============================================================== */}
           {activeTab === "history" && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="text-xs font-semibold text-slate-500">Total Invoices</div>
-                  <div className="mt-1 text-2xl font-bold text-slate-900">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 dark:divide-zinc-800 rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden">
+                <div className="p-4">
+                  <div className="text-[11px] font-medium text-zinc-500">Invoices issued</div>
+                  <div className="mt-1.5 text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                     {store.invoices.length}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="text-xs font-semibold text-slate-500">Total Pharmacy Revenue</div>
-                  <div className="mt-1 text-2xl font-bold font-mono text-teal-700">
+                <div className="p-4">
+                  <div className="text-[11px] font-medium text-zinc-500">Total pharmacy revenue</div>
+                  <div className="mt-1.5 text-xl font-semibold font-mono text-zinc-950 dark:text-zinc-100 tabular-nums">
                     {currencyLabel}
                     {totalSalesRevenue.toFixed(2)}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                  <div className="text-xs font-semibold text-slate-500">Low Stock Alerts</div>
-                  <div className="mt-1 text-2xl font-bold text-amber-600">{lowStockCount}</div>
+                <div className="p-4">
+                  <div className="text-[11px] font-medium text-zinc-500">Low stock alerts</div>
+                  <div className="mt-1.5 flex items-center gap-2 text-xl font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                    {lowStockCount > 0 && (
+                      <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    )}
+                    <span>{lowStockCount}</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-base font-bold text-slate-900">Saved Invoices</h2>
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] overflow-hidden">
+                <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                    Saved invoices
+                  </h2>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
                     <input
                       type="text"
                       value={historySearch}
                       onChange={(e) => setHistorySearch(e.target.value)}
                       placeholder="Search invoice # or patient..."
-                      className="rounded-xl border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs"
+                      className="h-8 w-56 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950 pl-8 pr-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {filteredInvoices.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-slate-400">
-                    No invoices generated yet. Create one in the POS &amp; Invoice tab.
+                  <div className="py-12 text-center text-xs text-zinc-400">
+                    No invoices generated yet. Create one in Billing &amp; POS.
                   </div>
                 ) : (
                   <>
                     {/* Mobile Invoice Cards (< md) */}
-                    <div className="md:hidden space-y-2.5">
+                    <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
                       {filteredInvoices.map((inv) => (
-                        <div
-                          key={inv.id}
-                          className="rounded-[6px] border border-slate-200 bg-slate-50/70 p-3 space-y-2"
-                        >
+                        <div key={inv.id} className="p-3.5 space-y-2.5">
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="font-mono text-xs font-extrabold text-slate-900">
+                              <div className="font-mono text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                                 {inv.invoiceNumber}
                               </div>
-                              <div className="text-sm font-bold text-slate-900">
+                              <div className="text-xs font-medium text-zinc-800 dark:text-zinc-200 mt-0.5">
                                 {inv.patientName}
                               </div>
-                              <div className="text-[11px] text-slate-500">
-                                {inv.phone || "No phone"} &bull; {inv.seenOn}
+                              <div className="text-[11px] text-zinc-500">
+                                {inv.phone || "No phone"} &middot; {inv.seenOn}
                               </div>
                             </div>
                             <div className="text-right">
-                              <div className="font-mono text-sm font-extrabold text-teal-700">
+                              <div className="font-mono text-xs font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                                 {currencyLabel}
                                 {Number(inv.grandTotal).toFixed(2)}
                               </div>
-                              <div className="flex items-center justify-end gap-1 mt-0.5">
+                              <div className="flex items-center justify-end gap-1 mt-1">
                                 {Number(inv.returnedAmount) > 0 && (
-                                  <span className="rounded-[3px] bg-sky-100 px-1.5 py-0.5 text-[9.5px] font-bold text-sky-800">
+                                  <span className="rounded-[3px] bg-sky-50 border border-sky-200 px-1.5 py-0.5 text-[11px] font-medium text-sky-800">
                                     Ret {currencyLabel}
                                     {Number(inv.returnedAmount).toFixed(0)}
                                   </span>
                                 )}
-                                <span className="inline-block rounded-[3px] bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">
+                                <span className="rounded-[3px] border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
                                   {inv.paymentMethod}
                                 </span>
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                            <span className="text-[11px] font-semibold text-slate-600">
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <span className="text-[11px] text-zinc-500">
                               {inv.items.length} items
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -2946,7 +3033,7 @@ export function PharmacyPosWorkspace() {
                                 <button
                                   type="button"
                                   onClick={() => setReturningInvoice(inv)}
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-800"
+                                  className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300"
                                 >
                                   <RotateCcw className="h-3 w-3" />
                                   <span>Return</span>
@@ -2955,15 +3042,15 @@ export function PharmacyPosWorkspace() {
                               <button
                                 type="button"
                                 onClick={() => handleLoadInvoiceForReprint(inv)}
-                                className="inline-flex items-center gap-1 rounded-[4px] bg-slate-900 px-3 py-1.5 text-xs font-bold text-white"
+                                className="inline-flex h-8 items-center gap-1 rounded-[4px] bg-zinc-950 dark:bg-zinc-100 px-3 text-xs font-medium text-white dark:text-zinc-950"
                               >
                                 <Printer className="h-3.5 w-3.5" />
-                                <span>Load / Print</span>
+                                <span>Load</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setDeletingInvoice(inv)}
-                                className="p-2 rounded-[4px] border border-rose-200 bg-rose-50 text-rose-600"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-rose-600"
                                 title="Delete Invoice"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -2974,83 +3061,99 @@ export function PharmacyPosWorkspace() {
                       ))}
                     </div>
 
-                    <div className="hidden md:block overflow-x-auto">
+                    <div
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Saved invoices history"
+                      className="hidden md:block overflow-x-auto"
+                    >
                       <table className="w-full text-left text-xs border-collapse">
-                        <thead>
-                          <tr className="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
-                            <th className="py-2.5 pr-3">Invoice #</th>
-                          <th className="py-2.5 pr-3">Patient</th>
-                          <th className="py-2.5 pr-3">Date</th>
-                          <th className="py-2.5 pr-3">Items</th>
-                          <th className="py-2.5 pr-3">Payment</th>
-                          <th className="py-2.5 pr-3 text-right">Net Total</th>
-                          <th className="py-2.5 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {filteredInvoices.map((inv) => (
-                          <tr key={inv.id} className="hover:bg-slate-50/70">
-                            <td className="py-3 pr-3 font-mono font-bold text-slate-900">
-                              {inv.invoiceNumber}
-                            </td>
-                            <td className="py-3 pr-3">
-                              <div className="font-semibold text-slate-800">{inv.patientName}</div>
-                              <div className="text-[11px] text-slate-500">{inv.phone}</div>
-                            </td>
-                            <td className="py-3 pr-3 text-slate-600">{inv.seenOn}</td>
-                            <td className="py-3 pr-3">{inv.items.length} items</td>
-                            <td className="py-3 pr-3">
-                              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold">
-                                {inv.paymentMethod}
-                              </span>
-                            </td>
-                            <td className="py-3 pr-3 text-right font-mono font-bold text-teal-700">
-                              <div>
-                                {currencyLabel}
-                                {Number(inv.grandTotal).toFixed(2)}
-                              </div>
-                              {Number(inv.returnedAmount) > 0 && (
-                                <div className="text-[10px] font-bold text-sky-700">
-                                  Returned {currencyLabel}
-                                  {Number(inv.returnedAmount).toFixed(2)}
-                                </div>
-                              )}
-                            </td>
-                            <td className="py-3 text-right whitespace-nowrap space-x-1">
-                              {inv.items.some(
-                                (it) => !it.buyOutside && (it.qty || 0) > (it.returnedQty || 0)
-                              ) && (
-                                <button
-                                  type="button"
-                                  onClick={() => setReturningInvoice(inv)}
-                                  className="inline-flex items-center gap-1 rounded-[4px] border border-sky-200 bg-sky-50 hover:bg-sky-100 px-2 py-1 text-[11px] font-bold text-sky-800"
-                                  title="Return medicines & restore batch stock"
-                                >
-                                  <RotateCcw className="h-3 w-3" />
-                                  <span>Return</span>
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => handleLoadInvoiceForReprint(inv)}
-                                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-700"
-                              >
-                                <Printer className="h-3 w-3" />
-                                <span>Load / Reprint</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeletingInvoice(inv)}
-                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                                title="Delete Invoice"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </td>
+                        <thead className="bg-zinc-50/80 dark:bg-zinc-900/50 border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500">
+                          <tr>
+                            <th className="py-2.5 px-4">Invoice #</th>
+                            <th className="py-2.5 px-3">Patient</th>
+                            <th className="py-2.5 px-3">Date</th>
+                            <th className="py-2.5 px-3">Items</th>
+                            <th className="py-2.5 px-3">Payment</th>
+                            <th className="py-2.5 px-3 text-right">Net total</th>
+                            <th className="py-2.5 px-4 text-right">Actions</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                          {filteredInvoices.map((inv) => (
+                            <tr
+                              key={inv.id}
+                              className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
+                            >
+                              <td className="py-3 px-4 font-mono font-semibold text-zinc-950 dark:text-zinc-100">
+                                {inv.invoiceNumber}
+                              </td>
+                              <td className="py-3 px-3">
+                                <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                                  {inv.patientName}
+                                </div>
+                                <div className="text-[11px] text-zinc-500">{inv.phone}</div>
+                              </td>
+                              <td className="py-3 px-3 text-zinc-600 dark:text-zinc-400">
+                                {inv.seenOn}
+                              </td>
+                              <td className="py-3 px-3 text-zinc-600 dark:text-zinc-400">
+                                {inv.items.length} items
+                              </td>
+                              <td className="py-3 px-3">
+                                <span className="rounded-[3px] border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                                  {inv.paymentMethod}
+                                </span>
+                              </td>
+                              <td className="py-3 px-3 text-right font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                                <div>
+                                  {currencyLabel}
+                                  {Number(inv.grandTotal).toFixed(2)}
+                                </div>
+                                {Number(inv.returnedAmount) > 0 && (
+                                  <div className="text-[10.5px] font-medium text-sky-700">
+                                    Returned {currencyLabel}
+                                    {Number(inv.returnedAmount).toFixed(2)}
+                                  </div>
+                                )}
+                              </td>
+                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                                <div className="inline-flex items-center gap-1">
+                                  {inv.items.some(
+                                    (it) => !it.buyOutside && (it.qty || 0) > (it.returnedQty || 0)
+                                  ) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setReturningInvoice(inv)}
+                                      className="inline-flex h-7 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 px-2 text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+                                      title="Return medicines & restore batch stock"
+                                    >
+                                      <RotateCcw className="h-3 w-3 text-zinc-500" />
+                                      <span>Return</span>
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleLoadInvoiceForReprint(inv)}
+                                    className="inline-flex h-7 items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-zinc-50 hover:border-zinc-900 dark:bg-zinc-900 px-2.5 text-[11px] font-medium text-zinc-800 dark:text-zinc-200"
+                                  >
+                                    <Printer className="h-3 w-3 text-zinc-500" />
+                                    <span>Load / Print</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setDeletingInvoice(inv)}
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                                    title="Delete Invoice"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </>
                 )}
@@ -3062,38 +3165,36 @@ export function PharmacyPosWorkspace() {
           {/* TAB 4: PHARMACY SETTINGS (ALL EDITABLE + DOT-MATRIX MODE)      */}
           {/* ============================================================== */}
           {activeTab === "settings" && (
-            <form
-              onSubmit={handleSaveSettings}
-              className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-6"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+            <form onSubmit={handleSaveSettings} className="space-y-4">
+              {/* Settings Header Bar */}
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Pharmacy Invoice &amp; Prescription Settings
+                  <h2 className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
+                    Pharmacy &amp; letterhead settings
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Customize every detail shown on your prescription &amp; pharmacy invoice, including Dot-Matrix printer optimization
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Configure clinic details, printer format, default signature, and 1-click Rx kits
                   </p>
                 </div>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-4 text-xs font-medium text-white disabled:opacity-50"
                 >
                   <Save className="h-3.5 w-3.5" />
-                  <span>{saving ? "Saving..." : "Save Settings"}</span>
+                  <span>{saving ? "Saving..." : "Save settings"}</span>
                 </button>
               </div>
 
-              {/* Printer & Dot-Matrix / Impact Mode Box */}
-              <div className="rounded-2xl border-2 border-slate-900/10 bg-slate-50 p-4 space-y-4">
-                <label className="flex items-center justify-between gap-4 cursor-pointer">
+              {/* 1. Printer & Output Defaults */}
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 sm:p-5 space-y-4">
+                <label className="flex items-center justify-between gap-4 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-3.5 py-3 cursor-pointer">
                   <div>
-                    <span className="text-sm font-bold text-slate-900 block">
-                      Dot-Matrix / Impact Mode
+                    <span className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 block">
+                      Dot-Matrix / Impact printer mode
                     </span>
-                    <span className="text-xs text-slate-600">
-                      Optimizes for Epson/TVS 9-pin/24-pin: Monospace, ₹ &rarr; Rs., disables images
+                    <span className="text-[11px] text-zinc-500">
+                      Monospace layout, ₹ &rarr; Rs. currency, disables images for Epson/TVS impact printers
                     </span>
                   </div>
                   <input
@@ -3105,14 +3206,14 @@ export function PharmacyPosWorkspace() {
                         dotMatrixMode: e.target.checked,
                       }))
                     }
-                    className="h-5 w-5 rounded accent-teal-600 cursor-pointer"
+                    className="h-4 w-4 accent-zinc-900 cursor-pointer"
                   />
                 </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-200">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Invoice Design
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Invoice template
                     </label>
                     <select
                       value={settingsDraft.invoiceTemplate || "modern-clinic"}
@@ -3124,7 +3225,7 @@ export function PharmacyPosWorkspace() {
                         }));
                         setInvoiceTemplate(val);
                       }}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium"
                     >
                       <option value="modern-clinic">Modern Clinic</option>
                       <option value="classic-minimal">Classic Minimal</option>
@@ -3132,8 +3233,8 @@ export function PharmacyPosWorkspace() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Default Paper Size
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Default paper size
                     </label>
                     <select
                       value={settingsDraft.defaultPaperSize}
@@ -3143,7 +3244,7 @@ export function PharmacyPosWorkspace() {
                           defaultPaperSize: e.target.value as PharmacyPaperSize,
                         }))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium"
                     >
                       <option value="a4">A4 Document</option>
                       <option value="a5">A5 Dental Pad</option>
@@ -3152,8 +3253,8 @@ export function PharmacyPosWorkspace() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Default Print Mode
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Default print mode
                     </label>
                     <select
                       value={settingsDraft.defaultPrintMode}
@@ -3163,7 +3264,7 @@ export function PharmacyPosWorkspace() {
                           defaultPrintMode: e.target.value as PharmacyPrintMode,
                         }))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium"
                     >
                       <option value="combined">Rx + Pharmacy Bill</option>
                       <option value="invoice">Pharmacy Invoice Only</option>
@@ -3172,8 +3273,8 @@ export function PharmacyPosWorkspace() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Invoice Prefix
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Invoice prefix
                     </label>
                     <input
                       type="text"
@@ -3181,13 +3282,13 @@ export function PharmacyPosWorkspace() {
                       onChange={(e) =>
                         setSettingsDraft((prev) => ({ ...prev, invoicePrefix: e.target.value }))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Next Invoice Number
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Next invoice no.
                     </label>
                     <input
                       type="number"
@@ -3199,381 +3300,393 @@ export function PharmacyPosWorkspace() {
                           nextInvoiceNumber: Math.max(1, Number(e.target.value) || 1),
                         }))
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono tabular-nums"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Doctor & Clinic Header Fields */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Doctor Name
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.doctorName}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, doctorName: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Doctor Qualification
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.doctorQualification}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({
-                        ...prev,
-                        doctorQualification: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Specialty / Subtitle
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.doctorSpecialty}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, doctorSpecialty: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Registration No.
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.doctorRegNo}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, doctorRegNo: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Clinic Name
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.clinicName}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, clinicName: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Clinic Phone / WhatsApp
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.phone}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({
-                        ...prev,
-                        phone: e.target.value,
-                        whatsappNumber: e.target.value,
-                      }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Clinic Address
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.clinicAddress}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, clinicAddress: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Drug License No. (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.drugLicenseNo}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, drugLicenseNo: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    GSTIN (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.gstin}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, gstin: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Footer Heading
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.footerHeading}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, footerHeading: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Footer CTA Text
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.footerCta}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, footerCta: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    WhatsApp QR Number
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.whatsappNumber}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, whatsappNumber: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    QR Prefix Label
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.footerQrPrefix || "Send Hi to"}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, footerQrPrefix: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Footer Subtext (Bottom Line)
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsDraft.footerSubtext}
-                    onChange={(e) =>
-                      setSettingsDraft((prev) => ({ ...prev, footerSubtext: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                  />
-                </div>
-                <div className="flex items-center gap-4">
+              {/* 2. Doctor & Clinic Identity */}
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 sm:p-5 space-y-4">
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  Doctor &amp; clinic identity
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Header Color
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Doctor name
                     </label>
-                    <input
-                      type="color"
-                      value={settingsDraft.headerBgColor}
-                      onChange={(e) =>
-                        setSettingsDraft((prev) => ({
-                          ...prev,
-                          headerBgColor: e.target.value,
-                        }))
-                      }
-                      className="h-9 w-16 rounded-lg border border-slate-200 p-1 cursor-pointer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Header Text
-                    </label>
-                    <input
-                      type="color"
-                      value={settingsDraft.headerTextColor || "#ffffff"}
-                      onChange={(e) =>
-                        setSettingsDraft((prev) => ({
-                          ...prev,
-                          headerTextColor: e.target.value,
-                        }))
-                      }
-                      className="h-9 w-16 rounded-lg border border-slate-200 p-1 cursor-pointer"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Footer Color
-                    </label>
-                    <input
-                      type="color"
-                      value={settingsDraft.footerBannerBgColor || settingsDraft.headerBgColor}
-                      onChange={(e) =>
-                        setSettingsDraft((prev) => ({
-                          ...prev,
-                          footerBannerBgColor: e.target.value,
-                        }))
-                      }
-                      className="h-9 w-16 rounded-lg border border-slate-200 p-1 cursor-pointer"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Logo URL or Upload
-                  </label>
-                  <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={settingsDraft.logoUrl}
+                      value={settingsDraft.doctorName}
                       onChange={(e) =>
-                        setSettingsDraft((prev) => ({ ...prev, logoUrl: e.target.value }))
+                        setSettingsDraft((prev) => ({ ...prev, doctorName: e.target.value }))
                       }
-                      className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs"
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
                     />
-                    <label className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer shrink-0">
-                      <Upload className="h-3.5 w-3.5" />
-                      <span>Upload</span>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Qualification
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.doctorQualification}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({
+                          ...prev,
+                          doctorQualification: e.target.value,
+                        }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Specialty
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.doctorSpecialty}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, doctorSpecialty: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Registration no.
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.doctorRegNo}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, doctorRegNo: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Clinic name
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.clinicName}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, clinicName: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.phone}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({
+                          ...prev,
+                          phone: e.target.value,
+                          whatsappNumber: e.target.value,
+                        }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Clinic address
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.clinicAddress}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, clinicAddress: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Drug license no. (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.drugLicenseNo}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, drugLicenseNo: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      GSTIN (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.gstin}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, gstin: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Footer heading
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerHeading}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, footerHeading: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Footer CTA text
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerCta}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, footerCta: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      WhatsApp QR number
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.whatsappNumber}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, whatsappNumber: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      QR prefix label
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerQrPrefix || "Send Hi to"}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, footerQrPrefix: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Footer subtext
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.footerSubtext}
+                      onChange={(e) =>
+                        setSettingsDraft((prev) => ({ ...prev, footerSubtext: e.target.value }))
+                      }
+                      className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                    />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                        Header bg
+                      </label>
                       <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            if (typeof reader.result === "string") {
-                              setSettingsDraft((prev) => ({
-                                ...prev,
-                                logoUrl: reader.result as string,
-                              }));
-                            }
-                          };
-                          reader.readAsDataURL(file);
-                        }}
+                        type="color"
+                        value={settingsDraft.headerBgColor}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            headerBgColor: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-16 rounded-[4px] border border-zinc-200 dark:border-zinc-800 p-0.5 cursor-pointer bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                        Header text
+                      </label>
+                      <input
+                        type="color"
+                        value={settingsDraft.headerTextColor || "#ffffff"}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            headerTextColor: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-16 rounded-[4px] border border-zinc-200 dark:border-zinc-800 p-0.5 cursor-pointer bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                        Footer bg
+                      </label>
+                      <input
+                        type="color"
+                        value={settingsDraft.footerBannerBgColor || settingsDraft.headerBgColor}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            footerBannerBgColor: e.target.value,
+                          }))
+                        }
+                        className="h-9 w-16 rounded-[4px] border border-zinc-200 dark:border-zinc-800 p-0.5 cursor-pointer bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                      Logo URL or upload
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={settingsDraft.logoUrl}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({ ...prev, logoUrl: e.target.value }))
+                        }
+                        className="flex-1 h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                      />
+                      <label className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-400 px-3 text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer shrink-0">
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>Upload</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              if (typeof reader.result === "string") {
+                                setSettingsDraft((prev) => ({
+                                  ...prev,
+                                  logoUrl: reader.result as string,
+                                }));
+                              }
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Default E-Signature */}
+                  <div className="md:col-span-2 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        Default doctor E-Signature
+                      </div>
+                      <p className="text-[11px] text-zinc-500">
+                        Draw handwritten signature, type script, or upload transparent PNG/photo
+                      </p>
+                      <input
+                        type="text"
+                        value={settingsDraft.signatureLabel || "Authorized Signatory"}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            signatureLabel: e.target.value,
+                          }))
+                        }
+                        placeholder="Authorized Signatory"
+                        className="mt-1 w-full max-w-xs h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs font-medium"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {settingsDraft.signatureUrl && (
+                        <div className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white p-1.5 print-paper-exempt">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={settingsDraft.signatureUrl}
+                            alt="Saved doctor signature"
+                            className="h-11 max-w-[140px] object-contain"
+                          />
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setIsSignatureModalOpen(true)}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-zinc-900 px-3 text-xs font-medium text-zinc-800 dark:text-zinc-200"
+                      >
+                        <PenTool className="h-3.5 w-3.5" />
+                        <span>
+                          {settingsDraft.signatureUrl ? "Change signature" : "Add E-Signature"}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3. Display Toggles */}
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 sm:p-5 space-y-3">
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  Visible bill sections
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {[
+                    { key: "showHeader", label: "Header banner" },
+                    { key: "showFooter", label: "Footer banner" },
+                    { key: "showLogo", label: "Clinic logo" },
+                    { key: "showPricesOnRx", label: "Amounts on prescription" },
+                    { key: "showRateColumn", label: "Unit rate column" },
+                    { key: "showWhatsappQr", label: "WhatsApp QR footer" },
+                    { key: "showDoctorSignature", label: "Doctor signature line" },
+                    { key: "showToothDiagram", label: "Dental tooth badge" },
+                    { key: "showChiefComplaint", label: "Diagnosis / notes block" },
+                    { key: "showOutsideMedicines", label: "Buy outside chemist section" },
+                    { key: "showCareInstructions", label: "Post-op care note" },
+                  ].map((toggle) => (
+                    <label
+                      key={toggle.key}
+                      className="flex items-center justify-between rounded-[4px] border border-zinc-200 dark:border-zinc-800 px-3 py-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 cursor-pointer"
+                    >
+                      <span>{toggle.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean((settingsDraft as any)[toggle.key])}
+                        onChange={(e) =>
+                          setSettingsDraft((prev) => ({
+                            ...prev,
+                            [toggle.key]: e.target.checked,
+                          }))
+                        }
+                        className="h-4 w-4 accent-zinc-900"
                       />
                     </label>
-                  </div>
-                </div>
-                <div className="md:col-span-2 rounded-[6px] border border-slate-200 bg-slate-50 p-3.5 flex flex-wrap items-center justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <div className="text-xs font-bold text-slate-900">
-                      Default Doctor E-Signature &amp; Signatory Label
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      Draw handwritten signature, type script, or upload transparent PNG/photo
-                    </p>
-                    <input
-                      type="text"
-                      value={settingsDraft.signatureLabel || "Authorized Signatory"}
-                      onChange={(e) =>
-                        setSettingsDraft((prev) => ({
-                          ...prev,
-                          signatureLabel: e.target.value,
-                        }))
-                      }
-                      placeholder="Authorized Signatory"
-                      className="mt-1 w-full max-w-xs rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold"
-                    />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    {settingsDraft.signatureUrl && (
-                      <div className="rounded-[4px] border border-slate-200 bg-white p-1.5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={settingsDraft.signatureUrl}
-                          alt="Saved doctor signature"
-                          className="h-11 max-w-[140px] object-contain"
-                        />
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setIsSignatureModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-white"
-                    >
-                      <PenTool className="h-3.5 w-3.5" />
-                      <span>
-                        {settingsDraft.signatureUrl ? "Change E-Signature" : "Draw / Add E-Signature"}
-                      </span>
-                    </button>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Display Toggles */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">
-                {[
-                  { key: "showHeader", label: "Show Header Banner" },
-                  { key: "showFooter", label: "Show Footer Banner" },
-                  { key: "showLogo", label: "Show Clinic Logo" },
-                  { key: "showPricesOnRx", label: "Show Amount on Prescription" },
-                  { key: "showRateColumn", label: "Show Unit Rate Column on Bill" },
-                  { key: "showWhatsappQr", label: "Show WhatsApp QR Footer" },
-                  { key: "showDoctorSignature", label: "Show Doctor Signature Line" },
-                  { key: "showToothDiagram", label: "Show Dental Tooth Badge" },
-                  { key: "showChiefComplaint", label: "Show Diagnosis / Notes Block" },
-                  { key: "showOutsideMedicines", label: "Show Buy Outside / Chemist Section" },
-                  { key: "showCareInstructions", label: "Show Post-Op Care Tip Box" },
-                ].map((toggle) => (
-                  <label
-                    key={toggle.key}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 cursor-pointer"
-                  >
-                    <span>{toggle.label}</span>
-                    <input
-                      type="checkbox"
-                      checked={Boolean((settingsDraft as any)[toggle.key])}
-                      onChange={(e) =>
-                        setSettingsDraft((prev) => ({
-                          ...prev,
-                          [toggle.key]: e.target.checked,
-                        }))
-                      }
-                      className="h-4 w-4 accent-teal-600"
-                    />
-                  </label>
-                ))}
-              </div>
-
-              {/* 1-Click Dental Rx Kits Plan Generator Manager */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+              {/* 4. 1-Click Dental Rx Kits Plan Generator Manager */}
+              <div className="rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] p-4 sm:p-5 space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      1-Click Dental Rx Kits (Plan Generator)
+                    <h3 className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
+                      1-Click Dental Rx kits
                     </h3>
-                    <p className="text-xs text-slate-500">
-                      Create or edit different procedure plans so you can load them in 1 click inside the POS
+                    <p className="text-[11px] text-zinc-500">
+                      Procedure templates that pre-fill medicines and post-op care in one click
                     </p>
                   </div>
                   <button
@@ -3586,10 +3699,10 @@ export function PharmacyPosWorkspace() {
                       setKitCareInstructions("");
                       setIsKitModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1 rounded-xl bg-teal-600 hover:bg-teal-700 px-3 py-1.5 text-xs font-bold text-white"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3 text-xs font-medium text-white"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>New Plan / Kit</span>
+                    <span>New kit</span>
                   </button>
                 </div>
 
@@ -3597,12 +3710,14 @@ export function PharmacyPosWorkspace() {
                   {store.rxKits.map((kit) => (
                     <div
                       key={kit.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                      className="flex items-center justify-between gap-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/30 p-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-slate-900 truncate">{kit.label}</div>
-                        <div className="text-[11px] text-slate-500">
-                          {kit.durationSummary} • {kit.medicineIds.length} medicines
+                        <div className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          {kit.label}
+                        </div>
+                        <div className="text-[11px] text-zinc-500">
+                          {kit.durationSummary} &middot; {kit.medicineIds.length} medicines
                         </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
@@ -3616,7 +3731,7 @@ export function PharmacyPosWorkspace() {
                             setKitCareInstructions(kit.careInstructions || "");
                             setIsKitModalOpen(true);
                           }}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                           title="Edit Plan"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
@@ -3624,7 +3739,7 @@ export function PharmacyPosWorkspace() {
                         <button
                           type="button"
                           onClick={() => handleDeleteRxKit(kit.id)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                           title="Delete Plan"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -3704,23 +3819,30 @@ export function PharmacyPosWorkspace() {
 
       {deletingInvoice && (
         <div
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="delete-invoice-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setDeletingInvoice(null);
+          }}
         >
-          <div className="w-full sm:max-w-md rounded-t-[8px] sm:rounded-[6px] bg-white border border-slate-300 shadow-2xl p-4 sm:p-5 space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">
-              Delete Invoice {deletingInvoice.invoiceNumber}?
+          <div className="w-full sm:max-w-md rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xl p-5 space-y-3">
+            <h3
+              id="delete-invoice-title"
+              className="text-sm font-semibold text-zinc-950 dark:text-zinc-100"
+            >
+              Delete invoice {deletingInvoice.invoiceNumber}?
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Do you want to return the dispensed clinic medicines back into inventory stock?
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              Choose whether to restore dispensed clinic medicines back into inventory stock before deleting.
             </p>
-            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row justify-end gap-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => setDeletingInvoice(null)}
-                className="rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+                className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Cancel
               </button>
@@ -3728,17 +3850,17 @@ export function PharmacyPosWorkspace() {
                 type="button"
                 disabled={saving}
                 onClick={() => handleDeleteInvoice(deletingInvoice, false)}
-                className="rounded-[4px] border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700"
+                className="rounded-[4px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100"
               >
-                Delete Only
+                Delete only
               </button>
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => handleDeleteInvoice(deletingInvoice, true)}
-                className="rounded-[4px] bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-white"
+                className="rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3.5 py-2 text-xs font-medium text-white"
               >
-                Delete &amp; Restore Stock
+                Delete &amp; restore stock
               </button>
             </div>
           </div>
@@ -3749,117 +3871,134 @@ export function PharmacyPosWorkspace() {
       {/* MODAL: ADD / EDIT 1-CLICK RX KIT                                   */}
       {/* ================================================================== */}
       {isKitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rx-kit-modal-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setIsKitModalOpen(false);
+          }}
+        >
           <form
             onSubmit={handleUpsertRxKit}
-            className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] shadow-xl border border-zinc-200 dark:border-zinc-800 max-h-[90dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
-                {editingKit ? "Edit 1-Click Rx Plan" : "Create New 1-Click Rx Plan"}
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
+              <h3
+                id="rx-kit-modal-title"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100"
+              >
+                {editingKit ? "Edit Rx kit" : "Create 1-click Rx kit"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsKitModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                aria-label="Close Rx kit modal"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-4 sm:p-5 space-y-4 overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Kit name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={kitLabel}
+                    onChange={(e) => setKitLabel(e.target.value)}
+                    placeholder="e.g., Implant Surgery Kit"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Duration label
+                  </label>
+                  <input
+                    type="text"
+                    value={kitDuration}
+                    onChange={(e) => setKitDuration(e.target.value)}
+                    placeholder="Next 5 days"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Plan / Kit Name *
+                <label className="block text-[11px] font-medium text-zinc-500 mb-1.5">
+                  Medicines included ({kitMedicineIds.length})
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={kitLabel}
-                  onChange={(e) => setKitLabel(e.target.value)}
-                  placeholder="e.g., Implant Surgery Kit"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
+                <div className="max-h-56 overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
+                  {store.medicines.map((med) => {
+                    const checked = kitMedicineIds.includes(med.id);
+                    return (
+                      <label
+                        key={med.id}
+                        className={`flex items-center justify-between gap-2 px-3 py-2 text-xs cursor-pointer ${
+                          checked
+                            ? "bg-zinc-100 dark:bg-zinc-800 font-medium text-zinc-950 dark:text-zinc-100"
+                            : "hover:bg-zinc-50 dark:hover:bg-zinc-900/40 text-zinc-700 dark:text-zinc-300"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            className="accent-zinc-900"
+                            onChange={() =>
+                              setKitMedicineIds((prev) =>
+                                prev.includes(med.id)
+                                  ? prev.filter((id) => id !== med.id)
+                                  : [...prev, med.id]
+                              )
+                            }
+                          />
+                          <span className="truncate">{med.name}</span>
+                        </div>
+                        <span className="font-mono text-[11px] tabular-nums shrink-0 text-zinc-500">
+                          {currencyLabel}
+                          {med.unitPrice.toFixed(2)}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                  Post-op care instructions
+                </label>
+                <textarea
+                  rows={3}
+                  value={kitCareInstructions}
+                  onChange={(e) => setKitCareInstructions(e.target.value)}
+                  placeholder="e.g., Bite on gauze for 30 mins, avoid hot food for 24 hours..."
+                  className="w-full rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 py-2 text-xs text-zinc-800 dark:text-zinc-200"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Duration Label
-                </label>
-                <input
-                  type="text"
-                  value={kitDuration}
-                  onChange={(e) => setKitDuration(e.target.value)}
-                  placeholder="Next 5 days"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
-                Select Medicines Included ({kitMedicineIds.length})
-              </label>
-              <div className="max-h-56 overflow-y-auto space-y-1.5 rounded-xl border border-slate-200 p-2.5">
-                {store.medicines.map((med) => {
-                  const checked = kitMedicineIds.includes(med.id);
-                  return (
-                    <label
-                      key={med.id}
-                      className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs cursor-pointer ${
-                        checked ? "bg-teal-50 font-semibold text-teal-900" : "hover:bg-slate-50"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            setKitMedicineIds((prev) =>
-                              prev.includes(med.id)
-                                ? prev.filter((id) => id !== med.id)
-                                : [...prev, med.id]
-                            )
-                          }
-                        />
-                        <span className="truncate">{med.name}</span>
-                      </div>
-                      <span className="font-mono text-[11px] shrink-0">
-                        {currencyLabel}
-                        {med.unitPrice.toFixed(2)}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Post-Op Care &amp; Consent Instructions (Auto-attached to prescription)
-              </label>
-              <textarea
-                rows={3}
-                value={kitCareInstructions}
-                onChange={(e) => setKitCareInstructions(e.target.value)}
-                placeholder="e.g., Bite on gauze for 30 mins, avoid hot/spicy food for 24 hours..."
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-700"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsKitModalOpen(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
+                className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-teal-600 hover:bg-teal-700 px-4 py-2 text-xs font-bold text-white"
+                className="rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-4 py-2 text-xs font-medium text-white"
               >
-                {saving ? "Saving..." : "Save Plan"}
+                {saving ? "Saving..." : "Save kit"}
               </button>
             </div>
           </form>
@@ -3870,279 +4009,296 @@ export function PharmacyPosWorkspace() {
       {/* MODAL: ADD / EDIT MEDICINE & PRICE                                 */}
       {/* ================================================================== */}
       {isMedModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="med-modal-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setIsMedModalOpen(false);
+          }}
+        >
           <form
             onSubmit={handleUpsertMedicine}
-            className="w-full sm:max-w-2xl rounded-t-[8px] sm:rounded-[6px] bg-white p-4 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92dvh] overflow-y-auto"
+            className="w-full sm:max-w-2xl rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] shadow-xl border border-zinc-200 dark:border-zinc-800 max-h-[92dvh] flex flex-col overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
-                {editingMedicine ? "Edit Medicine & Pricing" : "Add New Medicine"}
+            <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
+              <h3
+                id="med-modal-title"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100"
+              >
+                {editingMedicine ? "Edit medicine & pricing" : "Add new medicine"}
               </h3>
               <button
                 type="button"
                 onClick={() => setIsMedModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-700"
+                aria-label="Close medicine modal"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Medicine Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={medForm.name}
-                  onChange={(e) => setMedForm((p) => ({ ...p, name: e.target.value }))}
-                  placeholder="e.g., Amoxicillin 500 mg + Clavulanic Acid"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Generic / Composition
-                </label>
-                <input
-                  type="text"
-                  value={medForm.genericName}
-                  onChange={(e) => setMedForm((p) => ({ ...p, genericName: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Dosage Form
-                </label>
-                <input
-                  type="text"
-                  value={medForm.form}
-                  onChange={(e) => setMedForm((p) => ({ ...p, form: e.target.value }))}
-                  placeholder="1 Tab, 10 ml, 2 puffs"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Selling Price per Unit ({currencyLabel.trim()}) *
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  required
-                  value={medForm.unitPrice}
-                  onChange={(e) =>
-                    setMedForm((p) => ({ ...p, unitPrice: Number(e.target.value) || 0 }))
-                  }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono font-bold"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  MRP ({currencyLabel.trim()})
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  value={medForm.mrp}
-                  onChange={(e) =>
-                    setMedForm((p) => ({ ...p, mrp: Number(e.target.value) || 0 }))
-                  }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Stock Quantity
-                </label>
-                <input
-                  type="number"
-                  min={0}
-                  value={medForm.stockQty}
-                  onChange={(e) =>
-                    setMedForm((p) => ({ ...p, stockQty: Number(e.target.value) || 0 }))
-                  }
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Batch Number
-                </label>
-                <input
-                  type="text"
-                  value={medForm.batchNumber}
-                  onChange={(e) => setMedForm((p) => ({ ...p, batchNumber: e.target.value }))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Expiry (YYYY-MM)
-                </label>
-                <input
-                  type="text"
-                  value={medForm.expiryDate}
-                  onChange={(e) => setMedForm((p) => ({ ...p, expiryDate: e.target.value }))}
-                  placeholder="2027-12"
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Purchase Cost / Unit ({currencyLabel.trim()})
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  value={medForm.costPrice ?? 0}
-                  onChange={(e) =>
-                    setMedForm((p) => ({ ...p, costPrice: Number(e.target.value) || 0 }))
-                  }
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Supplier / Distributor
-                </label>
-                <input
-                  type="text"
-                  value={medForm.supplierName || ""}
-                  onChange={(e) => setMedForm((p) => ({ ...p, supplierName: e.target.value }))}
-                  placeholder="e.g. MedPlus Wholesale"
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Units per Pack / Strip
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  value={medForm.packSize ?? 1}
-                  onChange={(e) =>
-                    setMedForm((p) => ({
-                      ...p,
-                      packSize: Math.max(1, Math.round(Number(e.target.value) || 1)),
-                    }))
-                  }
-                  placeholder="10"
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Pack Name
-                </label>
-                <input
-                  type="text"
-                  value={medForm.packLabel || "Unit"}
-                  onChange={(e) => setMedForm((p) => ({ ...p, packLabel: e.target.value }))}
-                  placeholder="Strip, Box, Bottle"
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
-
-              <div className="sm:col-span-2 flex flex-wrap items-center gap-4 pt-1">
-                <span className="text-xs font-semibold text-slate-700">Default Timing:</span>
-                <label className="flex items-center gap-1.5 text-xs">
+            <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Medicine name *
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={medForm.morn}
-                    onChange={(e) => setMedForm((p) => ({ ...p, morn: e.target.checked }))}
+                    type="text"
+                    required
+                    value={medForm.name}
+                    onChange={(e) => setMedForm((p) => ({ ...p, name: e.target.value }))}
+                    placeholder="e.g., Amoxicillin 500 mg + Clavulanic Acid"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium"
                   />
-                  <span>Morn</span>
-                </label>
-                <label className="flex items-center gap-1.5 text-xs">
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Generic / composition
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={medForm.noon}
-                    onChange={(e) => setMedForm((p) => ({ ...p, noon: e.target.checked }))}
+                    type="text"
+                    value={medForm.genericName}
+                    onChange={(e) => setMedForm((p) => ({ ...p, genericName: e.target.value }))}
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
                   />
-                  <span>Noon</span>
-                </label>
-                <label className="flex items-center gap-1.5 text-xs">
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Dosage form
+                  </label>
                   <input
-                    type="checkbox"
-                    checked={medForm.night}
-                    onChange={(e) => setMedForm((p) => ({ ...p, night: e.target.checked }))}
+                    type="text"
+                    value={medForm.form}
+                    onChange={(e) => setMedForm((p) => ({ ...p, form: e.target.value }))}
+                    placeholder="1 Tab, 10 ml, 2 puffs"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
                   />
-                  <span>Night</span>
-                </label>
-                <select
-                  value={medForm.food}
-                  onChange={(e) => setMedForm((p) => ({ ...p, food: e.target.value }))}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs"
-                >
-                  {FOOD_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span>Days:</span>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Selling price / unit ({currencyLabel.trim()}) *
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    required
+                    value={medForm.unitPrice}
+                    onChange={(e) =>
+                      setMedForm((p) => ({ ...p, unitPrice: Number(e.target.value) || 0 }))
+                    }
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono font-semibold tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    MRP ({currencyLabel.trim()})
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    value={medForm.mrp}
+                    onChange={(e) =>
+                      setMedForm((p) => ({ ...p, mrp: Number(e.target.value) || 0 }))
+                    }
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Stock quantity
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={medForm.stockQty}
+                    onChange={(e) =>
+                      setMedForm((p) => ({ ...p, stockQty: Number(e.target.value) || 0 }))
+                    }
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Batch number
+                  </label>
+                  <input
+                    type="text"
+                    value={medForm.batchNumber}
+                    onChange={(e) => setMedForm((p) => ({ ...p, batchNumber: e.target.value }))}
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Expiry (YYYY-MM)
+                  </label>
+                  <input
+                    type="text"
+                    value={medForm.expiryDate}
+                    onChange={(e) => setMedForm((p) => ({ ...p, expiryDate: e.target.value }))}
+                    placeholder="2027-12"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Purchase cost / unit ({currencyLabel.trim()})
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    value={medForm.costPrice ?? 0}
+                    onChange={(e) =>
+                      setMedForm((p) => ({ ...p, costPrice: Number(e.target.value) || 0 }))
+                    }
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Supplier / distributor
+                  </label>
+                  <input
+                    type="text"
+                    value={medForm.supplierName || ""}
+                    onChange={(e) => setMedForm((p) => ({ ...p, supplierName: e.target.value }))}
+                    placeholder="e.g. MedPlus Wholesale"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Units per pack / strip
+                  </label>
                   <input
                     type="number"
                     min={1}
-                    value={medForm.durationDays}
+                    value={medForm.packSize ?? 1}
                     onChange={(e) =>
                       setMedForm((p) => ({
                         ...p,
-                        durationDays: Math.max(1, Number(e.target.value) || 1),
+                        packSize: Math.max(1, Math.round(Number(e.target.value) || 1)),
                       }))
                     }
-                    className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                    placeholder="10"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-mono tabular-nums"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Pack name
+                  </label>
+                  <input
+                    type="text"
+                    value={medForm.packLabel || "Unit"}
+                    onChange={(e) => setMedForm((p) => ({ ...p, packLabel: e.target.value }))}
+                    placeholder="Strip, Box, Bottle"
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
+                  />
+                </div>
+
+                <div className="sm:col-span-2 flex flex-wrap items-center gap-4 pt-1">
+                  <span className="text-[11px] font-medium text-zinc-500">Default timing:</span>
+                  <label className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                    <input
+                      type="checkbox"
+                      className="accent-zinc-900"
+                      checked={medForm.morn}
+                      onChange={(e) => setMedForm((p) => ({ ...p, morn: e.target.checked }))}
+                    />
+                    <span>Morn</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                    <input
+                      type="checkbox"
+                      className="accent-zinc-900"
+                      checked={medForm.noon}
+                      onChange={(e) => setMedForm((p) => ({ ...p, noon: e.target.checked }))}
+                    />
+                    <span>Noon</span>
+                  </label>
+                  <label className="flex items-center gap-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+                    <input
+                      type="checkbox"
+                      className="accent-zinc-900"
+                      checked={medForm.night}
+                      onChange={(e) => setMedForm((p) => ({ ...p, night: e.target.checked }))}
+                    />
+                    <span>Night</span>
+                  </label>
+                  <select
+                    value={medForm.food}
+                    onChange={(e) => setMedForm((p) => ({ ...p, food: e.target.value }))}
+                    className="h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2.5 text-xs"
+                  >
+                    {FOOD_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-zinc-500">Days:</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={medForm.durationDays}
+                      onChange={(e) =>
+                        setMedForm((p) => ({
+                          ...p,
+                          durationDays: Math.max(1, Number(e.target.value) || 1),
+                        }))
+                      }
+                      className="w-16 h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 text-xs tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Default instruction
+                  </label>
+                  <input
+                    type="text"
+                    value={medForm.instruction}
+                    onChange={(e) => setMedForm((p) => ({ ...p, instruction: e.target.value }))}
+                    className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs"
                   />
                 </div>
               </div>
-
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Default Instruction
-                </label>
-                <input
-                  type="text"
-                  value={medForm.instruction}
-                  onChange={(e) => setMedForm((p) => ({ ...p, instruction: e.target.value }))}
-                  className="w-full rounded-[4px] border border-slate-200 px-3 py-2 text-xs"
-                />
-              </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 shrink-0">
               <button
                 type="button"
                 onClick={() => setIsMedModalOpen(false)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
+                className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-teal-600 hover:bg-teal-700 px-4 py-2 text-xs font-bold text-white"
+                className="rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-4 py-2 text-xs font-medium text-white"
               >
-                {saving ? "Saving..." : "Save Medicine"}
+                {saving ? "Saving..." : "Save medicine"}
               </button>
             </div>
           </form>

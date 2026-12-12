@@ -1263,13 +1263,14 @@ export function StaffAccessControlView() {
       {/* MODAL 1: CREATE / EDIT CUSTOM ROLE                                  */}
       {/* =================================================================== */}
       {isRoleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
+        <div role="dialog" aria-modal="true" aria-label={roleToEdit ? `Configure ${roleToEdit.name}` : "Create Custom Clinic Role"} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-2xl rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
             {/* Close Button */}
             <button
               type="button"
               onClick={() => setIsRoleModalOpen(false)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800"
+              aria-label="Close role dialog"
+              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1457,12 +1458,13 @@ export function StaffAccessControlView() {
       {/* MODAL 2: CUSTOMIZE STAFF SECTION PERMISSIONS                        */}
       {/* =================================================================== */}
       {permissionsModalStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
+        <div role="dialog" aria-modal="true" aria-label={`Customize permissions for ${permissionsModalStaff.name}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-xl rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
             <button
               type="button"
               onClick={() => setPermissionsModalStaff(null)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800"
+              aria-label="Close staff permissions dialog"
+              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1531,12 +1533,12 @@ export function StaffAccessControlView() {
                         <Icon className="h-4 w-4 shrink-0 text-zinc-600 dark:text-zinc-300" />
                         <div className="min-w-0">
                           <span className="font-bold text-xs truncate block">{sec.name}</span>
-                          <span className="text-[10px] text-zinc-400 truncate block">{sec.category}</span>
+                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate block">{sec.category}</span>
                         </div>
                       </div>
 
                       <span
-                        className={`text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                        className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
                           isChecked
                             ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                             : "bg-zinc-200 text-zinc-500 dark:bg-zinc-800"
@@ -1589,12 +1591,13 @@ export function StaffAccessControlView() {
       {/* MODAL 3: INVITE STAFF MEMBER                                        */}
       {/* =================================================================== */}
       {isInviteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div role="dialog" aria-modal="true" aria-label="Invite Staff Member" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-md rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => setIsInviteModalOpen(false)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800"
+              aria-label="Close invite staff dialog"
+              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1723,12 +1726,13 @@ export function StaffAccessControlView() {
       {/* MODAL 4: RESET PASSWORD                                             */}
       {/* =================================================================== */}
       {passwordModalStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div role="dialog" aria-modal="true" aria-label={`Set Password for ${passwordModalStaff.name}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-sm rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <button
               type="button"
               onClick={() => setPasswordModalStaff(null)}
-              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100"
+              aria-label="Close password reset dialog"
+              className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1785,8 +1789,8 @@ export function StaffAccessControlView() {
       {/* MODAL 5: DELETE CONFIRMATION                                        */}
       {/* =================================================================== */}
       {staffToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div role="dialog" aria-modal="true" aria-label="Remove Staff Member" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-sm rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-3 text-rose-600 mb-2">
               <ShieldAlert className="h-6 w-6" />
               <h2 className="text-base font-black text-zinc-900 dark:text-zinc-100">
@@ -1820,8 +1824,8 @@ export function StaffAccessControlView() {
 
       {/* MODAL 6: DELETE CUSTOM ROLE CONFIRMATION */}
       {roleToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
+        <div role="dialog" aria-modal="true" aria-label={`Delete Role ${roleToDelete.name}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="relative w-full max-w-sm rounded-[6px] bg-white p-6 shadow-xl dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-3 text-rose-600 mb-2">
               <ShieldAlert className="h-6 w-6" />
               <h2 className="text-base font-black text-zinc-900 dark:text-zinc-100">

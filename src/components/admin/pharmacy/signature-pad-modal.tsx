@@ -194,7 +194,12 @@ export function SignaturePadModal({
     setUploadedPreviewUrl(initialSignatureUrl || "");
     setTypedText((prev) => prev || doctorName || "Dr. Deep Patel");
     setUploadError("");
-  }, [open, doctorName, initialSignatureLabel, initialSignatureUrl]);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, doctorName, initialSignatureLabel, initialSignatureUrl, onClose]);
 
   const redrawCanvas = useCallback(
     (strokeList: DrawnStroke[], currentStroke?: DrawnStroke | null) => {
@@ -416,27 +421,28 @@ export function SignaturePadModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
       aria-labelledby="signature-modal-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full sm:max-w-xl bg-white border border-slate-300 rounded-t-[8px] sm:rounded-[6px] shadow-2xl overflow-hidden max-h-[94dvh] flex flex-col">
+      <div className="w-full sm:max-w-xl bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-t-[8px] sm:rounded-[6px] shadow-xl overflow-hidden max-h-[94dvh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[4px] bg-slate-900 text-white shrink-0">
-              <PenTool className="h-4 w-4" />
-            </div>
+            <PenTool className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
             <div className="min-w-0">
               <h3
                 id="signature-modal-title"
-                className="text-sm font-bold text-slate-900 truncate"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate"
               >
                 Doctor E-Signature
               </h3>
-              <p className="text-[11px] text-slate-500 truncate">
-                Draw with finger/mouse, type cursive, or upload stamp image
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                Draw on pad, type script, or upload stamp image
               </p>
             </div>
           </div>
@@ -444,18 +450,22 @@ export function SignaturePadModal({
             type="button"
             onClick={onClose}
             aria-label="Close E-Signature modal"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Mode Tabs */}
-        <div className="grid grid-cols-3 border-b border-slate-200 bg-white p-1.5 gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Signature input mode"
+          className="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121215] px-4"
+        >
           {[
-            { id: "draw" as const, label: "Draw Signature", icon: PenTool },
-            { id: "type" as const, label: "Type Script", icon: Type },
-            { id: "upload" as const, label: "Upload Stamp", icon: ImagePlus },
+            { id: "draw" as const, label: "Draw pad", icon: PenTool },
+            { id: "type" as const, label: "Type script", icon: Type },
+            { id: "upload" as const, label: "Upload stamp", icon: ImagePlus },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = mode === tab.id;
@@ -463,27 +473,32 @@ export function SignaturePadModal({
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setMode(tab.id)}
-                className={`flex items-center justify-center gap-1.5 rounded-[4px] px-2.5 py-2 text-xs font-bold border transition ${
+                className={`relative flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium transition-colors ${
                   active
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                    ? "text-zinc-950 dark:text-zinc-100"
+                    : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{tab.label}</span>
+                {active && (
+                  <span className="pointer-events-none absolute inset-x-3 bottom-0 h-[2px] bg-zinc-950 dark:bg-zinc-100" />
+                )}
               </button>
             );
           })}
         </div>
 
         {/* Body */}
-        <div className="p-4 space-y-3.5 overflow-y-auto">
+        <div className="p-4 space-y-3.5 overflow-y-auto overscroll-contain">
           {/* Ink & Stroke Toolbar for Draw & Type */}
           {mode !== "upload" && (
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-[4px] px-3 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-zinc-50/70 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-[4px] px-3 py-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                   Ink
                 </span>
                 {INK_COLORS.map((c) => (
@@ -493,8 +508,10 @@ export function SignaturePadModal({
                     onClick={() => setInkColor(c.value)}
                     title={c.label}
                     aria-label={c.label}
-                    className={`h-6 w-6 rounded-[4px] border-2 transition ${
-                      inkColor === c.value ? "border-slate-900 scale-110" : "border-white shadow-sm"
+                    className={`h-5 w-5 rounded-[3px] transition ${
+                      inkColor === c.value
+                        ? "ring-2 ring-zinc-900 dark:ring-zinc-200 ring-offset-2"
+                        : "opacity-80 hover:opacity-100"
                     }`}
                     style={{ backgroundColor: c.value }}
                   />
@@ -502,19 +519,16 @@ export function SignaturePadModal({
               </div>
 
               {mode === "draw" && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
-                    Nib
-                  </span>
+                <div className="inline-flex rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
                   {STROKE_WIDTHS.map((w) => (
                     <button
                       key={w.label}
                       type="button"
                       onClick={() => setStrokeWidth(w.value)}
-                      className={`rounded-[3px] px-2 py-1 text-[11px] font-bold border ${
+                      className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
                         strokeWidth === w.value
-                          ? "bg-slate-900 text-white border-slate-900"
-                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                          ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                          : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"
                       }`}
                     >
                       {w.label}
@@ -528,7 +542,7 @@ export function SignaturePadModal({
           {/* Mode: Draw */}
           {mode === "draw" && (
             <div className="space-y-2">
-              <div className="relative rounded-[4px] border-2 border-dashed border-slate-300 bg-[#fcfdff] overflow-hidden">
+              <div className="relative rounded-[4px] border border-dashed border-zinc-300 dark:border-zinc-700 bg-white print-paper-exempt overflow-hidden">
                 <canvas
                   ref={canvasRef}
                   onPointerDown={handlePointerDown}
@@ -539,23 +553,23 @@ export function SignaturePadModal({
                   className="block w-full h-44 sm:h-48 cursor-crosshair select-none"
                 />
                 {strokes.length === 0 && (
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-slate-400 px-4 text-center">
-                    <PenTool className="h-5 w-5 mb-1 opacity-60" />
-                    <p className="text-xs font-semibold">
-                      Sign here using your finger, stylus, or mouse
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-zinc-400 px-4 text-center">
+                    <PenTool className="h-4 w-4 mb-1 opacity-60" />
+                    <p className="text-xs font-medium">
+                      Draw signature with finger, stylus, or mouse
                     </p>
                   </div>
                 )}
-                <div className="pointer-events-none absolute bottom-4 inset-x-8 border-b border-slate-300/80" />
+                <div className="pointer-events-none absolute bottom-4 inset-x-8 border-b border-zinc-200" />
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     disabled={strokes.length === 0}
                     onClick={() => setStrokes((prev) => prev.slice(0, -1))}
-                    className="inline-flex items-center gap-1 rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 disabled:opacity-40"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Undo
@@ -563,21 +577,21 @@ export function SignaturePadModal({
                   <button
                     type="button"
                     onClick={handleClearOrRemove}
-                    className="inline-flex items-center gap-1 rounded-[4px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
                   >
                     <Eraser className="h-3.5 w-3.5" />
-                    Clear Pad
+                    Clear
                   </button>
                 </div>
 
                 {initialSignatureUrl && strokes.length === 0 && (
-                  <div className="flex items-center gap-2 text-[11px] text-emerald-700 font-semibold">
-                    <span>Existing signature active</span>
+                  <div className="flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400 font-medium">
+                    <span>Current saved</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={initialSignatureUrl}
                       alt="Current saved signature"
-                      className="h-7 max-w-[90px] object-contain border border-slate-200 rounded-[3px] bg-white px-1"
+                      className="h-7 max-w-[90px] object-contain border border-zinc-200 rounded-[3px] bg-white px-1 print-paper-exempt"
                     />
                   </div>
                 )}
@@ -589,15 +603,15 @@ export function SignaturePadModal({
           {mode === "type" && (
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Signer Text
+                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  Signer name
                 </label>
                 <input
                   type="text"
                   value={typedText}
                   onChange={(e) => setTypedText(e.target.value)}
                   placeholder="Enter doctor / authorized name..."
-                  className="w-full rounded-[4px] border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900"
+                  className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-sm font-medium text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
                 />
               </div>
 
@@ -607,10 +621,10 @@ export function SignaturePadModal({
                     key={f.label}
                     type="button"
                     onClick={() => setTypedStyleIdx(idx)}
-                    className={`rounded-[4px] border px-2.5 py-2 text-xs font-bold transition ${
+                    className={`rounded-[4px] border px-2.5 py-2 text-xs font-medium transition ${
                       typedStyleIdx === idx
-                        ? "bg-teal-50 border-teal-600 text-teal-900"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        ? "bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-100 dark:text-zinc-950"
+                        : "bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
                     }`}
                   >
                     {f.label}
@@ -618,7 +632,7 @@ export function SignaturePadModal({
                 ))}
               </div>
 
-              <div className="rounded-[4px] border border-slate-200 bg-slate-50 p-4 min-h-[112px] flex items-center justify-center">
+              <div className="rounded-[4px] border border-zinc-200 bg-white p-4 min-h-[112px] flex items-center justify-center print-paper-exempt">
                 {typedPreviewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -627,7 +641,7 @@ export function SignaturePadModal({
                     className="max-h-24 max-w-full object-contain"
                   />
                 ) : (
-                  <span className="text-xs text-slate-400">Type a name to generate signature</span>
+                  <span className="text-xs text-zinc-400">Type a name to preview</span>
                 )}
               </div>
             </div>
@@ -636,13 +650,13 @@ export function SignaturePadModal({
           {/* Mode: Upload */}
           {mode === "upload" && (
             <div className="space-y-3">
-              <label className="flex flex-col items-center justify-center gap-2 rounded-[4px] border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 cursor-pointer hover:border-slate-500 hover:bg-slate-100/70 transition">
-                <ImagePlus className="h-6 w-6 text-slate-500" />
-                <span className="text-xs font-bold text-slate-800">
-                  Tap to choose Signature / Stamp PNG or JPG
+              <label className="flex flex-col items-center justify-center gap-2 rounded-[4px] border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/70 dark:bg-zinc-900/40 px-4 py-6 cursor-pointer hover:border-zinc-500 transition">
+                <ImagePlus className="h-5 w-5 text-zinc-500" />
+                <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  Choose signature or clinic stamp image
                 </span>
-                <span className="text-[11px] text-slate-500 text-center">
-                  Supports paper signature photos — transparent background cleanup included
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 text-center">
+                  PNG, JPG, WebP, SVG — automatic white background removal supported
                 </span>
                 <input
                   type="file"
@@ -652,22 +666,22 @@ export function SignaturePadModal({
                 />
               </label>
 
-              <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={knockoutWhiteBg}
                   onChange={(e) => setKnockoutWhiteBg(e.target.checked)}
-                  className="h-4 w-4 accent-teal-600"
+                  className="h-4 w-4 accent-zinc-900"
                 />
-                Auto-remove white paper background (make transparent)
+                Remove white paper background automatically
               </label>
 
               {uploadError && (
-                <p className="text-xs font-semibold text-red-600">{uploadError}</p>
+                <p className="text-xs font-medium text-rose-600">{uploadError}</p>
               )}
 
               {uploadedPreviewUrl && (
-                <div className="rounded-[4px] border border-slate-200 bg-white p-3 flex items-center justify-between gap-3">
+                <div className="rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white p-3 flex items-center justify-between gap-3 print-paper-exempt">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={uploadedPreviewUrl}
@@ -677,7 +691,7 @@ export function SignaturePadModal({
                   <button
                     type="button"
                     onClick={handleClearOrRemove}
-                    className="inline-flex items-center gap-1 rounded-[4px] border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
+                    className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Clear
@@ -689,24 +703,27 @@ export function SignaturePadModal({
 
           {/* Signatory Label */}
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Signatory Title Below Line
+            <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Signatory title below line
             </label>
             <input
               type="text"
               value={signatureLabel}
               onChange={(e) => setSignatureLabel(e.target.value)}
               placeholder="Authorized Signatory"
-              className="w-full rounded-[4px] border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-900"
+              className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Preview: <span className="font-semibold text-slate-700">{doctorName} ({signatureLabel || "Authorized Signatory"})</span>
+            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              Preview:{" "}
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                {doctorName} ({signatureLabel || "Authorized Signatory"})
+              </span>
             </p>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div>
             {initialSignatureUrl && (
               <button
@@ -719,10 +736,10 @@ export function SignaturePadModal({
                     saveAsDefault: true,
                   })
                 }
-                className="inline-flex items-center gap-1 rounded-[4px] border border-red-200 bg-white px-2.5 py-2 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Remove Saved Signature
+                Remove default
               </button>
             )}
           </div>
@@ -732,19 +749,19 @@ export function SignaturePadModal({
               type="button"
               disabled={!hasReadySignature || savingDefault}
               onClick={() => handleCommit(false)}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-100 disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 disabled:opacity-45"
             >
-              <Check className="h-3.5 w-3.5 text-teal-600" />
-              Use for This Bill
+              <Check className="h-3.5 w-3.5" />
+              Use on this bill
             </button>
             <button
               type="button"
               disabled={!hasReadySignature || savingDefault}
               onClick={() => handleCommit(true)}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-slate-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-zinc-950 dark:bg-zinc-100 px-3.5 py-2 text-xs font-medium text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-45"
             >
               <Save className="h-3.5 w-3.5" />
-              {savingDefault ? "Saving..." : "Save & Apply Default"}
+              {savingDefault ? "Saving..." : "Save as default"}
             </button>
           </div>
         </div>

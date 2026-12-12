@@ -130,35 +130,41 @@ export function CuravertoEditRxModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Edit prescription"
+    >
       <div
         className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl flex flex-col">
+      <div className="relative max-h-[90vh] w-full max-w-lg overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 p-5">
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 p-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <Stethoscope className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+              <Stethoscope className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-slate-900">Edit Rx</h2>
-                <span className="text-xs font-semibold text-slate-400">
+                <h2 className="text-base font-bold text-slate-900 dark:text-zinc-100">Edit Rx</h2>
+                <span className="text-xs font-semibold text-slate-600 dark:text-zinc-300">
                   {patientId} · {age}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 font-medium">
                 {patientName} &mdash; {service}
               </p>
             </div>
           </div>
           <button
             type="button"
+            aria-label="Close prescription editor"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>

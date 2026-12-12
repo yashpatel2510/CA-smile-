@@ -38,12 +38,12 @@ export function AdminHeader() {
               </span>
               <Badge
                 variant={userRole === "ADMIN" ? "default" : "secondary"}
-                className="rounded-[3px] px-1.5 py-0 text-[9px] font-mono uppercase"
+                className="rounded-[3px] px-1.5 py-0 text-[11px] font-mono uppercase"
               >
                 {userRole}
               </Badge>
             </div>
-            <span className="block max-w-[150px] truncate text-[10px] text-brand-muted">
+            <span className="block max-w-[150px] truncate text-[11px] text-brand-muted">
               {userEmail}
             </span>
           </div>

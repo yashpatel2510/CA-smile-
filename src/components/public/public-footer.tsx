@@ -23,7 +23,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="font-heading text-sm font-semibold mb-3">Quick Navigation</h4>
+            <h2 className="font-heading text-sm font-semibold mb-3">Quick Navigation</h2>
             <ul className="space-y-2 text-sm text-brand-muted">
               <li><Link href="/" className="hover:text-brand-primary transition-colors">Home</Link></li>
               <li><Link href="/services" className="hover:text-brand-primary transition-colors">Services & Pricing</Link></li>
@@ -34,7 +34,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="font-heading text-sm font-semibold mb-3">Clinic Hours</h4>
+            <h2 className="font-heading text-sm font-semibold mb-3">Clinic Hours</h2>
             <ul className="space-y-2 text-sm text-brand-muted">
               <li className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-brand-primary shrink-0" />
@@ -44,7 +44,7 @@ export function PublicFooter() {
           </div>
 
           <div>
-            <h4 className="font-heading text-sm font-semibold mb-3">Contact & Location</h4>
+            <h2 className="font-heading text-sm font-semibold mb-3">Contact & Location</h2>
             <ul className="space-y-2 text-sm text-brand-muted">
               <li className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-brand-primary shrink-0 mt-0.5" />

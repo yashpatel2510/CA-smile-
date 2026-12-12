@@ -356,10 +356,7 @@ export function GoogleSheetsGateway() {
             {isLiveConnected ? (
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50/70 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-2xs">
                 <span>Real-time Webhook Auto-Sync</span>
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
+                <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
               </div>
             ) : (
               <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/70 px-3.5 py-1.5 text-xs font-semibold text-red-700 shadow-2xs">
@@ -739,8 +736,8 @@ export function GoogleSheetsGateway() {
       {/* 5. CONNECT LIVE GOOGLE SHEET MODAL                                        */}
       {/* ========================================================================= */}
       {configModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl space-y-5 border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in" role="dialog" aria-modal="true" aria-label="Google Sheets integration settings">
+          <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-zinc-900 p-6 shadow-xl space-y-5 border border-slate-200 dark:border-zinc-800">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
@@ -748,7 +745,7 @@ export function GoogleSheetsGateway() {
                   <FileSpreadsheet className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">
                     Connect Live Google Sheet
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -758,8 +755,9 @@ export function GoogleSheetsGateway() {
               </div>
               <button
                 type="button"
+                aria-label="Close settings modal"
                 onClick={() => setConfigModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-lg p-1.5 text-slate-600 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>

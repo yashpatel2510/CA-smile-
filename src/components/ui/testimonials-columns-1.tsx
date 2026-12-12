@@ -46,7 +46,7 @@ export const TestimonialsColumn = (props: {
                         <Star key={r} className="h-4 w-4 fill-current" />
                       ))}
                       {source === "GOOGLE" && (
-                        <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-400 px-2 py-0.5 rounded-full">
+                        <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-300 px-2 py-0.5 rounded-full">
                           <svg className="h-3 w-3" viewBox="0 0 24 24">
                             <path
                               fill="#4285F4"

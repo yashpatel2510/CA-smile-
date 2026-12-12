@@ -278,7 +278,7 @@ export function FooterPolaroidsShowcase({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start mb-2 sm:mb-3">
           {/* Top-Left: Grand Headline */}
           <div className="md:col-span-6 lg:col-span-6">
-            <h3
+            <h2
               className="font-heading text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight leading-[1.1]"
               style={{ color: textColor }}
             >
@@ -289,12 +289,12 @@ export function FooterPolaroidsShowcase({
                   {headingLine2}
                 </>
               )}
-            </h3>
+            </h2>
           </div>
 
           {/* Top-Right: Warm Shared Space Story */}
           <div className="md:col-span-6 lg:col-span-6 flex md:justify-end">
-            <p className="text-xs sm:text-[13px] text-zinc-400 font-normal leading-relaxed max-w-sm sm:max-w-md text-left md:text-right whitespace-pre-line">
+            <p className="text-xs sm:text-[13px] text-zinc-300 font-normal leading-relaxed max-w-sm sm:max-w-md text-left md:text-right whitespace-pre-line">
               {description}
             </p>
           </div>
@@ -314,12 +314,12 @@ export function FooterPolaroidsShowcase({
                     {addressLine1}
                   </p>
                   {addressLine2 && (
-                    <p className="text-zinc-400">
+                    <p className="text-zinc-300">
                       {addressLine2}
                     </p>
                   )}
                   <p className="pt-0.5 text-white font-semibold flex items-center gap-2">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
                     <a
                       href={`tel:${clinicPhone.replace(/\D/g, "")}`}
                       className="hover:text-emerald-400 transition-colors"
@@ -410,7 +410,7 @@ export function FooterPolaroidsShowcase({
         {/* Sits right beneath the logo, eliminating all unwanted blank space   */}
         {/* =================================================================== */}
         <div className="relative w-full flex items-end justify-center overflow-visible pt-0 pb-0 -mt-2 sm:-mt-3">
-          <div className="flex items-end justify-start md:justify-center -space-x-6 sm:-space-x-8 md:-space-x-10 lg:-space-x-12 px-3 sm:px-0 w-max md:w-full max-w-7xl mx-auto overflow-x-auto md:overflow-visible scrollbar-none pb-2">
+          <div className="flex items-end justify-start md:justify-center gap-3 md:gap-0 md:-space-x-10 lg:-space-x-12 px-4 md:px-0 w-max md:w-full max-w-7xl mx-auto overflow-x-auto md:overflow-visible scrollbar-none pb-2">
             {photos.map((photo) => {
               const isHovered = hoveredId === photo.id;
               const restingY = isMobile ? Math.round(photo.restingY * 0.72) : photo.restingY;
@@ -444,10 +444,17 @@ export function FooterPolaroidsShowcase({
                     }}
                     transition={smoothSpring}
                     style={{ transformOrigin: "bottom center" }}
-                    className="relative cursor-pointer select-none"
+                    className="relative cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-[4px]"
                     role="button"
                     tabIndex={0}
+                    aria-pressed={isHovered}
                     aria-label={`${photo.caption} - click or hover to elevate`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setHoveredId(isHovered ? null : photo.id);
+                      }
+                    }}
                   >
                     {/* Authentic White Polaroid Card (Landscape 4:3 format matching reference) */}
                     <div
@@ -476,12 +483,12 @@ export function FooterPolaroidsShowcase({
                       </div>
 
                       {/* Polaroid Chin: Caption & Tag */}
-                      <div className="mt-2 flex items-center justify-between px-0.5 text-zinc-800">
-                        <span className="font-sans text-[10.5px] sm:text-[11.5px] font-semibold tracking-tight truncate">
+                      <div className="mt-2 flex items-center justify-between gap-2 px-0.5 text-zinc-800">
+                        <span className="font-sans text-xs font-semibold tracking-tight truncate">
                           {photo.caption}
                         </span>
                         {photo.date && (
-                          <span className="font-mono text-[8.5px] sm:text-[9.5px] text-zinc-400 shrink-0">
+                          <span className="font-mono text-[11px] text-zinc-600 shrink-0">
                             {photo.date}
                           </span>
                         )}

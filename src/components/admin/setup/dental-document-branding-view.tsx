@@ -702,7 +702,7 @@ export function DentalDocumentBrandingView() {
                     <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
                       Dot-Matrix / Impact Mode
                     </span>
-                    <span className="text-[10px] text-slate-500 block">
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400 block">
                       Optimizes for Epson/TVS 9-pin/24-pin: Monospace, ₹ &rarr; Rs., disables images
                     </span>
                   </div>
@@ -721,11 +721,11 @@ export function DentalDocumentBrandingView() {
           {/* TAB 2: SCAN PHYSICAL PAD WATERMARK OVERLAY                  */}
           {/* =========================================================== */}
           {controlTab === "scan" && (
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-5 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-[6px] border border-slate-200 bg-white p-6 shadow-xs space-y-5 dark:border-zinc-800 dark:bg-zinc-900">
               <div>
-                <h3 className="font-heading text-sm font-bold text-slate-900 dark:text-zinc-100">
+                <h2 className="font-heading text-sm font-bold text-slate-900 dark:text-zinc-100">
                   Sub-Millimeter Scan Calibration
-                </h3>
+                </h2>
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
                   Upload a photo or flatbed scan of your printed stationery pad. It will appear as an
                   underlying watermark behind the canvas so you can drag margins into 100% exact
@@ -736,7 +736,15 @@ export function DentalDocumentBrandingView() {
               {/* Upload Dropzone */}
               <div
                 onClick={() => scanInputRef.current?.click()}
-                className="cursor-pointer rounded-2xl border-2 border-dashed border-teal-500/50 bg-teal-50/30 p-6 text-center transition-all hover:bg-teal-50/60 dark:border-teal-500/30 dark:bg-teal-950/20"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    scanInputRef.current?.click();
+                  }
+                }}
+                className="cursor-pointer rounded-[6px] border-2 border-dashed border-teal-500/50 bg-teal-50/30 p-6 text-center transition-all hover:bg-teal-50/60 dark:border-teal-500/30 dark:bg-teal-950/20"
               >
                 <Upload className="mx-auto h-8 w-8 text-teal-600 dark:text-teal-400 mb-2" />
                 <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 block">
@@ -744,7 +752,7 @@ export function DentalDocumentBrandingView() {
                     ? "Replace Scan Photo"
                     : "Snap or Upload Letterhead Photo"}
                 </span>
-                <span className="text-[10px] text-slate-500 block mt-1">
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-1">
                   JPG, PNG or PDF scan of your A5 / A4 stationery
                 </span>
                 <input
@@ -983,33 +991,39 @@ export function DentalDocumentBrandingView() {
       {/* WHATSAPP DIGITAL PDF DISPATCH SIMULATION MODAL                   */}
       {/* =============================================================== */}
       {whatsAppModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="relative w-full max-w-md rounded-3xl bg-slate-900 p-6 text-white shadow-2xl border border-slate-700">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="WhatsApp Cloud Delivery Preview"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in"
+        >
+          <div className="relative w-full max-w-md rounded-[6px] bg-slate-900 p-6 text-white shadow-xl border border-slate-700">
             <button
               type="button"
               onClick={() => setWhatsAppModalOpen(false)}
-              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              aria-label="Close WhatsApp preview dialog"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
             >
               <X className="h-5 w-5" />
             </button>
 
             {/* WhatsApp Header */}
             <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-700 text-white shadow-md">
                 <Smartphone className="h-5 w-5" />
               </div>
               <div>
                 <h3 className="font-heading text-sm font-bold text-white">
                   WhatsApp Cloud Delivery Engine
                 </h3>
-                <p className="text-[11px] text-emerald-400 font-medium">
+                <p className="text-[11px] text-emerald-300 font-medium">
                   Instant High-Res Digital Copy Dispatch
                 </p>
               </div>
             </div>
 
             {/* Simulated WhatsApp Chat Bubble */}
-            <div className="my-5 rounded-2xl bg-[#0b141a] p-4 text-xs space-y-3">
+            <div className="my-5 rounded-[6px] bg-[#0b141a] p-4 text-xs space-y-3">
               <div className="max-w-[85%] rounded-2xl rounded-tl-none bg-[#005c4b] p-3 text-slate-100 shadow-sm space-y-2">
                 <p>
                   Dear <strong>Anjali Sharma</strong>,
@@ -1021,7 +1035,7 @@ export function DentalDocumentBrandingView() {
 
                 {/* PDF Document Attachment Card */}
                 <div className="flex items-center gap-3 rounded-xl bg-[#025143] p-2.5 border border-emerald-500/20">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-600 text-white font-bold text-[10px]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-700 text-white font-bold text-[11px]">
                     PDF
                   </div>
                   <div className="truncate flex-1">
@@ -1032,12 +1046,12 @@ export function DentalDocumentBrandingView() {
                         ? "Dental_Estimate_Plan_CA2026.pdf"
                         : "Dental_Clinical_Doc.pdf"}
                     </p>
-                    <p className="text-[9px] text-emerald-300">148 KB &bull; Verified Medico-Legal</p>
+                    <p className="text-[11px] text-emerald-200">148 KB &bull; Verified Medico-Legal</p>
                   </div>
                   <FileDown className="h-4 w-4 text-emerald-300 shrink-0" />
                 </div>
 
-                <div className="text-right text-[9px] text-emerald-200/80">15:04 &bull; Delivered ✓✓</div>
+                <div className="text-right text-[11px] text-emerald-100/90">15:04 &bull; Delivered ✓✓</div>
               </div>
             </div>
 

@@ -1226,8 +1226,8 @@ export function ClinicBrandingGalleryManager() {
       {/* 5. ADD NEW PHOTO MODAL DIALOG                                       */}
       {/* =================================================================== */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="relative w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl border border-zinc-200 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in" role="dialog" aria-modal="true" aria-label="Add gallery media">
+          <div className="relative w-full max-w-xl rounded-xl bg-white dark:bg-zinc-900 p-6 shadow-xl border border-zinc-200 dark:border-zinc-800 max-h-[90vh] overflow-y-auto">
             {/* Hidden Input for Modal Image File */}
             <input
               ref={fileInputRef}
@@ -1248,8 +1248,9 @@ export function ClinicBrandingGalleryManager() {
               </div>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setIsAddModalOpen(false)}
-                className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                className="rounded-lg p-1.5 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white"
               >
                 ✕
               </button>

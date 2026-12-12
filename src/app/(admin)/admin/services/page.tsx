@@ -1255,7 +1255,7 @@ export default function AdminServicesAndTreatmentsPage() {
                   {/* Active / Inactive Badge */}
                   <div className="absolute right-3 top-3">
                     {item.isActive !== false ? (
-                      <Badge className="bg-emerald-500/90 text-white backdrop-blur-xs">
+                      <Badge className="bg-emerald-700 text-white">
                         Live
                       </Badge>
                     ) : (
@@ -1376,11 +1376,12 @@ export default function AdminServicesAndTreatmentsPage() {
       {/* 1. ADD / EDIT TREATMENT MODAL                                             */}
       {/* ========================================================================= */}
       {isEditModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-brand-border bg-brand-surface p-6 sm:p-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label={formId ? "Edit treatment details" : "Add new clinical treatment"}>
+          <div className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-brand-border bg-brand-surface p-6 sm:p-8 shadow-xl">
             {/* Close Button */}
             <button
               type="button"
+              aria-label="Close modal"
               onClick={() => setIsEditModalOpen(false)}
               className="absolute right-5 top-5 rounded-full p-2 text-brand-muted hover:bg-brand-muted/10 hover:text-brand-text transition-colors"
             >
@@ -1722,11 +1723,12 @@ export default function AdminServicesAndTreatmentsPage() {
       {/* 2. CHANGE IMAGE MODAL (Visual Gallery with 1-Click Swap)                  */}
       {/* ========================================================================= */}
       {isImagePickerModalOpen && selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-brand-border bg-brand-surface p-6 sm:p-8 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Change treatment photo">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-brand-border bg-brand-surface p-6 sm:p-8 shadow-xl">
             {/* Close Button */}
             <button
               type="button"
+              aria-label="Close photo picker"
               onClick={() => setIsImagePickerModalOpen(false)}
               className="absolute right-5 top-5 rounded-full p-2 text-brand-muted hover:bg-brand-muted/10 hover:text-brand-text transition-colors"
             >
@@ -1859,15 +1861,15 @@ export default function AdminServicesAndTreatmentsPage() {
       {/* 3. DELETE TREATMENT CONFIRMATION MODAL                                    */}
       {/* ========================================================================= */}
       {isDeleteModalOpen && selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-3xl border border-brand-border bg-brand-surface p-6 shadow-2xl">
-            <div className="flex items-center gap-3 text-red-600">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-950/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-label="Remove treatment confirmation">
+          <div className="relative w-full max-w-md rounded-2xl border border-brand-border bg-brand-surface p-6 shadow-xl">
+            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-100 dark:bg-red-950/50">
                 <Trash2 className="h-5 w-5" />
               </div>
-              <h3 className="text-lg font-bold text-brand-text">
+              <h2 className="text-lg font-bold text-brand-text">
                 Remove Treatment?
-              </h3>
+              </h2>
             </div>
 
             <p className="mt-3 text-sm text-brand-muted leading-relaxed">

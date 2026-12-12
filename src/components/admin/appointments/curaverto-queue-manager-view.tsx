@@ -1023,8 +1023,9 @@ export function CuravertoQueueManagerView() {
           return (
             <div
               key={chair.id}
-              className={`rounded-2xl border-t-4 ${theme.borderTop} border-x border-b border-slate-200/90 bg-white p-5 shadow-xs w-full space-y-3.5 relative flex flex-col justify-between transition-all`}
+              className="rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-5 shadow-xs w-full space-y-3.5 relative flex flex-col justify-between transition-all"
             >
+              <div className={`h-1 -mx-5 -mt-5 rounded-t-[6px] mb-1 ${theme.dotBg || "bg-blue-600"}`} aria-hidden="true" />
               <div className="space-y-3.5">
                 {/* Chair Top Title & Actions */}
                 <div className="flex items-start justify-between gap-2">
@@ -1053,10 +1054,10 @@ export function CuravertoQueueManagerView() {
                     </div>
 
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold tracking-wider ${theme.badgeBg} ${theme.badgeText}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-[11px] font-bold tracking-wider ${theme.badgeBg} ${theme.badgeText}`}>
                         {chair.room}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-500 dark:text-zinc-400">
                         {chair.specialty || `${chair.seenCount || 0} seen today`}
                       </span>
                     </div>

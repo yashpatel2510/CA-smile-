@@ -36,6 +36,15 @@ export function PatientProfileDrawer({
 
   useEffect(() => {
     if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
 
     if (patientData) {
       setProfile(patientData);
@@ -85,13 +94,13 @@ export function PatientProfileDrawer({
   const totalPaid = appointments.reduce((sum: number, a: any) => sum + Number(a.paidAmount || 0), 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
+    <div role="dialog" aria-modal="true" aria-label="Patient Profile" className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs">
       <div
-        className="w-full max-w-xl h-full bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
+        className="w-full max-w-xl h-full bg-white dark:bg-[#111216] shadow-xl flex flex-col animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-6 border-b border-brand-border bg-slate-50/50 flex items-start justify-between">
+        <div className="p-6 border-b border-brand-border bg-slate-50/50 dark:bg-zinc-900 flex items-start justify-between">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-full bg-brand-primary/10 text-brand-primary flex items-center justify-center font-bold text-lg">
               {displayName.charAt(0)}
@@ -101,7 +110,7 @@ export function PatientProfileDrawer({
                 <h3 className="font-heading text-lg font-bold text-brand-text">
                   {displayName}
                 </h3>
-                <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
+                <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[11px] font-bold">
                   Active Patient
                 </span>
               </div>

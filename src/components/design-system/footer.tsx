@@ -110,7 +110,7 @@ export function Footer() {
               <div className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight leading-[1.18]">
                 <p className="text-white">Painless. Modern.</p>
                 <p className="text-white">Compassionate. Gentle.</p>
-                <p className="text-zinc-500">Always CA Smile.</p>
+                <p className="text-zinc-300">Always CA Smile.</p>
               </div>
 
               {/* Instagram & WhatsApp Dark Frosted Buttons */}
@@ -139,9 +139,9 @@ export function Footer() {
               </div>
 
               {/* Copyright & Location */}
-              <div className="pt-1 text-xs sm:text-[13px] text-zinc-400 space-y-1">
-                <p>&copy; {currentYear} {clinicName}. All rights reserved.</p>
-                <p className="text-zinc-500">
+              <div className="pt-1 text-xs sm:text-[13px] leading-relaxed text-zinc-300 space-y-1.5">
+                <p className="leading-relaxed">&copy; {currentYear} {clinicName}. All rights reserved.</p>
+                <p className="text-zinc-300 leading-relaxed">
                   {brandConfig?.mapExactAddress ||
                     brandConfig?.address ||
                     "1st Floor, Labdhi Arcade, Convent Rd, above HDFC Bank/ Krishna Dairy, Kutchhi Friends Society, Bilimora, Gujarat 396321"}
@@ -152,10 +152,10 @@ export function Footer() {
             {/* Right Columns: 3 Columns (TREATMENTS, CLINIC, CONNECT) matching reference video */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 sm:gap-10 lg:col-span-6 lg:col-start-7">
               {/* Column 1: Treatments */}
-              <div className="space-y-3.5">
-                <h4 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">
+              <nav aria-label="Treatments" className="space-y-3.5">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300">
                   Treatments
-                </h4>
+                </p>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
                   <li>
                     <Link
@@ -203,13 +203,13 @@ export function Footer() {
                     </Link>
                   </li>
                 </ul>
-              </div>
+              </nav>
 
               {/* Column 2: Clinic */}
-              <div className="space-y-3.5">
-                <h4 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">
+              <nav aria-label="Clinic" className="space-y-3.5">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300">
                   Clinic
-                </h4>
+                </p>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
                   <li>
                     <Link
@@ -258,13 +258,13 @@ export function Footer() {
                     </a>
                   </li>
                 </ul>
-              </div>
+              </nav>
 
               {/* Column 3: Connect */}
-              <div className="space-y-3.5 col-span-2 sm:col-span-1">
-                <h4 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">
+              <nav aria-label="Connect" className="space-y-3.5 col-span-2 sm:col-span-1">
+                <p className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-300">
                   Connect
-                </h4>
+                </p>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-zinc-400">
                   <li>
                     <a
@@ -305,17 +305,16 @@ export function Footer() {
                     </a>
                   </li>
                 </ul>
-              </div>
+              </nav>
             </div>
           </div>
 
           {/* ================================================================= */}
-          {/* GIANT WATERMARK TYPOGRAPHY (matching reference aesthetic at base) */}
+          {/* ARCHITECTURAL BASELINE BAR                                         */}
           {/* ================================================================= */}
-          <div className="relative mt-16 sm:mt-24 select-none pointer-events-none overflow-hidden">
-            <div className="font-heading font-black tracking-tighter text-white/[0.04] uppercase leading-none text-[15vw] whitespace-nowrap text-left -mb-4 sm:-mb-8 sm:-ml-2">
-              CA SMILE
-            </div>
+          <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs font-mono uppercase tracking-[0.14em] text-zinc-400">
+            <span>{clinicName}</span>
+            <span>Bilimora · Navsari · South Gujarat</span>
           </div>
         </div>
       </div>

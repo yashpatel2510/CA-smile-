@@ -752,19 +752,19 @@ export function TodayBookingsDesk() {
 
       {/* RED POP-UP / ALERT SECTION: Strictly for Today's Pending Appointments (Inline inside Today Section) */}
       {pendingAppointments.length > 0 && (
-        <div className="overflow-hidden rounded-2xl border-2 border-red-500 bg-white shadow-xl shadow-red-500/10 animate-in fade-in">
+        <div className="overflow-hidden rounded-[6px] border border-red-400 bg-white shadow-sm animate-in fade-in">
           {/* Red Header Bar */}
-          <div className="flex flex-col gap-2 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 bg-gradient-to-r from-red-700 via-rose-700 to-red-800 px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 backdrop-blur-xs ring-2 ring-white/20 animate-pulse">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-white/20 backdrop-blur-xs">
                 <AlertTriangle className="h-5 w-5 text-white" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-black tracking-tight sm:text-base">
-                    🚨 Today&apos;s Pending Appointments ({pendingAppointments.length})
-                  </h3>
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[9px] font-black uppercase text-red-700">
+                  <h2 className="text-sm font-black tracking-tight sm:text-base">
+                    Today&apos;s Pending Appointments ({pendingAppointments.length})
+                  </h2>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black uppercase text-red-800">
                     Awaiting Confirmation
                   </span>
                 </div>
@@ -784,17 +784,17 @@ export function TodayBookingsDesk() {
             {pendingAppointments.map((apt) => (
               <div
                 key={apt.id}
-                className="flex flex-col gap-3 rounded-xl border border-red-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between hover:border-red-400 transition"
+                className="flex flex-col gap-3 rounded-[6px] border border-red-200 bg-white p-3.5 shadow-2xs sm:flex-row sm:items-center sm:justify-between hover:border-red-400 transition"
               >
                 {/* Patient Primary Details */}
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-sm text-slate-900">{apt.patientName}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800">
-                      <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                      <span className="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true" />
                       Pending
                     </span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-bold text-slate-700 uppercase">
                       {apt.source}
                     </span>
                   </div>
@@ -1144,14 +1144,14 @@ export function TodayBookingsDesk() {
                       )}
                       {apt.status === "CHECKED_IN" && (
                         <>
-                          <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                          <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
                           <span>⏳ Lounge</span>
                           <ChevronDown className="h-3.5 w-3.5 text-amber-700" />
                         </>
                       )}
                       {(apt.status === "TREATMENT_STARTED" || apt.status === "IN_PROGRESS") && (
                         <>
-                          <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+                          <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
                           <span>💺 Chair</span>
                           <ChevronDown className="h-3.5 w-3.5 text-white/80" />
                         </>
@@ -1186,9 +1186,9 @@ export function TodayBookingsDesk() {
                     {openDropdownId === apt.id && (
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl animate-in fade-in zoom-in-95"
+                        className="absolute right-0 top-full mt-1.5 z-40 w-56 rounded-[6px] border border-slate-200 bg-white p-2 shadow-xl animate-in fade-in zoom-in-95"
                       >
-                        <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
+                        <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100 mb-1">
                           Select Stage (Tick One)
                         </div>
 
@@ -1236,11 +1236,11 @@ export function TodayBookingsDesk() {
                             <span className="text-base">⏳</span>
                             <div>
                               <div className="font-bold">Lounge</div>
-                              <div className="text-[10px] text-slate-400 font-normal">Waiting in lounge</div>
+                              <div className="text-[11px] text-slate-500 font-normal">Waiting in lounge</div>
                             </div>
                           </div>
                           {apt.status === "CHECKED_IN" && (
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-white text-[11px] font-bold">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-700 text-white text-[11px] font-bold">
                               ✓
                             </span>
                           )}
@@ -1263,7 +1263,7 @@ export function TodayBookingsDesk() {
                             <span className="text-base">💺</span>
                             <div>
                               <div className="font-bold">Chair</div>
-                              <div className="text-[10px] text-slate-400 font-normal">In dental chair</div>
+                              <div className="text-[11px] text-slate-500 font-normal">In dental chair</div>
                             </div>
                           </div>
                           {(apt.status === "TREATMENT_STARTED" || apt.status === "IN_PROGRESS") && (
@@ -1497,22 +1497,23 @@ export function TodayBookingsDesk() {
 
       {/* MODAL: ADD NEW BOOKING / SEARCH EXISTING PATIENT */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div role="dialog" aria-modal="true" aria-label="Add to Today's Queue" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl animate-in fade-in zoom-in-95">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20">
+                <div className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-emerald-700 text-white shadow-sm">
                   <UserCheck className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Add to Today&apos;s Queue</h3>
-                  <p className="text-xs text-slate-500">Book walk-in, phone, or existing patient for today</p>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Add to Today&apos;s Queue</h3>
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">Book walk-in, phone, or existing patient for today</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                aria-label="Close add booking modal"
+                className="rounded-lg p-1 text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-700 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1784,22 +1785,22 @@ export function TodayBookingsDesk() {
 
       {/* MODAL: REVISIT / NEXT SITTING BOOKING (Triggered when marked 'Done') */}
       {revisitModal.isOpen && revisitModal.appointment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95">
+        <div role="dialog" aria-modal="true" aria-label="Book Patient Revisit" className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl animate-in fade-in zoom-in-95">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-800 ring-4 ring-emerald-50">
+                <div className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
-                    <span>📅 Book Patient Revisit / Follow-up</span>
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <span>Book Patient Revisit / Follow-up</span>
+                    <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                       Done Stage
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">
                     Select confirmed date &amp; time in calendar for next sitting
                   </p>
                 </div>
@@ -1807,7 +1808,8 @@ export function TodayBookingsDesk() {
               <button
                 type="button"
                 onClick={() => setRevisitModal({ isOpen: false, appointment: null })}
-                className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                aria-label="Close revisit booking dialog"
+                className="rounded-xl p-1.5 text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-700 dark:hover:text-white transition cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>

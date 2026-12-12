@@ -121,7 +121,8 @@ export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
   const sectionTitle = brandConfig.mapSectionTitle || "ADDRESS";
   const cardImage = brandConfig.mapCardImage || "/images/ca-smile-clinic-building.webp";
   const pinPulse = brandConfig.mapPinPulse !== false;
-  const pinColor = brandConfig.mapPinColor || "#E53935";
+  const pinColor = brandConfig.mapPinColor || "#b91c1c";
+  const accessibleAccent = pinColor.toUpperCase() === "#E53935" ? "#b91c1c" : pinColor;
 
   // Social Links
   const instagramUrl =
@@ -138,7 +139,10 @@ export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
     exactAddress
   )}&t=&z=17&ie=UTF8&iwloc=&output=embed`;
 
-  // Styling based on mapStyle
+  // Styling based on mapStyle & section bg mode
+  const isSectionDark = ["#18181b", "#000000", "#0c0c0e", "#09090b"].includes(
+    sectionBgColor.toLowerCase().trim()
+  );
   const mapFilter =
     mapStyle === "dark"
       ? "invert(90%) hue-rotate(180deg) contrast(115%) saturate(15%) brightness(88%)"
@@ -149,256 +153,343 @@ export function ClinicMapSection({ className = "" }: ClinicMapSectionProps) {
     <section
       ref={sectionRef}
       aria-label="Clinic Address & Location Map"
-      className={`relative w-full py-12 sm:py-16 transition-colors ${className}`}
+      className={`relative w-full py-12 sm:py-16 transition-colors border-t ${
+        isSectionDark ? "border-zinc-800 text-white" : "border-zinc-200 text-zinc-950"
+      } ${className}`}
       style={{ backgroundColor: sectionBgColor }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* items-stretch locks the right map card height to match the left column from ADDRESS down to Get Directions */}
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* ============================================================= */}
-          {/* LEFT COLUMN: Starts with ADDRESS and ends with Get Directions */}
-          {/* ============================================================= */}
-          <div className="flex flex-col justify-between space-y-5 lg:col-span-5">
-            <div className="space-y-3.5">
-              {/* Section Header: ADDRESS (Start point of the section) */}
-              <div>
-                <h2 className="text-xs sm:text-sm font-black tracking-[0.25em] text-[#18181b] uppercase">
-                  {sectionTitle}
-                </h2>
-              </div>
-
-              {/* Contact Information */}
-              <div className="space-y-2 text-sm sm:text-base text-[#18181b]/90">
-                {/* Email */}
-                <div>
-                  <a
-                    href={`mailto:${email}`}
-                    className="font-medium text-[#27272a] hover:text-black hover:underline transition-colors"
-                  >
-                    {email}
-                  </a>
-                </div>
-
-                {/* Physical Address */}
-                <div className="font-bold uppercase tracking-wide text-[#18181b] leading-snug max-w-md">
-                  {displayAddress}
-                </div>
-
-                {/* Phone Number */}
-                <div className="pt-0.5">
-                  <a
-                    href={`tel:${phone.replace(/\D/g, "")}`}
-                    className="font-bold text-[#18181b] hover:text-black transition-colors"
-                  >
-                    {phone}
-                  </a>
-                </div>
-              </div>
-
-              {/* Social Action Icon Buttons */}
-              <div className="flex items-center gap-3 pt-1">
-                {/* Instagram */}
-                <a
-                  href={instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Visit Instagram"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#18181b] text-white shadow-md transition-all hover:scale-110 hover:bg-black"
-                >
-                  <InstagramIcon className="h-4 w-4" />
-                </a>
-
-                {/* WhatsApp */}
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Chat on WhatsApp"
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-[#18181b] text-white shadow-md transition-all hover:scale-110 hover:bg-black"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Small CA Smile Logo between Social Buttons and Get Directions */}
-            <div className="my-auto py-2">
-              <img
-                src={
-                  sectionBgColor === "#18181b" || sectionBgColor === "#000000"
-                    ? "/images/ca-smile-logo-dark.webp"
-                    : (brandConfig.logo?.imageUrl || "/images/ca-smile-logo-light.webp")
-                }
-                alt={clinicName}
-                width={54}
-                height={36}
-                loading="lazy"
-                decoding="async"
-                className="h-8 sm:h-9 w-auto max-w-[130px] object-contain transition-transform duration-200 hover:scale-105"
-              />
-            </div>
-
-            {/* End Point: Get Directions Button */}
-            <div className="pt-2">
-              <a
-                href={clinicMapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2.5 rounded-full border-2 border-[#18181b] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#18181b] transition-all hover:bg-[#18181b] hover:text-white"
-              >
-                <span>Get Directions</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-              </a>
-            </div>
-          </div>
-
-          {/* ============================================================= */}
-          {/* RIGHT COLUMN: Height matches left content (No zoom buttons)   */}
-          {/* ============================================================= */}
-          <div className="flex items-stretch lg:col-span-7">
-            {/* Map Card sized to match left column */}
+        {/* Outer Boxy Architectural Wireframe Frame */}
+        <div
+          className={`overflow-hidden rounded-[6px] border ${
+            isSectionDark
+              ? "border-zinc-800 bg-[#121215]"
+              : "border-zinc-200 bg-white"
+          }`}
+        >
+          <div className="grid grid-cols-1 items-stretch lg:grid-cols-12">
+            {/* ============================================================= */}
+            {/* LEFT COLUMN: STRUCTURED WIREFRAME ADDRESS & CONTACT CELLS     */}
+            {/* ============================================================= */}
             <div
-              className="relative w-full h-full min-h-[300px] sm:min-h-[340px] overflow-hidden rounded-[24px] sm:rounded-[30px] border border-black/15 shadow-xl"
-              style={{ backgroundColor: mapContainerBg }}
+              className={`flex flex-col justify-between lg:col-span-5 border-b lg:border-b-0 lg:border-r ${
+                isSectionDark ? "border-zinc-800" : "border-zinc-200"
+              }`}
             >
-              {/* Floating Top Info Bar */}
-              <div className="absolute top-3.5 left-3.5 right-3.5 sm:top-4 sm:left-4 sm:right-4 z-20 flex items-center justify-between gap-3 rounded-full bg-white/95 px-4 py-2 sm:px-5 sm:py-2.5 shadow-md backdrop-blur-md border border-black/5">
-                <div className="flex items-center gap-2 min-w-0 pr-2">
-                  <MapPin
-                    className="h-4 w-4 shrink-0"
-                    style={{ color: pinColor, fill: pinColor }}
-                  />
-                  <span className="truncate text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-800">
+              {/* Top Title Cell */}
+              <div
+                className={`p-5 sm:p-6 border-b flex items-center justify-between gap-3 ${
+                  isSectionDark
+                    ? "border-zinc-800 bg-[#16171c]"
+                    : "border-zinc-200 bg-zinc-50/80"
+                }`}
+              >
+                <div>
+                  <h2
+                    className={`font-heading text-xl sm:text-2xl font-black tracking-[-0.02em] uppercase ${
+                      isSectionDark ? "text-white" : "text-zinc-950"
+                    }`}
+                  >
+                    {sectionTitle}
+                  </h2>
+                  <p
+                    className={`mt-1 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] ${
+                      isSectionDark ? "text-zinc-300" : "text-zinc-600"
+                    }`}
+                  >
+                    <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                    <span>{clinicName}</span>
+                  </p>
+                </div>
+
+                {/* Clinic Logo Stamp */}
+                <img
+                  src={
+                    isSectionDark
+                      ? "/images/ca-smile-logo-dark.webp"
+                      : (brandConfig.logo?.imageUrl || "/images/ca-smile-logo-light.webp")
+                  }
+                  alt={clinicName}
+                  width={54}
+                  height={36}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-8 sm:h-9 w-auto max-w-[120px] object-contain shrink-0"
+                />
+              </div>
+
+              {/* Structured Contact Cells (1px Wireframe Dividers) */}
+              <div
+                className={`divide-y ${
+                  isSectionDark ? "divide-zinc-800" : "divide-zinc-200"
+                }`}
+              >
+                <div className="p-5 sm:px-6 space-y-1">
+                  <div
+                    className={`text-xs font-bold uppercase tracking-[0.12em] ${
+                      isSectionDark ? "text-zinc-400" : "text-zinc-500"
+                    }`}
+                  >
+                    Clinic Location
+                  </div>
+                  <p
+                    className={`text-sm font-bold uppercase tracking-wide leading-relaxed ${
+                      isSectionDark ? "text-zinc-100" : "text-zinc-900"
+                    }`}
+                  >
                     {displayAddress}
-                  </span>
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-inherit">
+                  <div className="p-5 sm:px-6 space-y-1">
+                    <div
+                      className={`text-xs font-bold uppercase tracking-[0.12em] ${
+                        isSectionDark ? "text-zinc-400" : "text-zinc-500"
+                      }`}
+                    >
+                      Phone
+                    </div>
+                    <a
+                      href={`tel:${phone.replace(/\D/g, "")}`}
+                      className={`block text-sm font-bold font-mono hover:underline ${
+                        isSectionDark ? "text-white" : "text-zinc-950"
+                      }`}
+                    >
+                      {phone}
+                    </a>
+                  </div>
+
+                  <div className="p-5 sm:px-6 space-y-1 min-w-0">
+                    <div
+                      className={`text-xs font-bold uppercase tracking-[0.12em] ${
+                        isSectionDark ? "text-zinc-400" : "text-zinc-500"
+                      }`}
+                    >
+                      Email
+                    </div>
+                    <a
+                      href={`mailto:${email}`}
+                      className={`block truncate text-xs sm:text-sm font-semibold hover:underline ${
+                        isSectionDark ? "text-zinc-200" : "text-zinc-800"
+                      }`}
+                    >
+                      {email}
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Action Bar: Square Socials + Boxy Directions CTA */}
+              <div
+                className={`p-5 sm:p-6 border-t flex flex-wrap items-center justify-between gap-3 ${
+                  isSectionDark
+                    ? "border-zinc-800 bg-[#16171c]"
+                    : "border-zinc-200 bg-zinc-50/60"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Visit Instagram"
+                    className={`flex h-10 w-10 items-center justify-center rounded-[4px] border transition-colors ${
+                      isSectionDark
+                        ? "border-zinc-700 bg-[#1c1d23] text-white hover:border-white hover:bg-white hover:text-zinc-950"
+                        : "border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-950 hover:border-zinc-950 hover:text-white"
+                    }`}
+                  >
+                    <InstagramIcon className="h-4 w-4" />
+                  </a>
+
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat on WhatsApp"
+                    className={`flex h-10 w-10 items-center justify-center rounded-[4px] border transition-colors ${
+                      isSectionDark
+                        ? "border-zinc-700 bg-[#1c1d23] text-emerald-400 hover:border-emerald-500 hover:bg-emerald-500 hover:text-zinc-950"
+                        : "border-zinc-300 bg-white text-emerald-700 hover:bg-[#128C7E] hover:border-[#128C7E] hover:text-white"
+                    }`}
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
+                  </a>
                 </div>
 
                 <a
                   href={clinicMapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 text-[10px] sm:text-xs font-black uppercase tracking-wider text-[#0891b2] hover:text-[#0e7490] transition-colors"
+                  className={`group/btn inline-flex items-center justify-between gap-3 h-10 pl-4 pr-1.5 rounded-[4px] text-xs font-bold uppercase tracking-wider transition-colors ${
+                    isSectionDark
+                      ? "bg-white text-zinc-950 hover:bg-zinc-200"
+                      : "bg-zinc-950 text-white hover:bg-zinc-800"
+                  }`}
                 >
-                  <span>OPEN MAP</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.8]" />
+                  <span>Get Directions</span>
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[2px] transition-transform duration-200 group-hover/btn:translate-x-0.5 ${
+                      isSectionDark ? "bg-zinc-950 text-white" : "bg-white text-zinc-950"
+                    }`}
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
                 </a>
               </div>
+            </div>
 
-              {/* Road Map Canvas stuck to the location */}
+            {/* ============================================================= */}
+            {/* RIGHT COLUMN: FLAT-DOCKED ARCHITECTURAL MAP CANVAS            */}
+            {/* ============================================================= */}
+            <div className="flex items-stretch lg:col-span-7">
               <div
-                className="relative h-full w-full"
+                className="relative w-full h-full min-h-[340px] sm:min-h-[380px] flex flex-col overflow-hidden"
                 style={{ backgroundColor: mapContainerBg }}
               >
-                {shouldLoadMap ? (
-                  <iframe
-                    title={`${clinicName} Map`}
-                    src={embedUrl}
-                    className="h-full w-full border-0"
-                    style={{ filter: mapFilter }}
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                ) : (
-                  <div
-                    className="flex h-full min-h-[300px] sm:min-h-[340px] w-full items-end justify-end p-4"
-                    style={{ backgroundColor: mapContainerBg }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setShouldLoadMap(true)}
-                      className="rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-semibold text-slate-800 shadow-sm hover:bg-white transition"
-                    >
-                      Load Interactive Map
-                    </button>
+                {/* Top Full-Bleed Architectural Header Bar */}
+                <div
+                  className={`relative z-20 flex items-center justify-between gap-3 border-b px-4 py-2.5 sm:px-5 ${
+                    isSectionDark
+                      ? "border-zinc-800 bg-[#16171c] text-zinc-100"
+                      : "border-zinc-200 bg-white text-zinc-900"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0 pr-2">
+                    <span
+                      className="h-2 w-2 shrink-0"
+                      style={{ backgroundColor: accessibleAccent }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-xs font-bold uppercase tracking-wider">
+                      {displayAddress}
+                    </span>
                   </div>
-                )}
 
-                {/* ======================================================= */}
-                {/* FLOATING ADDRESS CARD + TEARDROP PIN                   */}
-                {/* ======================================================= */}
-                <div className="absolute left-[52%] top-[68%] -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center">
-                  {/* Floating Speech-Bubble Clinic Address Card */}
                   <a
                     href={clinicMapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group relative block w-[84vw] max-w-[310px] sm:max-w-[360px] rounded-[18px] bg-white p-2.5 sm:p-3 shadow-xl border border-black/10 transition-all duration-300 hover:-translate-y-0.5"
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-[3px] border px-2.5 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
+                      isSectionDark
+                        ? "border-zinc-700 bg-[#1e2028] text-cyan-300 hover:border-cyan-400"
+                        : "border-zinc-300 bg-zinc-50 text-[#0e7490] hover:border-zinc-950 hover:text-zinc-950"
+                    }`}
                   >
-                    <div className="flex items-start gap-2.5">
-                      {/* Clinic Storefront Entrance Thumbnail */}
-                      <div className="relative h-14 w-16 sm:h-16 sm:w-20 shrink-0 overflow-hidden rounded-lg border border-stone-200/90 bg-stone-100 shadow-2xs">
-                        <Image
-                          src={cardImage}
-                          alt={`${clinicName} Entrance`}
-                          fill
-                          sizes="(max-width: 640px) 64px, 80px"
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-
-                      {/* Clinic Name & Full Address Details */}
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex items-start justify-between gap-1">
-                          <h3
-                            className="font-heading text-xs sm:text-sm font-bold leading-snug group-hover:underline"
-                            style={{ color: pinColor }}
-                          >
-                            {clinicName}
-                          </h3>
-                          <ExternalLink
-                            className="h-3.5 w-3.5 shrink-0 mt-0.5"
-                            style={{ color: pinColor }}
-                          />
-                        </div>
-
-                        <div className="flex items-start gap-1 text-[10px] sm:text-[11px] leading-snug text-stone-600 pt-0.5">
-                          <MapPin
-                            className="h-3 w-3 shrink-0 mt-0.5"
-                            style={{ color: pinColor, fill: pinColor }}
-                          />
-                          <span className="line-clamp-2">
-                            {exactAddress}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Downward pointer triangle */}
-                    <div
-                      className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-0 w-0 border-x-[7px] border-x-transparent border-t-[7px] border-t-white drop-shadow-2xs"
-                      aria-hidden="true"
-                    />
+                    <span>OPEN MAP</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden="true" />
                   </a>
+                </div>
 
-                  {/* Teardrop Pin with White Circle Center */}
-                  <div className="relative mt-4 sm:mt-5 flex flex-col items-center">
-                    {/* Pulsing halo disk */}
-                    {pinPulse && (
-                      <div className="pointer-events-none absolute left-1/2 top-2.5 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
-                        <span
-                          className="h-16 w-16 sm:h-20 sm:w-20 rounded-full animate-ping absolute opacity-30"
-                          style={{ backgroundColor: pinColor }}
-                        />
-                        <span
-                          className="h-12 w-12 sm:h-14 sm:w-14 rounded-full animate-pulse absolute opacity-40"
-                          style={{ backgroundColor: pinColor }}
-                        />
+                {/* Road Map Canvas stuck to the location */}
+                <div
+                  className="relative flex-1 min-h-[290px] w-full"
+                  style={{ backgroundColor: mapContainerBg }}
+                >
+                  {shouldLoadMap ? (
+                    <iframe
+                      title={`${clinicName} Map`}
+                      src={embedUrl}
+                      className="h-full min-h-[290px] w-full border-0"
+                      style={{ filter: mapFilter }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-full min-h-[290px] w-full items-end justify-end p-4"
+                      style={{ backgroundColor: mapContainerBg }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setShouldLoadMap(true)}
+                        className="rounded-[4px] border border-zinc-300 bg-white/95 px-3.5 py-2 text-xs font-bold text-zinc-900 shadow-sm hover:border-zinc-950 hover:bg-white transition-colors"
+                      >
+                        Load Interactive Map
+                      </button>
+                    </div>
+                  )}
+
+                  {/* ======================================================= */}
+                  {/* BOXY FLOATING CLINIC ADDRESS CARD + TEARDROP PIN        */}
+                  {/* ======================================================= */}
+                  <div className="absolute left-1/2 top-[68%] -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center w-[calc(100%-24px)] max-w-[350px]">
+                    <a
+                      href={clinicMapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group relative block w-full max-w-[310px] sm:max-w-[350px] rounded-[4px] bg-white p-2.5 sm:p-3 shadow-lg border-t-2 border-zinc-950 transition-transform duration-200 hover:-translate-y-0.5"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        {/* Sharp Thumbnail */}
+                        <div className="relative h-14 w-16 sm:h-16 sm:w-20 shrink-0 overflow-hidden rounded-[2px] bg-zinc-100">
+                          <Image
+                            src={cardImage}
+                            alt={`${clinicName} Entrance`}
+                            fill
+                            sizes="(max-width: 640px) 64px, 80px"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+
+                        {/* Clinic Name & Full Address Details */}
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex items-start justify-between gap-1">
+                            <h3
+                              className="font-heading text-xs sm:text-sm font-bold leading-snug group-hover:underline"
+                              style={{ color: accessibleAccent }}
+                            >
+                              {clinicName}
+                            </h3>
+                            <ExternalLink
+                              className="h-3.5 w-3.5 shrink-0 mt-0.5"
+                              style={{ color: accessibleAccent }}
+                              aria-hidden="true"
+                            />
+                          </div>
+
+                          <div className="flex items-start gap-1 text-xs leading-relaxed text-zinc-700 pt-0.5">
+                            <MapPin
+                              className="h-3 w-3 shrink-0 mt-0.5"
+                              style={{ color: accessibleAccent, fill: accessibleAccent }}
+                              aria-hidden="true"
+                            />
+                            <span className="line-clamp-2">
+                              {exactAddress}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                    )}
+
+                      {/* Downward pointer triangle */}
+                      <div
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 h-0 w-0 border-x-[7px] border-x-transparent border-t-[7px] border-t-white drop-shadow-2xs"
+                        aria-hidden="true"
+                      />
+                    </a>
 
                     {/* Teardrop Pin */}
-                    <div className="relative drop-shadow-xl transition-transform duration-300 hover:scale-110">
-                      <TeardropPin className="w-7 h-9" color={pinColor} />
-                    </div>
+                    <div className="relative mt-4 sm:mt-5 flex flex-col items-center">
+                      {pinPulse && (
+                        <div className="pointer-events-none absolute left-1/2 top-2.5 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center">
+                          <span
+                            className="h-12 w-12 sm:h-14 sm:w-14 rounded-full opacity-20"
+                            style={{ backgroundColor: accessibleAccent }}
+                          />
+                        </div>
+                      )}
 
-                    {/* Ground shadow beneath the pin tip */}
-                    <div className="mt-0.5 h-1 w-4 rounded-full bg-black/40 blur-[1px]" />
+                      <div className="relative drop-shadow-lg transition-transform duration-300 hover:scale-110">
+                        <TeardropPin className="w-7 h-9" color={accessibleAccent} />
+                      </div>
+
+                      <div className="mt-0.5 h-1 w-4 rounded-full bg-black/40 blur-[1px]" />
+                    </div>
                   </div>
                 </div>
               </div>
-
-              {/* Note: Zoom in / zoom out controls (+ / -) are turned OFF per request */}
             </div>
           </div>
         </div>

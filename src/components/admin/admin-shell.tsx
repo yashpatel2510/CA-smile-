@@ -119,7 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
             <Link
               href="/admin/database"
-              className="rounded-[3px] border border-amber-950/30 bg-amber-950/10 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider hover:bg-amber-950 hover:text-amber-50 transition-colors shrink-0 ml-2"
+              className="rounded-[3px] border border-amber-950/30 bg-amber-950/10 px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider hover:bg-amber-950 hover:text-amber-50 transition-colors shrink-0 ml-2"
             >
               Switch
             </Link>
@@ -169,9 +169,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 className="h-2.5 w-2.5 shrink-0 bg-[#9e0000]"
                 aria-hidden="true"
               />
-              <h2 className="font-heading text-sm font-extrabold tracking-tight uppercase truncate">
+              <span className="font-heading text-sm font-extrabold tracking-tight uppercase truncate">
                 {pageTitle}
-              </h2>
+              </span>
             </div>
           </div>
 

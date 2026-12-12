@@ -297,9 +297,9 @@ export function BlogDetailView({
               const rest = parts.slice(1).join(":");
               return (
                 <div key={index} className="space-y-2 pt-2">
-                  <h3 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
+                  <h2 className="font-heading text-lg sm:text-xl font-bold text-zinc-900 dark:text-white tracking-tight">
                     {heading}
-                  </h3>
+                  </h2>
                   <p className="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
                     {rest.trim()}
                   </p>
@@ -348,9 +348,9 @@ export function BlogDetailView({
               <span>In-Person Consultation Available</span>
             </div>
 
-            <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white">
+            <h2 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white">
               Have Questions About {post.category}?
-            </h3>
+            </h2>
 
             <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed max-w-xl">
               Our clinical dental surgeons in Bilimora perform thorough digital
@@ -396,9 +396,9 @@ export function BlogDetailView({
                   <ArrowLeft className="h-3.5 w-3.5 text-black dark:text-white transition-transform group-hover:-translate-x-1" />
                   <span>Previous Article</span>
                 </div>
-                <h4 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
+                <h3 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
                   {prevPost.title}
-                </h4>
+                </h3>
               </Link>
             ) : (
               <div />
@@ -413,9 +413,9 @@ export function BlogDetailView({
                   <span>Next Article</span>
                   <ArrowRight className="h-3.5 w-3.5 text-black dark:text-white transition-transform group-hover:translate-x-1" />
                 </div>
-                <h4 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
+                <h3 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
                   {nextPost.title}
-                </h4>
+                </h3>
               </Link>
             )}
           </nav>
@@ -427,9 +427,9 @@ export function BlogDetailView({
         {related.length > 0 && (
           <section className="space-y-6 border-t border-zinc-200/80 dark:border-zinc-800/80 pt-10">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">
                 Related Health Insights
-              </h3>
+              </h2>
               <Link
                 href="/blog"
                 className="text-xs font-semibold text-black dark:text-white hover:underline inline-flex items-center gap-1"
@@ -453,7 +453,7 @@ export function BlogDetailView({
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-2.5 left-2.5 z-10">
-                      <span className="rounded-full bg-black/75 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="rounded-full bg-black/75 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         {rel.category}
                       </span>
                     </div>
@@ -461,18 +461,18 @@ export function BlogDetailView({
 
                   <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                     <div className="space-y-1.5">
-                      <div className="text-[10px] font-mono text-zinc-400 flex items-center gap-1">
+                      <div className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         <span>{rel.readTime}</span>
                       </div>
-                      <h4 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
+                      <h3 className="font-heading text-sm font-bold text-zinc-900 dark:text-white group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
                         <Link
                           href={`/blog/${rel.slug}`}
                           className="card-link focus:outline-none after:content-[''] after:absolute after:inset-0 after:z-0"
                         >
                           {rel.title}
                         </Link>
-                      </h4>
+                      </h3>
                       <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
                         {rel.summary}
                       </p>

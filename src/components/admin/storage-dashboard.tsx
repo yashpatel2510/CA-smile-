@@ -204,9 +204,9 @@ export function StorageDashboard() {
       <Card className="border border-brand-border bg-brand-surface shadow-md">
         <CardContent className="flex flex-col items-center justify-center p-12 text-center">
           <RefreshCw className="h-8 w-8 animate-spin text-brand-primary" />
-          <h3 className="mt-4 text-base font-bold text-brand-text">
+          <h1 className="mt-4 text-base font-bold text-brand-text">
             Loading Storage &amp; Retention Monitor...
-          </h3>
+          </h1>
           <p className="mt-1 text-xs text-brand-muted">
             Checking PostgreSQL storage quotas, retention triggers, and table statistics
           </p>
@@ -880,10 +880,10 @@ export function StorageDashboard() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase text-brand-primary">
+                  <span className="text-[11px] font-bold uppercase text-brand-primary">
                     {q.category.replace("_", " ")}
                   </span>
-                  <Badge variant="outline" className="text-[9px] py-0">
+                  <Badge variant="outline" className="text-[11px] py-0">
                     {q.safetyLevel === "SAFE_READONLY" ? "Read-Only" : "Admin"}
                   </Badge>
                 </div>
@@ -897,10 +897,10 @@ export function StorageDashboard() {
             <div className="space-y-3 rounded-lg border border-brand-border bg-slate-950 p-4 text-white">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                     Target: {selectedQuery.targetDatabase}
                   </span>
-                  <h4 className="font-heading text-sm font-bold text-white">{selectedQuery.title}</h4>
+                  <h3 className="font-heading text-sm font-bold text-white">{selectedQuery.title}</h3>
                 </div>
                 <Button
                   type="button"
@@ -1042,17 +1042,17 @@ export function StorageDashboard() {
       {/* 9. PERMANENT DELETE CONFIRMATION MODAL                                    */}
       {/* ========================================================================= */}
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-xl border border-red-200 bg-white p-6 shadow-2xl">
+        <div role="dialog" aria-modal="true" aria-label="Permanently Archive and Delete Data" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-red-200 dark:border-red-900/50 bg-white dark:bg-[#111216] p-6 shadow-xl">
             <div className="flex items-center gap-3 text-red-600">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/60">
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
                   Permanently Archive &amp; Delete Data?
                 </h3>
-                <p className="text-xs text-red-700">Atomic Workflow: Backup → Verify → Delete</p>
+                <p className="text-xs text-red-700 dark:text-red-300">Atomic Workflow: Backup → Verify → Delete</p>
               </div>
             </div>
 

@@ -1351,9 +1351,11 @@ export default function AdminSettingsPage() {
             <CardContent className="space-y-4 pt-1">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {/* Option 1: Classic Doctor Cutout */}
-                <div
+                <button
+                  type="button"
+                  aria-pressed={heroVariant === "default"}
                   onClick={() => setHeroVariant("default")}
-                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 transition-all hover:shadow-md ${
+                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 text-left transition-all hover:shadow-md ${
                     heroVariant === "default"
                       ? "border-brand-primary bg-brand-primary/5 shadow-xs"
                       : "border-brand-border bg-brand-surface hover:border-brand-primary/50"
@@ -1362,20 +1364,20 @@ export default function AdminSettingsPage() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary/10 text-brand-primary">
-                        <ImageIcon className="h-4 w-4" />
+                        <ImageIcon className="h-4 w-4" aria-hidden="true" />
                       </div>
                       {heroVariant === "default" ? (
                         <span className="flex items-center gap-1 rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
-                          <Check className="h-3 w-3 stroke-[3]" /> Selected
+                          <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" /> Selected
                         </span>
                       ) : (
                         <span className="text-[11px] font-medium text-brand-muted">Click to select</span>
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-brand-text">
+                      <span className="block text-sm font-bold text-brand-text">
                         1. Classic Doctor Hero
-                      </h4>
+                      </span>
                       <p className="mt-1 text-xs text-brand-muted leading-relaxed">
                         Full-featured doctor cutout portrait, grand typography title, floating info badge, working hours &amp; location tags.
                       </p>
@@ -1385,12 +1387,14 @@ export default function AdminSettingsPage() {
                     <span className="font-semibold text-brand-primary">Full Design</span>
                     <span>Factory Default</span>
                   </div>
-                </div>
+                </button>
 
                 {/* Option 2: Blank Hero 1 */}
-                <div
+                <button
+                  type="button"
+                  aria-pressed={heroVariant === "blank1"}
                   onClick={() => setHeroVariant("blank1")}
-                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 transition-all hover:shadow-md ${
+                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 text-left transition-all hover:shadow-md ${
                     heroVariant === "blank1"
                       ? "border-brand-primary bg-brand-primary/5 shadow-xs"
                       : "border-brand-border bg-brand-surface hover:border-brand-primary/50"
@@ -1398,36 +1402,38 @@ export default function AdminSettingsPage() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-200/80 text-zinc-700">
-                        <Layout className="h-4 w-4" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200">
+                        <Layout className="h-4 w-4" aria-hidden="true" />
                       </div>
                       {heroVariant === "blank1" ? (
                         <span className="flex items-center gap-1 rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
-                          <Check className="h-3 w-3 stroke-[3]" /> Selected
+                          <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" /> Selected
                         </span>
                       ) : (
                         <span className="text-[11px] font-medium text-brand-muted">Click to select</span>
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-brand-text">
+                      <span className="block text-sm font-bold text-brand-text">
                         2. Blank Hero Section 1
-                      </h4>
+                      </span>
                       <p className="mt-1 text-xs text-brand-muted leading-relaxed">
                         Clean, pristine minimalist blank hero container. Ideal for clean banners, minimalistic introductions, or fresh custom designs.
                       </p>
                     </div>
                   </div>
                   <div className="mt-3 pt-3 border-t border-brand-border/60 flex items-center justify-between text-[11px] text-brand-muted">
-                    <span className="font-semibold text-emerald-600">Blank Page / Minimal</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">Blank Page / Minimal</span>
                     <span>Option 2</span>
                   </div>
-                </div>
+                </button>
 
                 {/* Option 3: Blank Hero 2 (Split) */}
-                <div
+                <button
+                  type="button"
+                  aria-pressed={heroVariant === "blank2"}
                   onClick={() => setHeroVariant("blank2")}
-                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 transition-all hover:shadow-md ${
+                  className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border-2 p-4 text-left transition-all hover:shadow-md ${
                     heroVariant === "blank2"
                       ? "border-brand-primary bg-brand-primary/5 shadow-xs"
                       : "border-brand-border bg-brand-surface hover:border-brand-primary/50"
@@ -1435,31 +1441,31 @@ export default function AdminSettingsPage() {
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-200/80 text-zinc-700">
-                        <Columns className="h-4 w-4" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200">
+                        <Columns className="h-4 w-4" aria-hidden="true" />
                       </div>
                       {heroVariant === "blank2" ? (
                         <span className="flex items-center gap-1 rounded-full bg-brand-primary px-2 py-0.5 text-[11px] font-semibold text-white">
-                          <Check className="h-3 w-3 stroke-[3]" /> Selected
+                          <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" /> Selected
                         </span>
                       ) : (
                         <span className="text-[11px] font-medium text-brand-muted">Click to select</span>
                       )}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-brand-text">
+                      <span className="block text-sm font-bold text-brand-text">
                         3. Blank Hero Section 2
-                      </h4>
+                      </span>
                       <p className="mt-1 text-xs text-brand-muted leading-relaxed">
                         Modern two-column split blank hero layout. Left panel for text/brand introduction, right panel for media/imagery.
                       </p>
                     </div>
                   </div>
                   <div className="mt-3 pt-3 border-t border-brand-border/60 flex items-center justify-between text-[11px] text-brand-muted">
-                    <span className="font-semibold text-purple-600">Split Canvas</span>
+                    <span className="font-semibold text-purple-700 dark:text-purple-400">Split Canvas</span>
                     <span>Option 3</span>
                   </div>
-                </div>
+                </button>
               </div>
 
               {/* Sub-settings if Blank Hero 1 or 2 is active */}
@@ -2894,8 +2900,9 @@ export default function AdminSettingsPage() {
               >
                 <div className="flex items-center gap-2">
                   <span
+                    aria-hidden="true"
                     className={`h-2 w-2 rounded-full ${
-                      showClinicName ? "bg-emerald-500" : "bg-amber-500"
+                      showClinicName ? "bg-emerald-600" : "bg-amber-600"
                     }`}
                   />
                   <span className="font-medium">
@@ -3675,10 +3682,10 @@ export default function AdminSettingsPage() {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-teal-400">
                     {aboutVideoSubtitle}
                   </span>
-                  <h4 className="text-lg sm:text-xl font-bold text-white mt-0.5">
+                  <p className="text-lg sm:text-xl font-bold text-white mt-0.5">
                     {aboutVideoTitle}
-                  </h4>
-                  <p className="text-xs text-neutral-400 mt-1">
+                  </p>
+                  <p className="text-xs text-neutral-300 mt-1">
                     {aboutBadgeText}
                   </p>
                 </div>
@@ -3905,8 +3912,9 @@ export default function AdminSettingsPage() {
                     >
                       <span>{mapPinPulse ? "Blinking Pulse Enabled" : "Static Pin (No Pulse)"}</span>
                       <span
+                        aria-hidden="true"
                         className={`h-2.5 w-2.5 rounded-full ${
-                          mapPinPulse ? "bg-emerald-500 animate-pulse" : "bg-stone-300"
+                          mapPinPulse ? "bg-emerald-600" : "bg-stone-300 dark:bg-zinc-600"
                         }`}
                       />
                     </button>
@@ -4245,14 +4253,14 @@ export default function AdminSettingsPage() {
                       style={{ backgroundColor: mapStyle === "dark" ? "#2b2d30" : "#e2e8f0" }}
                     >
                       {/* Top floating pill */}
-                      <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between rounded-full bg-white/95 px-3 py-1.5 shadow-xs border border-black/5 text-[10px]">
+                      <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between rounded-full bg-white/95 px-3 py-1.5 shadow-xs border border-black/5 text-[11px]">
                         <div className="flex items-center gap-1.5 truncate pr-2">
                           <MapPin className="h-3 w-3 shrink-0" style={{ color: mapPinColor, fill: mapPinColor }} />
                           <span className="truncate font-bold uppercase text-slate-800">
                             {clinicAddress || "BILIMORA CLINIC"}
                           </span>
                         </div>
-                        <span className="shrink-0 font-black text-[#0891b2] text-[9px]">OPEN MAP &gt;</span>
+                        <span className="shrink-0 font-black text-[#0e7490] text-[11px]">OPEN MAP &gt;</span>
                       </div>
 
                       {/* Map Simulated Streets */}
@@ -4275,18 +4283,18 @@ export default function AdminSettingsPage() {
                               <div className="text-[11px] font-bold truncate" style={{ color: mapPinColor }}>
                                 {mapCardTitle || "CA Smile Dental Clinic"}
                               </div>
-                              <div className="text-[9px] text-stone-600 line-clamp-1">
+                              <div className="text-[11px] text-stone-700 line-clamp-1">
                                 {mapExactAddress || "Bilimora, Gujarat"}
                               </div>
                             </div>
                           </div>
                         </div>
-                        {/* Pin with Pulse */}
+                        {/* Pin with Pulse Halo */}
                         <div className="relative mt-2 flex flex-col items-center">
                           {mapPinPulse && (
                             <span
-                              className="h-10 w-10 rounded-full animate-ping absolute opacity-30"
-                              style={{ backgroundColor: mapPinColor }}
+                              className="h-10 w-10 rounded-full border-2 absolute -top-1.5 opacity-25"
+                              style={{ borderColor: mapPinColor, backgroundColor: mapPinColor }}
                             />
                           )}
                           <div

@@ -64,6 +64,14 @@ export default function BranchesSetupPage() {
   const [editForm, setEditForm] = useState<BranchData>(INITIAL_BRANCH);
   const [savingBranch, setSavingBranch] = useState(false);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && editModalOpen) setEditModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editModalOpen]);
+
   // Load existing settings if available
   useEffect(() => {
     fetch("/api/admin/whatsapp/settings")
@@ -142,25 +150,29 @@ export default function BranchesSetupPage() {
         </Link>
       </div>
 
-      {/* Top Header: BRANCHES (1/1) */}
-      <div className="mb-4 flex items-center gap-2 text-[12px] font-bold uppercase tracking-wider text-[#64748b]">
-        <MapPin className="h-4 w-4 text-[#94a3b8] stroke-[1.8]" />
-        <span>BRANCHES</span>
-        <span className="font-normal text-[#94a3b8]">(1/1)</span>
+      {/* Top Header */}
+      <div className="mb-5">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
+          <MapPin className="h-4 w-4 text-slate-500 dark:text-zinc-400 stroke-[1.8]" />
+          <span>Branches (1/1)</span>
+        </div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Clinic Branches &amp; WhatsApp Lines
+        </h1>
       </div>
 
       <div className="space-y-4">
         {/* ========================================================================= */}
         {/* CARD 1: CLINIC DEFAULT WHATSAPP NUMBER                                    */}
         {/* ========================================================================= */}
-        <div className="rounded-2xl border border-[#e2e8f0]/90 bg-white p-7 shadow-xs">
+        <div className="rounded-[6px] border border-[#e2e8f0] dark:border-zinc-800 bg-white dark:bg-[#111216] p-7 shadow-xs">
           {/* Header Title with Chat Bubble */}
-          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-wider text-[#64748b]">
-            <MessageCircle className="h-4 w-4 text-[#64748b] stroke-[1.8]" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
+            <MessageCircle className="h-4 w-4 text-slate-500 dark:text-zinc-400 stroke-[1.8]" />
             <span>CLINIC DEFAULT WHATSAPP NUMBER</span>
           </div>
 
-          <p className="mt-2 text-[13px] text-[#64748b]">
+          <p className="mt-2 text-[13px] text-slate-600 dark:text-zinc-400">
             Used by any branch that doesn&apos;t have its own number connected.
           </p>
 
@@ -170,9 +182,10 @@ export default function BranchesSetupPage() {
               <button
                 type="button"
                 onClick={() => setAdvancedOpen(!advancedOpen)}
-                className="flex items-center gap-1.5 text-left text-[13px] font-normal text-[#64748b] hover:text-[#334155] transition-colors"
+                aria-expanded={advancedOpen}
+                className="flex items-center gap-1.5 text-left text-[13px] font-normal text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
-                <span className="text-[10px]">{advancedOpen ? "▼" : "▶"}</span>
+                <span className="text-[11px]" aria-hidden="true">{advancedOpen ? "▼" : "▶"}</span>
                 <span>
                   Advanced: connect a brand-new number instead (no existing WhatsApp app to keep)
                 </span>
@@ -224,9 +237,10 @@ export default function BranchesSetupPage() {
               <button
                 type="button"
                 onClick={() => setManualIdOpen(!manualIdOpen)}
-                className="flex items-center gap-1.5 text-left text-[13px] font-normal text-[#64748b] hover:text-[#334155] transition-colors"
+                aria-expanded={manualIdOpen}
+                className="flex items-center gap-1.5 text-left text-[13px] font-normal text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
-                <span className="text-[10px]">{manualIdOpen ? "▼" : "▶"}</span>
+                <span className="text-[11px]" aria-hidden="true">{manualIdOpen ? "▼" : "▶"}</span>
                 <span>Already have a Phone Number ID? Enter it manually</span>
               </button>
 
@@ -235,20 +249,22 @@ export default function BranchesSetupPage() {
                   <div>
                     <input
                       type="text"
+                      aria-label="WhatsApp display phone number"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-3 text-[13px] text-[#1e293b] placeholder:text-[#94a3b8] focus:border-blue-500 focus:outline-none"
+                      className="w-full rounded-[6px] border border-[#cbd5e1] dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-[13px] text-[#1e293b] dark:text-zinc-100 placeholder:text-slate-500 dark:placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
 
                   <div>
                     <input
                       type="text"
+                      aria-label="WhatsApp Phone Number ID"
                       value={phoneNumberId}
                       onChange={(e) => setPhoneNumberId(e.target.value)}
                       placeholder="Phone Number ID (from Meta Business Manager)"
-                      className="w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-3 text-[13px] text-[#1e293b] placeholder:text-[#94a3b8] focus:border-blue-500 focus:outline-none"
+                      className="w-full rounded-[6px] border border-[#cbd5e1] dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-[13px] text-[#1e293b] dark:text-zinc-100 placeholder:text-slate-500 dark:placeholder:text-zinc-400 focus:border-blue-500 focus:outline-none"
                     />
                   </div>
 
@@ -313,27 +329,27 @@ export default function BranchesSetupPage() {
         {/* ========================================================================= */}
         {/* CARD 2: BRANCH ITEM (Main Clinic) matching bottom of screenshot 2         */}
         {/* ========================================================================= */}
-        <div className="flex items-center justify-between rounded-2xl border border-[#e2e8f0]/90 bg-white p-5 shadow-xs">
+        <div className="flex items-center justify-between rounded-[6px] border border-[#e2e8f0] dark:border-zinc-800 bg-white dark:bg-[#111216] p-5 shadow-xs">
           <div className="flex items-center gap-3.5">
             {/* Purple Icon */}
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ede9fe] text-[#7c3aed]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-[#ede9fe] dark:bg-violet-950/50 text-[#6d28d9] dark:text-violet-300">
               <Building2 className="h-5 w-5" />
             </div>
 
             {/* Main Clinic Title & Badges */}
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold text-[15px] text-[#0f172a]">{branch.name}</span>
+              <span className="font-bold text-[15px] text-[#0f172a] dark:text-white">{branch.name}</span>
               {branch.isMain && (
-                <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 text-[10px] font-bold text-[#15803d]">
+                <span className="rounded-[4px] bg-[#dcfce7] dark:bg-emerald-950/60 px-2 py-0.5 text-[11px] font-bold text-[#15803d] dark:text-emerald-300">
                   MAIN
                 </span>
               )}
               {branch.sharedWa && (
-                <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-medium text-[#64748b]">
+                <span className="rounded-[4px] bg-[#f1f5f9] dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                   Shared WA
                 </span>
               )}
-              <span className="rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[10px] font-medium text-[#64748b]">
+              <span className="rounded-[4px] bg-[#f1f5f9] dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                 Quality: {branch.quality}
               </span>
             </div>
@@ -343,7 +359,8 @@ export default function BranchesSetupPage() {
           <button
             type="button"
             onClick={handleOpenEditModal}
-            className="rounded-lg p-2 text-[#94a3b8] transition-colors hover:bg-slate-50 hover:text-[#475569]"
+            aria-label="Edit branch"
+            className="rounded-lg p-2 text-slate-500 dark:text-zinc-400 transition-colors hover:bg-slate-50 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white"
             title="Edit Branch"
           >
             <Pencil className="h-4 w-4 stroke-[1.8]" />
@@ -355,16 +372,21 @@ export default function BranchesSetupPage() {
       {/* EDIT BRANCH MODAL (EXACT 1:1 MATCH TO USER SCREENSHOT)                    */}
       {/* ========================================================================= */}
       {editModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-lg rounded-2xl border border-[#e2e8f0] bg-white shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-branch-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs overflow-y-auto"
+        >
+          <div className="relative w-full max-w-lg rounded-[6px] border border-[#e2e8f0] dark:border-zinc-700 bg-white dark:bg-[#111216] shadow-xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b border-[#f1f5f9] px-6 py-5">
-              <h2 className="text-lg font-bold text-[#0f172a]">Edit Branch</h2>
+            <div className="flex items-center justify-between border-b border-[#f1f5f9] dark:border-zinc-800 px-6 py-5">
+              <h2 id="edit-branch-title" className="text-lg font-bold text-[#0f172a] dark:text-white">Edit Branch</h2>
               <button
                 type="button"
                 onClick={() => setEditModalOpen(false)}
-                className="rounded-lg p-1 text-[#94a3b8] transition-colors hover:bg-slate-50 hover:text-[#334155]"
-                aria-label="Close"
+                className="rounded-lg p-1 text-slate-500 dark:text-zinc-400 transition-colors hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-white"
+                aria-label="Close edit branch dialog"
               >
                 <X className="h-4 w-4" />
               </button>

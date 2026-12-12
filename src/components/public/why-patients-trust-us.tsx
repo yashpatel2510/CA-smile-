@@ -124,7 +124,7 @@ export function WhyPatientsTrustUs() {
                       <h3 className="font-heading text-lg xl:text-xl font-bold text-white tracking-tight">
                         {item.title}
                       </h3>
-                      <p className="text-xs xl:text-[13px] leading-relaxed text-zinc-400 font-normal">
+                      <p className="text-xs xl:text-[13px] leading-relaxed text-zinc-300 font-normal">
                         {item.description}
                       </p>
                     </motion.div>
@@ -145,7 +145,7 @@ export function WhyPatientsTrustUs() {
                       <h3 className="font-heading text-lg xl:text-xl font-bold text-white tracking-tight">
                         {item.title}
                       </h3>
-                      <p className="text-xs xl:text-[13px] leading-relaxed text-zinc-400 font-normal">
+                      <p className="text-xs xl:text-[13px] leading-relaxed text-zinc-300 font-normal">
                         {item.description}
                       </p>
                     </motion.div>
@@ -211,7 +211,7 @@ export function WhyPatientsTrustUs() {
                 <h3 className="font-heading text-lg font-bold text-white tracking-tight">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm leading-relaxed text-zinc-400 font-normal">
+                <p className="text-xs sm:text-sm leading-relaxed text-zinc-300 font-normal">
                   {item.description}
                 </p>
               </motion.div>

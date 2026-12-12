@@ -164,9 +164,21 @@ export default function SetupSubPage({
         <p className="mt-1 text-sm text-brand-muted">{pageConfig.description}</p>
       </div>
 
-      {/* Blank Workspace Card - No Data Yet */}
-      <div className="flex min-h-[460px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-brand-border/80 bg-brand-surface/40 p-8 shadow-xs">
-        {/* Intentionally blank canvas ready for step-by-step design */}
+      {/* Helpful Empty State when visiting an unconfigured setup slug */}
+      <div className="flex min-h-[360px] w-full flex-col items-center justify-center gap-3 rounded-[6px] border border-dashed border-brand-border bg-brand-surface p-8 text-center">
+        <p className="font-heading text-base font-semibold text-brand-text">
+          No extra configuration fields for {pageConfig.title}
+        </p>
+        <p className="max-w-md text-xs leading-relaxed text-brand-muted">
+          Core configuration for this clinic area is managed from the primary Setup directory and Clinic Branding controls.
+        </p>
+        <Link
+          href="/admin/setup"
+          className="mt-1 inline-flex items-center gap-1.5 rounded-[4px] border border-brand-border bg-brand-background px-3.5 py-2 text-xs font-medium text-brand-text hover:border-zinc-500"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Back to Clinic Setup</span>
+        </Link>
       </div>
     </div>
   );

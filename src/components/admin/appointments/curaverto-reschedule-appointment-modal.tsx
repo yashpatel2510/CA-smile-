@@ -229,12 +229,15 @@ export function CuravertoRescheduleAppointmentModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Reschedule Appointment"
       className="fixed inset-0 z-[130] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[440px] rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-[440px] rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 animate-in zoom-in-95 duration-150"
       >
         {/* Header (matches screenshot: blue clock icon, Reschedule Appointment title, X button) */}
         <div className="flex items-center justify-between pb-3">
@@ -249,7 +252,8 @@ export function CuravertoRescheduleAppointmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+            aria-label="Close reschedule appointment dialog"
+            className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>

@@ -166,6 +166,8 @@ export default function AdminFaqsPage() {
       if (res.ok) {
         setConfig((prev) => ({ ...prev, themeMode: mode }));
         notify(`Theme changed to ${mode.toUpperCase()} mode!`);
+      } else {
+        notify("Failed to toggle theme", "error");
       }
     } catch (err: any) {
       notify("Failed to toggle theme", "error");
@@ -802,16 +804,18 @@ export default function AdminFaqsPage() {
 
       {/* MODAL: ADD / EDIT QUESTION */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="w-full max-w-xl rounded-3xl border border-brand-border bg-brand-surface p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-label={editingItem ? "Edit FAQ question" : "Add new FAQ question"}>
+          <div className="w-full max-w-xl rounded-2xl border border-brand-border bg-brand-surface p-6 shadow-xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between border-b border-brand-border pb-4">
-              <h3 className="font-heading text-base font-bold text-brand-text flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-brand-primary" />
+              <h2 className="font-heading text-base font-bold text-brand-text flex items-center gap-2">
+                <HelpCircle className="h-4 w-4 text-brand-primary" aria-hidden="true" />
                 <span>{editingItem ? "Edit Question" : "Add New Question"}</span>
-              </h3>
+              </h2>
               <button
+                type="button"
+                aria-label="Close modal"
                 onClick={() => setIsModalOpen(false)}
-                className="text-brand-muted hover:text-brand-text p-1 text-sm font-semibold"
+                className="rounded-md text-brand-muted hover:text-brand-text p-1.5 text-sm font-semibold"
               >
                 ✕
               </button>

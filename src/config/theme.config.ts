@@ -16,11 +16,11 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       body: "'Inter', sans-serif",
     },
     colors: {
-      primary: "#0d9488", // Teal 600
-      primaryHover: "#0f766e", // Teal 700
+      primary: "#0f766e", // Teal 700 (WCAG AA >= 4.5:1 with white)
+      primaryHover: "#115e59", // Teal 800
       primaryForeground: "#ffffff",
-      secondary: "#0284c7", // Sky 600
-      secondaryHover: "#0369a1",
+      secondary: "#0369a1", // Sky 700
+      secondaryHover: "#075985",
       secondaryForeground: "#ffffff",
       accent: "#ccfbf1", // Teal 100
       accentForeground: "#115e59",
@@ -28,7 +28,7 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       surface: "#ffffff",
       surfaceBorder: "#e2e8f0", // Slate 200
       textPrimary: "#0f172a", // Slate 900
-      textMuted: "#64748b", // Slate 500
+      textMuted: "#475569", // Slate 600 (>= 4.5:1 on white/slate-50)
     },
   },
   "emerald-wellness": {
@@ -41,11 +41,11 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       body: "'Inter', sans-serif",
     },
     colors: {
-      primary: "#059669", // Emerald 600
-      primaryHover: "#047857",
+      primary: "#047857", // Emerald 700
+      primaryHover: "#065f46",
       primaryForeground: "#ffffff",
-      secondary: "#10b981", // Emerald 500
-      secondaryHover: "#059669",
+      secondary: "#047857",
+      secondaryHover: "#065f46",
       secondaryForeground: "#ffffff",
       accent: "#d1fae5", // Emerald 100
       accentForeground: "#065f46",
@@ -53,7 +53,7 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       surface: "#ffffff",
       surfaceBorder: "#e5e7eb",
       textPrimary: "#111827",
-      textMuted: "#6b7280",
+      textMuted: "#4b5563",
     },
   },
   "sapphire-care": {
@@ -91,11 +91,11 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       body: "'Inter', sans-serif",
     },
     colors: {
-      primary: "#e11d48", // Rose 600
-      primaryHover: "#be123c",
+      primary: "#be123c", // Rose 700
+      primaryHover: "#9f1239",
       primaryForeground: "#ffffff",
-      secondary: "#9333ea", // Purple 600
-      secondaryHover: "#7e22ce",
+      secondary: "#7e22ce", // Purple 700
+      secondaryHover: "#6b21a8",
       secondaryForeground: "#ffffff",
       accent: "#ffe4e6", // Rose 100
       accentForeground: "#9f1239",
@@ -103,7 +103,7 @@ export const clinicThemes: Record<string, ClinicTheme> = {
       surface: "#ffffff",
       surfaceBorder: "#fecdd3",
       textPrimary: "#1e1b4b",
-      textMuted: "#706e8b",
+      textMuted: "#52527a",
     },
   },
 };

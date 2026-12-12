@@ -96,9 +96,9 @@ export function DoctorOwnerProfile() {
                 </span>
               </div>
 
-              <h4 className="font-heading text-xl font-bold text-brand-text sm:text-2xl">
+              <h3 className="font-heading text-xl font-bold text-brand-text sm:text-2xl">
                 Compassionate Care Directed by {doctorName}
-              </h4>
+              </h3>
 
               <p className="text-sm leading-relaxed text-brand-muted">
                 {doctorBio}
@@ -162,18 +162,18 @@ export function DoctorOwnerProfile() {
               <Award className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                 Clinic Ownership
               </span>
-              <h4 className="font-heading text-base font-bold text-brand-text">
+              <h3 className="font-heading text-base font-bold text-brand-text">
                 {ownerName}
-              </h4>
+              </h3>
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-brand-muted">
             {ownerBio}
           </p>
-          <div className="mt-4 border-t border-brand-border/60 pt-3 text-[11px] text-brand-muted">
+          <div className="mt-4 border-t border-brand-border/60 pt-3 text-xs text-brand-muted">
             Role: <strong>{ownerTitle}</strong>
           </div>
         </Card>
@@ -184,18 +184,18 @@ export function DoctorOwnerProfile() {
               <Clock className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted">
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-muted">
                 Working Hours &amp; Location
               </span>
-              <h4 className="font-heading text-base font-bold text-brand-text">
+              <h3 className="font-heading text-base font-bold text-brand-text">
                 Patient Consultations
-              </h4>
+              </h3>
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-brand-muted">
             {workingHours}
           </p>
-          <div className="mt-4 flex items-center justify-between border-t border-brand-border/60 pt-3 text-[11px] text-brand-muted">
+          <div className="mt-4 flex items-center justify-between border-t border-brand-border/60 pt-3 text-xs text-brand-muted">
             <span className="truncate">{address}</span>
             <span className="font-mono text-brand-primary">Open Daily</span>
           </div>

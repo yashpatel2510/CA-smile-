@@ -5,7 +5,7 @@ import { PharmacyPosWorkspace } from "@/components/admin/pharmacy/pharmacy-pos-w
 
 export default function PharmacyPosPage() {
   return (
-    <div className="min-h-full bg-slate-50/50 p-2.5 sm:p-6 lg:p-8">
+    <div className="mx-auto min-h-full max-w-[1600px] p-3 sm:p-5 lg:p-6">
       <PharmacyPosWorkspace />
     </div>
   );

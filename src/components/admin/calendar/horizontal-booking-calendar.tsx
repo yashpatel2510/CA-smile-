@@ -323,10 +323,10 @@ export function HorizontalBookingCalendar({
               {/* "TODAY" micro badge indicator */}
               {day.isToday && (
                 <span
-                  className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.2 text-[9px] font-black uppercase tracking-wider ${
+                  className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.2 text-[11px] font-black uppercase tracking-wider ${
                     isSelected
                       ? "bg-teal-400 text-stone-950 shadow-xs"
-                      : "bg-teal-600 text-white shadow-xs"
+                      : "bg-teal-700 text-white shadow-xs"
                   }`}
                 >
                   Today
@@ -352,8 +352,8 @@ export function HorizontalBookingCalendar({
                   {day.dayNumber}
                 </span>
                 <span
-                  className={`text-[10px] font-medium uppercase ${
-                    isSelected ? "text-stone-400" : "text-stone-400"
+                  className={`text-[11px] font-medium uppercase ${
+                    isSelected ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
                   {day.monthName}
@@ -366,14 +366,14 @@ export function HorizontalBookingCalendar({
               <div className="w-full mt-1.5 flex flex-col gap-1">
                 {/* Pending Bookings Pill */}
                 <div
-                  className={`flex items-center justify-between rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                  className={`flex items-center justify-between rounded-md px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
                     isSelected
                       ? day.pendingCount > 0
                         ? "bg-amber-400/25 text-amber-300 border border-amber-400/30"
-                        : "bg-stone-900/80 text-stone-500"
+                        : "bg-stone-900/80 text-stone-400"
                       : day.pendingCount > 0
                         ? "bg-amber-50 text-amber-800 border border-amber-200"
-                        : "bg-stone-50 text-stone-400 border border-stone-100"
+                        : "bg-stone-50 text-stone-500 border border-stone-100"
                   }`}
                   title={`${day.pendingCount} pending booking(s)`}
                 >
@@ -396,14 +396,14 @@ export function HorizontalBookingCalendar({
 
                 {/* Confirmed Bookings Pill */}
                 <div
-                  className={`flex items-center justify-between rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
+                  className={`flex items-center justify-between rounded-md px-1.5 py-0.5 text-[11px] font-semibold transition-colors ${
                     isSelected
                       ? day.confirmedCount > 0
                         ? "bg-emerald-400/25 text-emerald-300 border border-emerald-400/30"
-                        : "bg-stone-900/80 text-stone-500"
+                        : "bg-stone-900/80 text-stone-400"
                       : day.confirmedCount > 0
                         ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                        : "bg-stone-50 text-stone-400 border border-stone-100"
+                        : "bg-stone-50 text-stone-500 border border-stone-100"
                   }`}
                   title={`${day.confirmedCount} confirmed booking(s)`}
                 >

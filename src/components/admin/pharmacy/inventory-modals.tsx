@@ -32,6 +32,20 @@ import {
 } from "@/lib/pharmacy/pharmacy-inventory";
 import { getPharmacyItemLineTotal } from "@/lib/pharmacy/pharmacy-math";
 
+const INPUT_CLASS =
+  "w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 dark:focus:border-zinc-400 focus:outline-none";
+
+function useEscClose(active: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!active) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [active, onClose]);
+}
+
 /* ============================================================================
    1. QUICK RESTOCK / WRITE-OFF / STOCK COUNT MODAL
 ============================================================================ */
@@ -73,6 +87,8 @@ export function StockAdjustModal({
   const [supplierName, setSupplierName] = useState<string>("");
   const [note, setNote] = useState<string>("");
   const [selectedBatchId, setSelectedBatchId] = useState<string>("");
+
+  useEscClose(Boolean(medicine), onClose);
 
   const packSize = Math.max(1, Number(medicine?.packSize) || 1);
   const packLabel = medicine?.packLabel?.trim() || "Pack";
@@ -133,83 +149,93 @@ export function StockAdjustModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="stock-adjust-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white border border-slate-300 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+        className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden max-h-[92dvh] flex flex-col"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-slate-900 truncate">
-              Manage Stock: {medicine.name}
+            <h3
+              id="stock-adjust-title"
+              className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate"
+            >
+              Adjust Stock — {medicine.name}
             </h3>
-            <p className="text-[11px] text-slate-500">
-              Current Stock:{" "}
-              <span className="font-mono font-bold text-slate-900">{currentStock}</span>{" "}
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              Current on hand:{" "}
+              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                {currentStock}
+              </span>{" "}
               ({medicine.form})
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[4px] border border-slate-200 bg-white text-slate-500 hover:text-slate-800"
+            aria-label="Close stock modal"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 hover:text-zinc-900"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-3.5 overflow-y-auto">
+        <div className="p-4 space-y-3.5 overflow-y-auto overscroll-contain">
           {/* Action Type Selector */}
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 divide-x divide-zinc-200 dark:divide-zinc-800 overflow-hidden">
             <button
               type="button"
               onClick={() => setActionTab("PURCHASE")}
-              className={`flex items-center justify-center gap-1 rounded-[4px] border py-2 px-2 text-xs font-bold ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium transition-colors ${
                 actionTab === "PURCHASE"
-                  ? "bg-emerald-700 text-white border-emerald-700"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                  : "text-zinc-600 dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800"
               }`}
             >
               <PackagePlus className="h-3.5 w-3.5" />
-              <span>Restock (+)</span>
+              <span>Restock</span>
             </button>
             <button
               type="button"
               onClick={() => setActionTab("DAMAGE")}
-              className={`flex items-center justify-center gap-1 rounded-[4px] border py-2 px-2 text-xs font-bold ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium transition-colors ${
                 actionTab === "DAMAGE"
-                  ? "bg-rose-700 text-white border-rose-700"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                  : "text-zinc-600 dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800"
               }`}
             >
               <PackageMinus className="h-3.5 w-3.5" />
-              <span>Write-Off (-)</span>
+              <span>Write-off</span>
             </button>
             <button
               type="button"
               onClick={() => setActionTab("SET")}
-              className={`flex items-center justify-center gap-1 rounded-[4px] border py-2 px-2 text-xs font-bold ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-medium transition-colors ${
                 actionTab === "SET"
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                  ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                  : "text-zinc-600 dark:text-zinc-400 hover:bg-white dark:hover:bg-zinc-800"
               }`}
             >
               <Sliders className="h-3.5 w-3.5" />
-              <span>Set Exact</span>
+              <span>Set exact</span>
             </button>
           </div>
 
           {/* Active Batches (FEFO Order) */}
           {fefoBatches.length > 0 && (
-            <div className="rounded-[4px] border border-slate-200 bg-white p-2.5 space-y-1.5">
-              <div className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-                <span>Batches — FEFO Dispatch Order ({fefoBatches.length})</span>
+            <div className="rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/30 p-2.5 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                <span>FEFO batch queue ({fefoBatches.length})</span>
                 {actionTab !== "PURCHASE" && (
-                  <span className="text-[10px] font-semibold normal-case text-teal-700">
-                    Tap batch to target or leave Auto FEFO
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-300">
+                    Click batch to target
                   </span>
                 )}
               </div>
@@ -225,29 +251,29 @@ export function StockAdjustModal({
                       onClick={() =>
                         setSelectedBatchId((prev) => (prev === b.id ? "" : b.id))
                       }
-                      className={`w-full flex items-center justify-between gap-2 rounded-[3px] border px-2 py-1 text-left text-[11px] transition ${
+                      className={`w-full flex items-center justify-between gap-2 rounded-[4px] border px-2.5 py-1.5 text-left text-[11px] transition ${
                         actionTab !== "PURCHASE" && isSelected
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-100 bg-slate-50 text-slate-800"
+                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950"
+                          : "border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-zinc-800 dark:text-zinc-200"
                       }`}
                     >
-                      <span className="font-mono font-bold truncate">
-                        {idx === 0 && b.qty > 0 ? "FEFO #1 " : ""}
+                      <span className="font-mono font-medium truncate">
+                        {idx === 0 && b.qty > 0 ? "#1 " : ""}
                         {b.batchNumber}
                       </span>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 tabular-nums">
                         <span
-                          className={`rounded-[2px] px-1 py-0.2 text-[9.5px] font-bold ${
+                          className={`rounded-[3px] px-1.5 py-0.5 text-[11px] font-medium ${
                             exp.status === "expired"
-                              ? "bg-rose-600 text-white"
+                              ? "bg-rose-100 text-rose-800"
                               : exp.status === "expiring_30" || exp.status === "expiring_90"
-                              ? "bg-amber-200 text-amber-950"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-amber-100 text-amber-900"
+                              : "bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"
                           }`}
                         >
-                          {b.expiryDate || "No Exp"}
+                          {b.expiryDate || "No expiry"}
                         </span>
-                        <span className="font-mono font-extrabold">Qty: {b.qty}</span>
+                        <span className="font-mono font-semibold">Qty {b.qty}</span>
                       </div>
                     </button>
                   );
@@ -257,23 +283,25 @@ export function StockAdjustModal({
           )}
 
           {/* Quantity & Strip Converter */}
-          <div className="rounded-[6px] border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+          <div className="rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 p-3 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-xs font-bold text-slate-800">
+              <label className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                 {actionTab === "SET"
-                  ? "Counted Physical Stock (Units)"
+                  ? "Physical count (units)"
                   : actionTab === "DAMAGE"
-                  ? "Expired / Damaged Qty"
-                  : "Received Quantity"}
+                  ? "Write-off quantity"
+                  : "Received quantity"}
               </label>
 
               {actionTab !== "SET" && packSize > 1 && (
-                <div className="inline-flex rounded-[4px] border border-slate-300 bg-white p-0.5 text-[11px] font-bold">
+                <div className="inline-flex rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 divide-x divide-zinc-200 dark:divide-zinc-700 overflow-hidden text-[11px] font-medium">
                   <button
                     type="button"
                     onClick={() => setInputMode("packs")}
-                    className={`rounded-[3px] px-2 py-0.5 ${
-                      inputMode === "packs" ? "bg-slate-900 text-white" : "text-slate-600"
+                    className={`px-2 py-1 ${
+                      inputMode === "packs"
+                        ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                        : "text-zinc-600 dark:text-zinc-400"
                     }`}
                   >
                     {packLabel}s (&times;{packSize})
@@ -281,11 +309,13 @@ export function StockAdjustModal({
                   <button
                     type="button"
                     onClick={() => setInputMode("units")}
-                    className={`rounded-[3px] px-2 py-0.5 ${
-                      inputMode === "units" ? "bg-slate-900 text-white" : "text-slate-600"
+                    className={`px-2 py-1 ${
+                      inputMode === "units"
+                        ? "bg-zinc-950 text-white dark:bg-zinc-100 dark:text-zinc-950"
+                        : "text-zinc-600 dark:text-zinc-400"
                     }`}
                   >
-                    Loose Units
+                    Loose units
                   </button>
                 </div>
               )}
@@ -298,17 +328,17 @@ export function StockAdjustModal({
                 required
                 value={qtyValue}
                 onChange={(e) => setQtyValue(e.target.value)}
-                className="w-28 rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-sm font-mono font-bold text-slate-900"
+                className="w-28 h-9 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 text-sm font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums focus:border-zinc-900 focus:outline-none"
               />
-              <div className="text-xs text-slate-600">
+              <div className="text-xs text-zinc-600 dark:text-zinc-400">
                 {actionTab !== "SET" && inputMode === "packs" && packSize > 1 && (
-                  <div className="font-mono text-[11px] text-slate-500">
+                  <div className="font-mono text-[11px] text-zinc-500">
                     {rawNum} {packLabel}(s) = {computedUnits} units
                   </div>
                 )}
                 <div>
-                  New Stock:{" "}
-                  <span className="font-mono font-extrabold text-slate-900 text-sm">
+                  Resulting stock:{" "}
+                  <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-100 text-sm tabular-nums">
                     {previewStock}
                   </span>
                 </div>
@@ -320,19 +350,19 @@ export function StockAdjustModal({
           {actionTab === "PURCHASE" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  New Batch Number (Blank = active batch)
+                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  Batch number
                 </label>
                 <input
                   type="text"
                   value={batchNumber}
                   onChange={(e) => setBatchNumber(e.target.value)}
                   placeholder={medicine.batchNumber || "e.g. BATCH-26A"}
-                  className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs font-mono"
+                  className={`${INPUT_CLASS} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                   Expiry (YYYY-MM)
                 </label>
                 <input
@@ -340,12 +370,12 @@ export function StockAdjustModal({
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
                   placeholder="2028-06"
-                  className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs font-mono"
+                  className={`${INPUT_CLASS} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  Purchase Cost / Unit ({currencyLabel.trim()})
+                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  Cost per unit ({currencyLabel.trim()})
                 </label>
                 <input
                   type="number"
@@ -354,27 +384,27 @@ export function StockAdjustModal({
                   value={unitCost}
                   onChange={(e) => setUnitCost(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs font-mono"
+                  className={`${INPUT_CLASS} font-mono`}
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  Supplier / Distributor
+                <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  Supplier
                 </label>
                 <input
                   type="text"
                   value={supplierName}
                   onChange={(e) => setSupplierName(e.target.value)}
                   placeholder="e.g. Apollo Wholesale"
-                  className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-              Reason / Bill Reference Note
+            <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Note or invoice reference
             </label>
             <input
               type="text"
@@ -382,30 +412,30 @@ export function StockAdjustModal({
               onChange={(e) => setNote(e.target.value)}
               placeholder={
                 actionTab === "DAMAGE"
-                  ? "e.g. Expired batch write-off / Damaged bottle"
+                  ? "e.g. Expired batch write-off"
                   : actionTab === "SET"
-                  ? "e.g. Monthly physical stock audit"
-                  : "e.g. Vendor Bill #INV-882"
+                  ? "e.g. Monthly stock audit"
+                  : "e.g. Distributor bill #INV-882"
               }
-              className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs"
+              className={INPUT_CLASS}
             />
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex justify-end gap-2">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 flex justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[4px] border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700"
+            className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving || (actionTab !== "SET" && computedUnits <= 0)}
-            className="rounded-[4px] bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white disabled:opacity-45"
+            className="rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-4 py-2 text-xs font-medium text-white disabled:opacity-45"
           >
-            {saving ? "Saving..." : "Update Stock"}
+            {saving ? "Saving..." : "Update stock"}
           </button>
         </div>
       </form>
@@ -434,6 +464,8 @@ export function ReorderListModal({
 }: ReorderListModalProps) {
   const [orderMap, setOrderMap] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
+
+  useEscClose(open, onClose);
 
   const suggestions: ReorderSuggestionItem[] = useMemo(
     () => buildReorderItems(medicines),
@@ -487,54 +519,63 @@ export function ReorderListModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="reorder-modal-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full sm:max-w-2xl rounded-t-[8px] sm:rounded-[6px] bg-white border border-slate-300 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="w-full sm:max-w-2xl rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden max-h-[92dvh] flex flex-col">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <PackageCheck className="h-4 w-4 text-amber-700 shrink-0" />
+            <PackageCheck className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-slate-900 truncate">
-                Low-Stock Reorder Purchase List ({suggestions.length})
+              <h3
+                id="reorder-modal-title"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate"
+              >
+                Reorder Purchase List ({suggestions.length})
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Adjust quantities &amp; send directly to your distributor via WhatsApp
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Review low-stock quantities and send purchase order via WhatsApp
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[4px] border border-slate-200 bg-white text-slate-500"
+            aria-label="Close reorder modal"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-3 overflow-y-auto">
+        <div className="p-4 space-y-2 overflow-y-auto overscroll-contain">
           {suggestions.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-500">
-              All medicines are currently above their low-stock alert threshold.
+            <div className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              All catalog items are above their reorder threshold.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
               {suggestions.map((item) => {
                 const orderQty = orderMap[item.medicineId] ?? item.suggestedOrderUnits;
                 return (
                   <div
                     key={item.medicineId}
-                    className="rounded-[4px] border border-slate-200 bg-slate-50/70 p-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2"
+                    className="p-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 bg-white dark:bg-zinc-950/30"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-slate-900 truncate">
+                      <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                         {item.name}{" "}
-                        <span className="font-normal text-slate-500">({item.form})</span>
+                        <span className="font-normal text-zinc-500">({item.form})</span>
                       </div>
-                      <div className="text-[10.5px] text-slate-500 flex flex-wrap gap-2">
-                        <span className="text-rose-700 font-bold">
-                          Stock: {item.stockQty} / Min {item.lowStockThreshold}
+                      <div className="text-[11px] text-zinc-500 flex flex-wrap gap-2 mt-0.5">
+                        <span className="inline-flex items-center gap-1 text-rose-600 font-medium">
+                          <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+                          {item.stockQty} left / min {item.lowStockThreshold}
                         </span>
                         {item.supplierName && <span>Supplier: {item.supplierName}</span>}
                         {item.packSize > 1 && (
@@ -544,8 +585,8 @@ export function ReorderListModal({
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10.5px] font-semibold text-slate-500">Order Qty:</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] text-zinc-500">Order</span>
                       <input
                         type="number"
                         min={0}
@@ -556,7 +597,7 @@ export function ReorderListModal({
                             [item.medicineId]: Math.max(0, Math.round(Number(e.target.value) || 0)),
                           }))
                         }
-                        className="w-20 rounded-[4px] border border-slate-300 bg-white px-2 py-1 text-right font-mono text-xs font-bold"
+                        className="w-20 h-8 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-right font-mono text-xs font-semibold tabular-nums"
                       />
                     </div>
                   </div>
@@ -566,12 +607,12 @@ export function ReorderListModal({
           )}
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs text-slate-600">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="text-xs text-zinc-600 dark:text-zinc-400">
             {estTotal > 0 ? (
               <span>
-                Est. Cost:{" "}
-                <strong className="font-mono text-slate-900">
+                Est. cost:{" "}
+                <strong className="font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
                   {currencyLabel}
                   {estTotal.toFixed(2)}
                 </strong>
@@ -585,19 +626,23 @@ export function ReorderListModal({
               type="button"
               disabled={activeItems.length === 0}
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:border-zinc-400 disabled:opacity-45"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copied!" : "Copy List"}</span>
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald-600" />
+              ) : (
+                <ClipboardCopy className="h-3.5 w-3.5" />
+              )}
+              <span>{copied ? "Copied" : "Copy list"}</span>
             </button>
             <button
               type="button"
               disabled={activeItems.length === 0}
               onClick={handleSendWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-45"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-45"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>WhatsApp Distributor</span>
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-600" />
+              <span>Send via WhatsApp</span>
             </button>
           </div>
         </div>
@@ -616,17 +661,27 @@ interface StockLedgerModalProps {
   onClose: () => void;
 }
 
-const MOVEMENT_BADGES: Record<PharmacyStockMovementType, string> = {
-  PURCHASE: "bg-emerald-100 text-emerald-800",
-  RETURN: "bg-sky-100 text-sky-800",
-  SALE: "bg-slate-100 text-slate-700",
-  DAMAGE: "bg-rose-100 text-rose-700",
-  ADJUSTMENT: "bg-amber-100 text-amber-800",
+const MOVEMENT_LABELS: Record<PharmacyStockMovementType, string> = {
+  PURCHASE: "Purchase",
+  RETURN: "Return",
+  SALE: "Sale",
+  DAMAGE: "Write-off",
+  ADJUSTMENT: "Adjust",
+};
+
+const MOVEMENT_DOT: Record<PharmacyStockMovementType, string> = {
+  PURCHASE: "bg-emerald-500",
+  RETURN: "bg-sky-500",
+  SALE: "bg-zinc-400",
+  DAMAGE: "bg-rose-500",
+  ADJUSTMENT: "bg-amber-500",
 };
 
 export function StockLedgerModal({ open, movements, onClose }: StockLedgerModalProps) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"ALL" | PharmacyStockMovementType>("ALL");
+
+  useEscClose(open, onClose);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -646,99 +701,103 @@ export function StockLedgerModal({ open, movements, onClose }: StockLedgerModalP
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="stock-ledger-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="w-full sm:max-w-3xl rounded-t-[8px] sm:rounded-[6px] bg-white border border-slate-300 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="w-full sm:max-w-3xl rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden max-h-[92dvh] flex flex-col">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <History className="h-4 w-4 text-slate-800 shrink-0" />
+            <History className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-slate-900 truncate">
-                Stock Movement Ledger ({movements.length})
+              <h3
+                id="stock-ledger-title"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate"
+              >
+                Stock Ledger ({movements.length})
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Full audit trail of restocks, dispensed bills, write-offs &amp; returns
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Audit log of purchases, billed dispenses, write-offs &amp; returns
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[4px] border border-slate-200 bg-white text-slate-500"
+            aria-label="Close stock ledger"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-4 border-b border-slate-100 space-y-2.5">
+        <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 space-y-2.5 shrink-0">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search medicine, invoice #, supplier, or note..."
-              className="w-full rounded-[4px] border border-slate-200 bg-slate-50 py-2 pl-8 pr-3 text-xs"
+              placeholder="Filter by medicine, invoice #, supplier, or note..."
+              className="w-full h-9 rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950 pl-8 pr-3 text-xs text-zinc-900 dark:text-zinc-100 focus:border-zinc-900 focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-1">
             {(["ALL", "PURCHASE", "SALE", "RETURN", "DAMAGE", "ADJUSTMENT"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setTypeFilter(t)}
-                className={`rounded-[4px] px-2.5 py-1 text-[10.5px] font-bold border ${
+                className={`rounded-[4px] px-2.5 py-1 text-[11px] font-medium border transition-colors ${
                   typeFilter === t
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                    ? "bg-zinc-950 text-white border-zinc-950 dark:bg-zinc-100 dark:text-zinc-950"
+                    : "bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400"
                 }`}
               >
-                {t}
+                {t === "ALL" ? "All" : MOVEMENT_LABELS[t]}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="p-4 overflow-y-auto space-y-2">
+        <div className="p-4 overflow-y-auto overscroll-contain space-y-2">
           {filtered.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
-              No stock movement entries found yet. Restock or dispense a bill to begin tracking.
+            <div className="py-10 text-center text-xs text-zinc-400">
+              No stock movement entries found yet.
             </div>
           ) : (
             <>
               {/* Mobile cards */}
-              <div className="md:hidden space-y-2">
+              <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
                 {filtered.slice(0, 120).map((mov) => (
-                  <div
-                    key={mov.id}
-                    className="rounded-[4px] border border-slate-200 bg-slate-50/60 p-2.5 space-y-1"
-                  >
+                  <div key={mov.id} className="p-3 space-y-1 bg-white dark:bg-zinc-950/30">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-xs font-bold text-slate-900">{mov.medicineName}</div>
+                      <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                        {mov.medicineName}
+                      </div>
                       <span
-                        className={`font-mono text-xs font-extrabold ${
-                          mov.deltaQty >= 0 ? "text-emerald-700" : "text-rose-700"
+                        className={`font-mono text-xs font-semibold tabular-nums ${
+                          mov.deltaQty >= 0 ? "text-emerald-700" : "text-rose-600"
                         }`}
                       >
                         {mov.deltaQty >= 0 ? `+${mov.deltaQty}` : mov.deltaQty}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-slate-500">
-                      <span
-                        className={`rounded-[3px] px-1.5 py-0.5 text-[9.5px] font-bold ${
-                          MOVEMENT_BADGES[mov.type]
-                        }`}
-                      >
-                        {mov.type}
+                    <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-zinc-500">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-300">
+                        <span className={`h-1.5 w-1.5 rounded-full ${MOVEMENT_DOT[mov.type]}`} />
+                        {MOVEMENT_LABELS[mov.type]}
                       </span>
-                      <span>Bal: {mov.balanceAfter}</span>
+                      <span className="font-mono tabular-nums">Bal {mov.balanceAfter}</span>
                       <span>{new Date(mov.createdAt).toLocaleDateString("en-GB")}</span>
                     </div>
                     {(mov.reference || mov.note || mov.supplierName) && (
-                      <div className="text-[10px] text-slate-600 truncate">
+                      <div className="text-[11px] text-zinc-500 truncate">
                         {[mov.reference, mov.supplierName, mov.note].filter(Boolean).join(" • ")}
                       </div>
                     )}
@@ -747,68 +806,71 @@ export function StockLedgerModal({ open, movements, onClose }: StockLedgerModalP
               </div>
 
               {/* Desktop table */}
-              <table className="hidden md:table w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 text-[10.5px] font-bold uppercase text-slate-500">
-                    <th className="py-2 pr-2">Date</th>
-                    <th className="py-2 pr-2">Medicine</th>
-                    <th className="py-2 pr-2">Type</th>
-                    <th className="py-2 pr-2 text-right">Change</th>
-                    <th className="py-2 pr-2 text-right">After</th>
-                    <th className="py-2">Reference / Note</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filtered.slice(0, 150).map((mov) => (
-                    <tr key={mov.id}>
-                      <td className="py-2 pr-2 font-mono text-[10.5px] text-slate-500 whitespace-nowrap">
-                        {new Date(mov.createdAt).toLocaleString("en-GB", {
-                          day: "2-digit",
-                          month: "short",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </td>
-                      <td className="py-2 pr-2 font-semibold text-slate-900">
-                        {mov.medicineName}
-                        {mov.batchNumber && (
-                          <span className="ml-1 font-mono text-[10px] text-slate-400">
-                            ({mov.batchNumber})
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Stock movement history"
+                className="hidden md:block rounded-[4px] border border-zinc-200 dark:border-zinc-800 overflow-hidden"
+              >
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-500">
+                    <tr>
+                      <th className="py-2.5 px-3">Date</th>
+                      <th className="py-2.5 px-3">Medicine</th>
+                      <th className="py-2.5 px-3">Type</th>
+                      <th className="py-2.5 px-3 text-right">Change</th>
+                      <th className="py-2.5 px-3 text-right">Balance</th>
+                      <th className="py-2.5 px-3">Reference</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                    {filtered.slice(0, 150).map((mov) => (
+                      <tr key={mov.id} className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40">
+                        <td className="py-2.5 px-3 font-mono text-[11px] text-zinc-500 whitespace-nowrap tabular-nums">
+                          {new Date(mov.createdAt).toLocaleString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-zinc-900 dark:text-zinc-100">
+                          {mov.medicineName}
+                          {mov.batchNumber && (
+                            <span className="ml-1.5 font-mono text-[10.5px] text-zinc-400">
+                              ({mov.batchNumber})
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300">
+                            {mov.deltaQty >= 0 ? (
+                              <ArrowDownLeft className="h-3 w-3 text-emerald-600" />
+                            ) : (
+                              <ArrowUpRight className="h-3 w-3 text-zinc-400" />
+                            )}
+                            {MOVEMENT_LABELS[mov.type]}
                           </span>
-                        )}
-                      </td>
-                      <td className="py-2 pr-2">
-                        <span
-                          className={`inline-flex items-center gap-0.5 rounded-[3px] px-1.5 py-0.5 text-[10px] font-bold ${
-                            MOVEMENT_BADGES[mov.type]
+                        </td>
+                        <td
+                          className={`py-2.5 px-3 text-right font-mono font-semibold tabular-nums ${
+                            mov.deltaQty >= 0 ? "text-emerald-700" : "text-rose-600"
                           }`}
                         >
-                          {mov.deltaQty >= 0 ? (
-                            <ArrowDownLeft className="h-3 w-3" />
-                          ) : (
-                            <ArrowUpRight className="h-3 w-3" />
-                          )}
-                          {mov.type}
-                        </span>
-                      </td>
-                      <td
-                        className={`py-2 pr-2 text-right font-mono font-extrabold ${
-                          mov.deltaQty >= 0 ? "text-emerald-700" : "text-rose-700"
-                        }`}
-                      >
-                        {mov.deltaQty >= 0 ? `+${mov.deltaQty}` : mov.deltaQty}
-                      </td>
-                      <td className="py-2 pr-2 text-right font-mono font-bold text-slate-700">
-                        {mov.balanceAfter}
-                      </td>
-                      <td className="py-2 text-[11px] text-slate-600 max-w-xs truncate">
-                        {[mov.reference, mov.supplierName, mov.note].filter(Boolean).join(" • ") ||
-                          "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          {mov.deltaQty >= 0 ? `+${mov.deltaQty}` : mov.deltaQty}
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono font-medium text-zinc-700 dark:text-zinc-300 tabular-nums">
+                          {mov.balanceAfter}
+                        </td>
+                        <td className="py-2.5 px-3 text-[11px] text-zinc-500 max-w-xs truncate">
+                          {[mov.reference, mov.supplierName, mov.note].filter(Boolean).join(" • ") ||
+                            "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
         </div>
@@ -844,6 +906,8 @@ export function ReturnInvoiceModal({
 }: ReturnInvoiceModalProps) {
   const [returnMap, setReturnMap] = useState<Record<string, number>>({});
   const [reason, setReason] = useState("");
+
+  useEscClose(Boolean(invoice), onClose);
 
   useEffect(() => {
     if (!invoice) return;
@@ -881,42 +945,50 @@ export function ReturnInvoiceModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/50 p-0 sm:p-4 overscroll-contain"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="return-modal-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white border border-slate-300 shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col"
+        className="w-full sm:max-w-lg rounded-t-[8px] sm:rounded-[6px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden max-h-[92dvh] flex flex-col"
       >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <RotateCcw className="h-4 w-4 text-sky-700 shrink-0" />
+            <RotateCcw className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-slate-900 truncate">
-                Return Medicines — {invoice.invoiceNumber}
+              <h3
+                id="return-modal-title"
+                className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate"
+              >
+                Return Items — {invoice.invoiceNumber}
               </h3>
-              <p className="text-[11px] text-slate-500 truncate">
-                {invoice.patientName} &bull; Restores returned qty back to original batch
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                {invoice.patientName} &bull; Restores returned stock to batch
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-[4px] border border-slate-200 bg-white text-slate-500"
+            aria-label="Close return modal"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="p-4 space-y-3 overflow-y-auto">
+        <div className="p-4 space-y-3 overflow-y-auto overscroll-contain">
           {clinicItems.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-500">
-              This invoice only contains Buy Outside items (no clinic stock deducted).
+            <div className="py-8 text-center text-xs text-zinc-500">
+              This invoice only contains outside pharmacy prescriptions.
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-zinc-200 dark:divide-zinc-800 rounded-[4px] border border-zinc-200 dark:border-zinc-800">
               {clinicItems.map((item) => {
                 const alreadyReturned = Math.max(0, Number(item.returnedQty) || 0);
                 const maxRet = Math.max(0, (Number(item.qty) || 0) - alreadyReturned);
@@ -924,23 +996,24 @@ export function ReturnInvoiceModal({
                 return (
                   <div
                     key={item.id}
-                    className="rounded-[4px] border border-slate-200 bg-slate-50/70 p-2.5 flex items-center justify-between gap-2"
+                    className="p-3 flex items-center justify-between gap-2 bg-white dark:bg-zinc-950/30"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-slate-900 truncate">{item.name}</div>
-                      <div className="text-[10.5px] text-slate-500">
+                      <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                        {item.name}
+                      </div>
+                      <div className="text-[11px] text-zinc-500">
                         Dispensed: {item.qty}
                         {alreadyReturned > 0 ? ` • Returned: ${alreadyReturned}` : ""}
-                        {item.batchNumber ? ` • Batch: ${item.batchNumber}` : ""}
+                        {item.batchNumber ? ` • Batch ${item.batchNumber}` : ""}
                       </div>
                     </div>
                     {maxRet === 0 ? (
-                      <span className="rounded-[3px] bg-slate-200 px-2 py-1 text-[10px] font-bold text-slate-600 shrink-0">
-                        Fully Returned
+                      <span className="rounded-[3px] bg-zinc-100 dark:bg-zinc-800 px-2 py-1 text-[10.5px] font-medium text-zinc-600 dark:text-zinc-400 shrink-0">
+                        Returned
                       </span>
                     ) : (
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[10.5px] text-slate-500">Return:</span>
                         <input
                           type="number"
                           min={0}
@@ -955,14 +1028,14 @@ export function ReturnInvoiceModal({
                               ),
                             }))
                           }
-                          className="w-16 rounded-[4px] border border-slate-300 bg-white px-2 py-1 text-right font-mono text-xs font-bold"
+                          className="w-16 h-8 rounded-[4px] border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-2 text-right font-mono text-xs font-semibold tabular-nums"
                         />
                         <button
                           type="button"
                           onClick={() =>
                             setReturnMap((prev) => ({ ...prev, [item.id]: maxRet }))
                           }
-                          className="rounded-[3px] border border-slate-300 bg-white px-1.5 py-1 text-[10px] font-bold text-slate-700 hover:bg-slate-100"
+                          className="h-8 rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-zinc-400"
                         >
                           All
                         </button>
@@ -975,23 +1048,23 @@ export function ReturnInvoiceModal({
           )}
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-              Return Reason (Optional)
+            <label className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Reason (optional)
             </label>
             <input
               type="text"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g., Unopened strips returned / prescription revised"
-              className="w-full rounded-[4px] border border-slate-200 px-2.5 py-2 text-xs"
+              placeholder="e.g. Unopened strips returned"
+              className={INPUT_CLASS}
             />
           </div>
         </div>
 
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs text-slate-600">
-            Refund Est.:{" "}
-            <strong className="font-mono text-slate-900">
+        <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="text-xs text-zinc-600 dark:text-zinc-400">
+            Refund est.:{" "}
+            <strong className="font-mono font-semibold text-zinc-950 dark:text-zinc-100 tabular-nums">
               {currencyLabel}
               {Math.min(invoice.grandTotal, estimatedRefund).toFixed(2)}
             </strong>{" "}
@@ -1001,16 +1074,16 @@ export function ReturnInvoiceModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-[4px] border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700"
+              className="rounded-[4px] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || selectedUnits <= 0}
-              className="rounded-[4px] bg-slate-900 hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-white disabled:opacity-45"
+              className="rounded-[4px] bg-zinc-950 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 dark:text-zinc-950 px-3.5 py-2 text-xs font-medium text-white disabled:opacity-45"
             >
-              {saving ? "Processing..." : "Confirm Return"}
+              {saving ? "Processing..." : "Confirm return"}
             </button>
           </div>
         </div>

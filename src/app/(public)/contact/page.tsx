@@ -97,6 +97,7 @@ export default async function ContactPage({
           initialConfig={config}
           initialService={searchParams?.treatment || searchParams?.service}
           initialDoctor={searchParams?.doctor}
+          headingLevel="h1"
         />
       </div>
     </div>

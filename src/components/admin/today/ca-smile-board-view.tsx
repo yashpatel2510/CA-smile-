@@ -660,11 +660,11 @@ export function CASmileBoardView() {
                   CA Smile
                 </h1>
                 <DatabaseStatusBadge size="sm" />
-                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#1e3a8a] text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-blue-400">
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#1e3a8a] text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider border border-blue-400">
                   <span className="h-1.5 w-1.5 rounded-[1px] bg-blue-300" />
                   Rescheduled
                 </span>
-                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#7e22ce] text-white px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider border border-purple-400">
+                <span className="hidden md:inline-flex items-center gap-1.5 rounded-[3px] bg-[#7e22ce] text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider border border-purple-400">
                   <span className="h-1.5 w-1.5 rounded-[1px] bg-purple-300" />
                   Follow-Up
                 </span>
@@ -750,7 +750,7 @@ export function CASmileBoardView() {
                   : "border border-red-200 bg-red-50/70 text-red-700 hover:bg-red-100 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300"
               }`}
             >
-              <span className="h-2 w-2 rounded-full bg-red-600 dark:bg-red-400 animate-ping" />
+              <span className="h-2 w-2 rounded-full bg-red-600 dark:bg-red-400" aria-hidden="true" />
               <span>Jump to Today</span>
             </button>
 
@@ -1142,6 +1142,9 @@ export function CASmileBoardView() {
       {/* ================================================================= */}
       {mounted && activePatientDetails && createPortal(
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Patient Appointment Details"
           className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/45 backdrop-blur-xs p-3 sm:p-4 animate-in fade-in duration-150"
           onClick={(e) => {
             // Clicking outside modal content cleanly closes it
@@ -1152,7 +1155,7 @@ export function CASmileBoardView() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-xl rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xl dark:bg-slate-900 dark:border-slate-800 max-h-[92vh] flex flex-col animate-in zoom-in-95 duration-150 overflow-hidden"
+            className="relative w-full max-w-xl rounded-[6px] border border-slate-200/90 bg-white p-5 sm:p-6 shadow-xl dark:bg-slate-900 dark:border-slate-800 max-h-[92vh] flex flex-col animate-in zoom-in-95 duration-150 overflow-hidden"
           >
             {/* Modal Header */}
             {(() => {
@@ -1190,14 +1193,14 @@ export function CASmileBoardView() {
 
                         {/* Stage status indicator pill */}
                         {isModalAptCancelled ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300 dark:bg-red-950 dark:text-red-300 dark:border-red-800">
-                            <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse" />
+                          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider bg-red-100 text-red-800 border border-red-300 dark:bg-red-950 dark:text-red-300 dark:border-red-800">
+                            <span className="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true" />
                             <Ban className="h-3 w-3 text-red-600 dark:text-red-400 stroke-[2.5]" />
                             <span>Cancelled</span>
                           </span>
                         ) : (
                           <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider ${
                               categorizeAppointment(activePatientDetails) === "BOOKED"
                                 ? "bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700"
                                 : categorizeAppointment(activePatientDetails) === "CONFIRMED"
@@ -1210,13 +1213,14 @@ export function CASmileBoardView() {
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
                                 categorizeAppointment(activePatientDetails) === "BOOKED"
-                                  ? "bg-slate-500 animate-pulse"
+                                  ? "bg-slate-500"
                                   : categorizeAppointment(activePatientDetails) === "CONFIRMED"
-                                  ? "bg-emerald-500 animate-pulse"
+                                  ? "bg-emerald-500"
                                   : categorizeAppointment(activePatientDetails) === "IN_CLINIC"
-                                  ? "bg-amber-500 animate-pulse"
-                                  : "bg-teal-500 animate-pulse"
+                                  ? "bg-amber-500"
+                                  : "bg-teal-500"
                               }`}
+                              aria-hidden="true"
                             />
                             {categorizeAppointment(activePatientDetails) === "BOOKED"
                               ? "Booked"
@@ -1322,7 +1326,7 @@ export function CASmileBoardView() {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Move Stage / Column:
                   </span>
-                  <span className="text-[10px] text-slate-400 font-medium">Click to update status live</span>
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Click to update status live</span>
                 </div>
                 <div className="grid grid-cols-4 gap-2">
                   <button
@@ -1384,9 +1388,9 @@ export function CASmileBoardView() {
               {/* Information Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Contact Card */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:bg-slate-850 dark:border-slate-800">
+                <div className="rounded-[6px] border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:bg-slate-850 dark:border-slate-800">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                       Contact Information
                     </span>
                     <a
@@ -1432,8 +1436,8 @@ export function CASmileBoardView() {
                 </div>
 
                 {/* Treatment & Doctor Card */}
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:bg-slate-850 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
+                <div className="rounded-[6px] border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:bg-slate-850 dark:border-slate-800">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2">
                     Treatment &amp; Doctor
                   </span>
                   <div className="flex items-start gap-2">
@@ -1453,16 +1457,16 @@ export function CASmileBoardView() {
 
               {/* Additional Info Row: Time & Source */}
               <div className="grid grid-cols-2 gap-3.5">
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:bg-slate-850 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <div className="rounded-[6px] border border-slate-200/80 bg-slate-50/70 p-3 dark:bg-slate-850 dark:border-slate-800">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     Time Slot
                   </span>
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5 block">
                     {activePatientDetails.timeSlot}
                   </span>
                 </div>
-                <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:bg-slate-850 dark:border-slate-800">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                <div className="rounded-[6px] border border-slate-200/80 bg-slate-50/70 p-3 dark:bg-slate-850 dark:border-slate-800">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     Booking Source
                   </span>
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5 block">
@@ -1499,7 +1503,7 @@ export function CASmileBoardView() {
                   <div className="mt-2.5 space-y-2.5">
                     {/* Quick suggestion chips */}
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[10px] font-bold text-slate-400">Quick add:</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Quick add:</span>
                       {[
                         "Consultation completed",
                         "Follow-up in 7 days",
@@ -1512,7 +1516,7 @@ export function CASmileBoardView() {
                           onClick={() => {
                             setEditedNotes((prev) => (prev ? `${prev} | ${chip}` : chip));
                           }}
-                          className="rounded-full bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-amber-50 cursor-pointer transition-colors"
+                          className="rounded-full bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300 hover:bg-amber-50 cursor-pointer transition-colors"
                         >
                           + {chip}
                         </button>
@@ -1587,7 +1591,7 @@ export function CASmileBoardView() {
               >
                 <CheckCheck className="h-4 w-4" />
                 <span>Done</span>
-                <span className="text-[10px] opacity-60 font-mono">Esc</span>
+                <span className="text-[11px] opacity-75 font-mono">Esc</span>
               </button>
             </div>
           </div>

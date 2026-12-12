@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Columns, Sparkles } from "lucide-react";
+import { ArrowRight, Columns } from "lucide-react";
 import { HeroSectionConfig } from "@/types/branding";
 import { useContactModal } from "@/components/public/contact-modal";
 
@@ -40,11 +40,6 @@ export function BlankHeroTwo({ hero, previewMode }: BlankHeroTwoProps) {
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             {/* Left Column: Text & Actions */}
             <div className="space-y-6 text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-brand-primary/10 px-3.5 py-1 text-xs font-semibold text-brand-primary">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>Featured Care</span>
-              </div>
-
               {title && (
                 <h1
                   className="text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl"
@@ -102,7 +97,7 @@ export function BlankHeroTwo({ hero, previewMode }: BlankHeroTwoProps) {
                   <Columns className="h-6 w-6" />
                 </div>
                 <p className="text-xs font-semibold text-zinc-700">Right Visual Canvas</p>
-                <p className="text-[11px] text-zinc-400 mt-0.5">Ready for custom media or banner</p>
+                <p className="text-xs text-zinc-600 mt-0.5">Ready for custom media or banner</p>
               </div>
             </div>
           </div>
@@ -115,7 +110,7 @@ export function BlankHeroTwo({ hero, previewMode }: BlankHeroTwoProps) {
                 <Columns className="h-6 w-6" />
               </div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-700 mb-2">
-                <Sparkles className="h-3 w-3 text-zinc-500" />
+                <Columns className="h-3 w-3 text-zinc-600" aria-hidden="true" />
                 <span>Blank Hero Section 2 (Split)</span>
               </div>
               <h2 className="text-base font-semibold text-zinc-800">
@@ -128,13 +123,13 @@ export function BlankHeroTwo({ hero, previewMode }: BlankHeroTwoProps) {
 
             {/* Right Blank Box */}
             <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-zinc-200 bg-white/70 p-8 sm:p-12 text-center backdrop-blur-xs min-h-[260px]">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500 mb-3">
-                <Sparkles className="h-6 w-6" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 mb-3">
+                <Columns className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="text-base font-semibold text-zinc-800">
                 Right Canvas Area
               </h2>
-              <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+              <p className="mt-1 text-xs text-zinc-600 max-w-xs">
                 Clean blank right panel ready for graphics, interactive media, or showcase widgets.
               </p>
             </div>

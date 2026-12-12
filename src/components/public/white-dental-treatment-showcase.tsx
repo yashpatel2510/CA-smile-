@@ -561,22 +561,19 @@ function ShowcaseBlock({
   }, []);
 
   const HeadingTag = headingLevel;
+  const CardHeadingTag = headingLevel === "h1" ? "h2" : "h3";
 
   return (
     <div className="w-full">
-      {/* Top Architectural Header: Title on Left, Boxy Subtitle Note on Right */}
+      {/* Top Architectural Header: Title on Left, Concise Subtitle Note on Right */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 sm:pb-10 mb-6 sm:mb-8 border-b border-zinc-200">
-        <div className="space-y-2.5 min-w-0">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500">
-            <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
-            <span>Clinical Directory • {String(items.length).padStart(2, "0")} Procedures</span>
-          </div>
+        <div className="min-w-0">
           <HeadingTag className="text-4xl sm:text-6xl lg:text-[84px] xl:text-[92px] font-black tracking-[-0.03em] text-zinc-950 leading-[0.98] font-heading">
             {title}
           </HeadingTag>
         </div>
-        <div className="rounded-[4px] border border-zinc-200 bg-zinc-50/70 px-4 py-3 max-w-[360px]">
-          <p className="text-xs sm:text-[13px] text-zinc-600 font-normal leading-relaxed text-left">
+        <div className="max-w-[360px]">
+          <p className="text-xs sm:text-sm text-zinc-600 font-normal leading-relaxed text-left">
             {subtitle}
           </p>
         </div>
@@ -620,15 +617,12 @@ function ShowcaseBlock({
                       aria-expanded={false}
                     >
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                        <span className="font-mono text-xs font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2 py-1 shrink-0 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors">
-                          {num}
-                        </span>
                         <div className="flex flex-col min-w-0">
                           <span className="text-lg sm:text-xl lg:text-[22px] font-bold tracking-tight text-zinc-950 truncate">
                             {item.title}
                           </span>
                           {item.subtitle && (
-                            <span className="text-xs text-zinc-500 truncate mt-0.5">
+                            <span className="text-xs text-zinc-600 truncate mt-0.5">
                               {item.subtitle}
                             </span>
                           )}
@@ -707,12 +701,6 @@ function ShowcaseBlock({
                             decoding="async"
                             className="w-full h-full object-cover object-center lg:absolute lg:inset-0"
                           />
-                          {item.category && (
-                            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-[3px] bg-zinc-950/90 border border-white/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white">
-                              <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
-                              <span>{item.category}</span>
-                            </span>
-                          )}
                         </div>
                       </motion.div>
 
@@ -734,21 +722,18 @@ function ShowcaseBlock({
                       >
                         {/* Heading Block with Heavy Architectural Rule */}
                         <div className="border-b border-zinc-200 pb-4 flex items-start justify-between gap-3">
-                          <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
-                            <span className="font-mono text-xs font-extrabold text-zinc-950 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2.5 py-1 shrink-0 mt-0.5">
-                              {num}
-                            </span>
-                            <div className="min-w-0">
-                              <h3 className="font-heading text-xl sm:text-2xl lg:text-[28px] font-black tracking-[-0.02em] text-zinc-950 leading-tight">
-                                {item.title}
-                              </h3>
-                              {item.subtitle && (
-                                <p className="mt-1 inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.1em] text-zinc-500">
-                                  <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
-                                  <span>{item.subtitle}</span>
-                                </p>
-                              )}
-                            </div>
+                          <div className="min-w-0">
+                            <CardHeadingTag className="font-heading text-xl sm:text-2xl lg:text-[28px] font-black tracking-[-0.02em] text-zinc-950 leading-tight">
+                              {item.title}
+                            </CardHeadingTag>
+                            {(item.subtitle || item.category) && (
+                              <p className="mt-1 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">
+                                <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
+                                <span>
+                                  {[item.subtitle, item.category].filter(Boolean).join(" · ")}
+                                </span>
+                              </p>
+                            )}
                           </div>
 
                           <button
@@ -762,30 +747,28 @@ function ShowcaseBlock({
                           </button>
                         </div>
 
-                        {/* Hairline 1px Wireframe Architectural Grid (What It Is / How It Works) */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-[4px] border border-zinc-200 bg-zinc-200 overflow-hidden">
-                          {/* Cell 1: What it is */}
-                          <div className="bg-white p-3.5 sm:p-4 hover:bg-zinc-50/70 transition-colors">
+                        {/* Hairline Divider Details (What It Is / How It Works) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 border-t border-b border-zinc-200">
+                          {/* Column 1: What it is */}
+                          <div className="py-3.5 sm:pr-5">
                             <div className="flex items-center gap-2 mb-2">
-                              <span className="h-2 w-2 bg-teal-600 shrink-0" aria-hidden="true" />
-                              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-teal-800 shrink-0">
+                              <span className="h-2 w-2 bg-teal-700 shrink-0" aria-hidden="true" />
+                              <span className="text-xs font-extrabold uppercase tracking-[0.1em] text-teal-800 shrink-0">
                                 What It Is
                               </span>
-                              <span className="h-px flex-1 bg-zinc-200" aria-hidden="true" />
                             </div>
                             <p className="text-xs sm:text-[13px] text-zinc-800 leading-relaxed font-normal">
                               {item.whatItIs || item.paragraphs[0]}
                             </p>
                           </div>
 
-                          {/* Cell 2: How it works */}
-                          <div className="bg-white p-3.5 sm:p-4 hover:bg-zinc-50/70 transition-colors">
+                          {/* Column 2: How it works */}
+                          <div className="py-3.5 sm:pl-5">
                             <div className="flex items-center gap-2 mb-2">
                               <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
-                              <span className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#9e0000] shrink-0">
+                              <span className="text-xs font-extrabold uppercase tracking-[0.1em] text-[#9e0000] shrink-0">
                                 How It Works
                               </span>
-                              <span className="h-px flex-1 bg-zinc-200" aria-hidden="true" />
                             </div>
                             <p className="text-xs sm:text-[13px] text-zinc-600 leading-relaxed font-normal">
                               {item.howItWorks || item.paragraphs[1] || item.paragraphs[0]}
@@ -947,19 +930,15 @@ function DiagnosticFramerShowcase({
 
   return (
     <div className="w-full">
-      {/* Top Architectural Header: Title on Left, Boxy Subtitle Note on Right */}
+      {/* Top Architectural Header: Title on Left, Concise Subtitle Note on Right */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 sm:pb-10 mb-6 sm:mb-8 border-b border-zinc-200">
-        <div className="space-y-2.5 min-w-0">
-          <div className="inline-flex items-center gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500">
-            <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
-            <span>Diagnostic Suite • {String(items.length).padStart(2, "0")} Exams</span>
-          </div>
+        <div className="min-w-0">
           <h2 className="text-4xl sm:text-6xl lg:text-[84px] xl:text-[92px] font-black tracking-[-0.03em] text-zinc-950 leading-[0.98] font-heading">
             {title}
           </h2>
         </div>
-        <div className="rounded-[4px] border border-zinc-200 bg-zinc-50/70 px-4 py-3 max-w-[360px]">
-          <p className="text-xs sm:text-[13px] text-zinc-600 font-normal leading-relaxed text-left">
+        <div className="max-w-[360px]">
+          <p className="text-xs sm:text-sm text-zinc-600 font-normal leading-relaxed text-left">
             {subtitle}
           </p>
         </div>
@@ -1004,9 +983,6 @@ function DiagnosticFramerShowcase({
                       aria-expanded={false}
                     >
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                        <span className="font-mono text-xs font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2 py-1 shrink-0 group-hover:bg-zinc-950 group-hover:text-white group-hover:border-zinc-950 transition-colors">
-                          {num}
-                        </span>
                         <span className="text-lg sm:text-xl lg:text-[22px] font-bold tracking-tight text-zinc-950 truncate">
                           {item.title}
                         </span>
@@ -1053,16 +1029,6 @@ function DiagnosticFramerShowcase({
                     <div className="py-3 sm:py-4">
                       <div className="w-full rounded-[6px] border border-zinc-200 bg-zinc-50/70 p-5 sm:p-7 lg:p-8 hover:border-zinc-300 hover:bg-white transition-colors duration-200">
                         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 sm:gap-8 lg:gap-10">
-                          {/* 01 Index */}
-                          <motion.span
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0, transition: { duration: cfg.txtDuration, delay: cfg.stagger1, ease: cfg.easeOpen } }}
-                            exit={{ opacity: 0, transition: { duration: cfg.opacityExitDuration } }}
-                            className="font-mono text-xs font-bold text-zinc-700 bg-white border border-zinc-200 rounded-[3px] px-2.5 py-1 shrink-0 self-start lg:self-center"
-                          >
-                            {num}
-                          </motion.span>
-
                           {/* Procedure Title */}
                           <motion.div
                             initial={{ opacity: 0, x: -24 }}
@@ -1071,7 +1037,7 @@ function DiagnosticFramerShowcase({
                             className="lg:w-[30%] xl:w-[28%] shrink-0"
                           >
                             <div className="flex items-center justify-between gap-3">
-                              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-zinc-950 leading-snug">
+                              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-zinc-950 leading-relaxed">
                                 {item.title}
                               </h3>
                               <button
@@ -1097,7 +1063,7 @@ function DiagnosticFramerShowcase({
                               {description}
                             </p>
                             {item.paragraphs[1] && (
-                              <p className="mt-2 text-xs sm:text-[13px] text-zinc-400 leading-relaxed font-normal hidden xl:block">
+                              <p className="mt-2 text-xs sm:text-[13px] text-zinc-600 leading-relaxed font-normal hidden xl:block">
                                 {item.paragraphs[1]}
                               </p>
                             )}

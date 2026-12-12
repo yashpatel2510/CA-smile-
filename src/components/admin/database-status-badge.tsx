@@ -63,7 +63,7 @@ export function DatabaseStatusBadge({
 
   // Size styling
   const sizeClasses = {
-    xs: "px-2 py-0.5 text-[10px] font-bold gap-1",
+    xs: "px-2 py-0.5 text-[11px] font-bold gap-1",
     sm: "px-2.5 py-0.5 text-[11px] font-bold gap-1.5",
     md: "px-3 py-1 text-xs font-semibold gap-1.5",
   }[size];
@@ -88,7 +88,6 @@ export function DatabaseStatusBadge({
       {status === "TEST" && (
         <>
           <span className={`relative flex ${dotSize} shrink-0`}>
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-[1px] bg-amber-400 opacity-75"></span>
             <span className={`relative inline-flex rounded-[1px] ${dotSize} bg-amber-500`}></span>
           </span>
           <span className="font-mono uppercase tracking-wider">Test</span>
@@ -98,7 +97,7 @@ export function DatabaseStatusBadge({
       {status === "ONLINE" && (
         <>
           <span className={`relative flex ${dotSize} shrink-0`}>
-            <span className={`inline-flex rounded-[1px] ${dotSize} bg-emerald-500 animate-pulse`}></span>
+            <span className={`inline-flex rounded-[1px] ${dotSize} bg-emerald-500`}></span>
           </span>
           <span className="font-mono uppercase tracking-wider">Online</span>
         </>

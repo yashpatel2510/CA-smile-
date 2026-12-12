@@ -25,10 +25,10 @@ export default function BlogListPage() {
   const categories = getAllCategories();
 
   return (
-    <main className="py-8 sm:py-12 lg:py-16 bg-[#fafafa] dark:bg-[#09090b] min-h-screen transition-colors">
+    <div className="py-8 sm:py-12 lg:py-16 bg-[#fafafa] dark:bg-[#09090b] min-h-screen transition-colors">
       <SectionWrapper containerSize="default" className="py-0 sm:py-0 lg:py-0">
         <BlogShowcaseView posts={posts} categories={categories} />
       </SectionWrapper>
-    </main>
+    </div>
   );
 }

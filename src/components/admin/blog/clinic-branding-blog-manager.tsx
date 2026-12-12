@@ -946,8 +946,8 @@ export function ClinicBrandingBlogManager() {
 
       {/* Delete Category Confirmation Dialog */}
       {deleteConfirmCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-label="Confirm category deletion">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
                 <AlertCircle className="h-5 w-5" />
@@ -1158,8 +1158,8 @@ export function ClinicBrandingBlogManager() {
 
       {/* Delete Article Confirmation Dialog */}
       {deleteConfirmSlug && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-label="Confirm article deletion">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-500/10 text-red-500">
                 <AlertCircle className="h-5 w-5" />
@@ -1200,8 +1200,8 @@ export function ClinicBrandingBlogManager() {
       {/* MODAL: ADD / EDIT ARTICLE DRAWER & EDITOR                                */}
       {/* ========================================================================= */}
       {articleModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl my-8 rounded-2xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Article editor">
+          <div className="w-full max-w-3xl my-8 rounded-xl bg-white dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-brand-border px-6 py-4 bg-brand-surface/30">
               <div className="flex items-center gap-2">

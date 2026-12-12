@@ -565,7 +565,7 @@ export function DatabaseManagementView() {
             disabled={testingPrimary}
             className="h-8 gap-1.5 text-xs border-brand-border bg-brand-surface font-semibold"
           >
-            <Zap className={`h-3.5 w-3.5 text-brand-primary ${testingPrimary ? "animate-pulse" : ""}`} />
+            <Zap className={`h-3.5 w-3.5 text-brand-primary ${testingPrimary ? "opacity-60" : ""}`} />
             <span>{testingPrimary ? "Testing..." : "Test Connection"}</span>
           </Button>
           <Button
@@ -594,11 +594,11 @@ export function DatabaseManagementView() {
           <div className="flex items-start gap-3">
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl shadow-xs ${
               currentActiveMode === "test"
-                ? "bg-amber-500 text-white"
-                : "bg-emerald-600 text-white"
+                ? "bg-amber-700 text-white"
+                : "bg-emerald-700 text-white"
             }`}>
               {currentActiveMode === "test" ? (
-                <FlaskConical className="h-5 w-5 animate-bounce" />
+                <FlaskConical className="h-5 w-5" />
               ) : (
                 <ShieldCheck className="h-5 w-5" />
               )}
@@ -678,8 +678,8 @@ export function DatabaseManagementView() {
               </CardDescription>
             </div>
             <div className="flex items-center gap-3 text-xs font-mono text-brand-muted">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold border border-emerald-500/20">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-semibold border border-emerald-500/20">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" aria-hidden="true" />
                 Auto-refresh: 60s active
               </span>
               <span className="flex items-center gap-1">
@@ -700,9 +700,9 @@ export function DatabaseManagementView() {
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
                     overallStatus === "HEALTHY"
-                      ? "bg-emerald-500 animate-pulse"
+                      ? "bg-emerald-600 dark:bg-emerald-400"
                       : overallStatus === "WARNING"
-                        ? "bg-amber-500 animate-pulse"
+                        ? "bg-amber-600 dark:bg-amber-400"
                         : "bg-red-500"
                   }`}
                 />
@@ -1495,8 +1495,8 @@ export function DatabaseManagementView() {
 
       {/* FULL BACKUP CONFIRMATION MODAL */}
       {fullBackupModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <Card className="w-full max-w-md border-brand-border bg-brand-surface shadow-2xl animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Full database backup">
+          <Card className="w-full max-w-md rounded-[6px] border-brand-border bg-brand-surface shadow-xl animate-in zoom-in-95 duration-150">
             <CardHeader className="border-b border-brand-border pb-3">
               <CardTitle className="text-base font-bold text-brand-text flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-amber-500" />
@@ -1542,8 +1542,8 @@ export function DatabaseManagementView() {
 
       {/* CONFIRM SWITCH MODE MODAL */}
       {confirmSwitchModeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <Card className="w-full max-w-md border-brand-border bg-brand-surface shadow-2xl animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Switch database mode">
+          <Card className="w-full max-w-md rounded-[6px] border-brand-border bg-brand-surface shadow-xl animate-in zoom-in-95 duration-150">
             <CardHeader className="border-b border-brand-border pb-3">
               <CardTitle className="text-base font-bold text-brand-text flex items-center gap-2">
                 {confirmSwitchModeModalOpen === "test" ? (
@@ -1624,8 +1624,8 @@ export function DatabaseManagementView() {
 
       {/* CONFIGURE TEST DATABASE URL MODAL */}
       {testDbModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <Card className="w-full max-w-lg border-brand-border bg-brand-surface shadow-2xl animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Configure test database">
+          <Card className="w-full max-w-lg rounded-[6px] border-brand-border bg-brand-surface shadow-xl animate-in zoom-in-95 duration-150">
             <CardHeader className="border-b border-brand-border pb-3">
               <CardTitle className="text-base font-bold text-brand-text flex items-center gap-2">
                 <Plug className="h-4 w-4 text-brand-primary" />
@@ -1728,7 +1728,7 @@ export function DatabaseManagementView() {
                       variant="primary"
                       size="sm"
                       disabled={savingTestUrl || !testUrlInput.trim()}
-                      className="gap-1.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                      className="gap-1.5 font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs"
                     >
                       <Save className="h-3.5 w-3.5" />
                       <span>{savingTestUrl ? "Saving..." : "Save & Connect Test Database"}</span>
@@ -1743,8 +1743,8 @@ export function DatabaseManagementView() {
 
       {/* CLEAN & PURGE TEST DATABASE CONFIRMATION MODAL */}
       {purgeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <Card className="w-full max-w-md border-red-500/30 bg-brand-surface shadow-2xl animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Purge database records">
+          <Card className="w-full max-w-md rounded-[6px] border-red-500/30 bg-brand-surface shadow-xl animate-in zoom-in-95 duration-150">
             <CardHeader className="border-b border-brand-border pb-3">
               <CardTitle className="text-base font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
                 <Trash2 className="h-4 w-4 text-red-600" />

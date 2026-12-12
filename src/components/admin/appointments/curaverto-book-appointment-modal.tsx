@@ -1804,8 +1804,8 @@ export function CuravertoBookAppointmentModal({
       {/* =================================================================== */}
       {modalView === "success" && (
         <div className="relative w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl space-y-3">
-          <div className="flex justify-center text-emerald-500">
-            <CheckCircle2 className="h-12 w-12 animate-bounce" />
+          <div className="flex justify-center text-emerald-600">
+            <CheckCircle2 className="h-12 w-12" />
           </div>
           <h3 className="font-bold text-base text-slate-900">
             Appointment Booked!

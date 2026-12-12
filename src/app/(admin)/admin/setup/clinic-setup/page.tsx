@@ -186,15 +186,15 @@ export default function ClinicSetupPage() {
       </div>
 
       {/* Quick link to Clinic Space Gallery & Polaroids Showcase */}
-      <div className="mb-6 rounded-2xl border border-zinc-200 bg-linear-to-r from-zinc-900 via-zinc-900 to-zinc-950 p-4 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="mb-6 rounded-[6px] border border-zinc-200 dark:border-zinc-800 bg-linear-to-r from-zinc-900 via-zinc-900 to-zinc-950 p-4 text-white shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white backdrop-blur">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-white/10 text-white backdrop-blur">
             <Sparkles className="h-5 w-5 text-emerald-400" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-white tracking-wide uppercase">
+            <h2 className="text-xs font-bold text-white tracking-wide uppercase">
               Space Gallery &amp; Polaroids Showcase
-            </h4>
+            </h2>
             <p className="text-xs text-zinc-300 mt-0.5">
               Add, remove, or replace polaroid photos, change titles, location tags, address card &amp; mascot directly.
             </p>
@@ -202,7 +202,7 @@ export default function ClinicSetupPage() {
         </div>
         <Link
           href="/admin/settings?tab=gallery"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow hover:bg-zinc-100 transition shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 rounded-[4px] bg-white px-4 py-2 text-xs font-bold text-zinc-900 shadow hover:bg-zinc-100 transition shrink-0"
         >
           <span>Open Gallery Customizer</span>
           <ChevronRight className="h-4 w-4" />
@@ -212,7 +212,7 @@ export default function ClinicSetupPage() {
       {/* Toast Alert */}
       {toast && (
         <div
-          className={`mb-6 flex items-center gap-2.5 rounded-2xl p-4 text-xs font-medium shadow-xs ${
+          className={`mb-6 flex items-center gap-2.5 rounded-[6px] p-4 text-xs font-medium shadow-xs ${
             toast.type === "success"
               ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
               : "border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-300"
@@ -231,7 +231,7 @@ export default function ClinicSetupPage() {
         {/* =================================================================== */}
         {/* CARD 1: CLINIC IDENTITY & BRANDING                                  */}
         {/* =================================================================== */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
               <Building2 className="h-4 w-4" />
@@ -330,7 +330,7 @@ export default function ClinicSetupPage() {
         {/* =================================================================== */}
         {/* CARD 2: LOCATION & CLINIC ADDRESS                                   */}
         {/* =================================================================== */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400">
               <MapPin className="h-4 w-4" />
@@ -434,7 +434,7 @@ export default function ClinicSetupPage() {
         {/* =================================================================== */}
         {/* CARD 3: CONTACT NUMBERS & EMAIL                                     */}
         {/* =================================================================== */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
               <Phone className="h-4 w-4" />
@@ -522,7 +522,7 @@ export default function ClinicSetupPage() {
         {/* =================================================================== */}
         {/* CARD 4: OPERATING HOURS                                             */}
         {/* =================================================================== */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
               <Clock className="h-4 w-4" />
@@ -562,7 +562,7 @@ export default function ClinicSetupPage() {
         {/* =================================================================== */}
         {/* CARD 5: CHIEF SURGEON / DOCTOR PROFILE                              */}
         {/* =================================================================== */}
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="rounded-[6px] border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-zinc-800">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
               <User className="h-4 w-4" />

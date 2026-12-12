@@ -77,7 +77,9 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
     <div className="w-full space-y-8 sm:space-y-12">
       {/* Search & Filter Controls */}
       <section className="space-y-4 pt-1 sm:pt-2">
-        <h1 className="sr-only">Dental Health Journal &amp; Articles</h1>
+        <h1 className="font-heading text-3xl sm:text-4xl font-black tracking-tight text-zinc-950 dark:text-white text-center mb-6">
+          Dental Health Journal &amp; Articles
+        </h1>
         <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
           {/* Real-time Search Input */}
           <div className="relative flex-1 max-w-lg">
@@ -88,7 +90,7 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search treatments, aligners, symptoms, or keywords..."
               aria-label="Search articles"
-              className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 pl-11 pr-10 py-3 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:border-black dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/10 shadow-sm transition-all"
+              className="w-full rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 pl-11 pr-10 py-3 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 dark:placeholder:text-zinc-400 focus:border-black dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/10 shadow-sm transition-all"
             />
             {searchQuery && (
               <button
@@ -285,7 +287,7 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
         ) : (
           <div className="space-y-6">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-200/80 dark:border-zinc-800">
-              <h2 className="font-heading text-base sm:text-lg font-bold text-zinc-900 dark:text-white">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold text-zinc-900 dark:text-white">
                 {isDefaultView ? "More Articles" : "Articles"}
               </h2>
               <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
@@ -310,11 +312,11 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
 
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10 pointer-events-none">
-                      <span className="rounded-full bg-black/75 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-white">
+                      <span className="rounded-full bg-black/80 backdrop-blur-md px-2.5 py-1 text-xs font-semibold text-white">
                         {post.category}
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-black/75 backdrop-blur-md px-2.5 py-1 text-[11px] font-mono text-white/90">
-                        <Clock className="h-3 w-3 text-white" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-black/80 backdrop-blur-md px-2.5 py-1 text-xs font-mono text-white">
+                        <Clock className="h-3 w-3 text-white" aria-hidden="true" />
                         <span>{post.readTime}</span>
                       </span>
                     </div>
@@ -323,8 +325,8 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
                   {/* Content Region */}
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-2.5">
-                      <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                        <Calendar className="h-3 w-3" />
+                      <div className="flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-300">
+                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{post.publishedAt}</span>
                       </div>
 
@@ -353,7 +355,7 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
                           <span className="block font-heading text-xs font-semibold text-zinc-900 dark:text-white leading-none">
                             {post.author.name.split(",")[0]}
                           </span>
-                          <span className="block text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                          <span className="block text-[11px] text-zinc-600 dark:text-zinc-300 line-clamp-1">
                             {post.author.role}
                           </span>
                         </div>
@@ -461,7 +463,7 @@ export function BlogShowcaseView({ posts, categories }: BlogShowcaseViewProps) {
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email address..."
                 aria-label="Email address for dental newsletter"
-                className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 focus:border-black dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/10"
+                className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2.5 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-zinc-600 dark:placeholder:text-zinc-400 focus:border-black dark:focus:border-white focus:outline-none focus:ring-2 focus:ring-black/10 dark:focus:ring-white/10"
               />
               <button
                 type="submit"

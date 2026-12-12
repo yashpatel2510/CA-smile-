@@ -89,7 +89,7 @@ export default function AdminAppearanceSetupPage() {
                 <span className="text-sm font-bold">Dark Mode (Obsidian)</span>
               </div>
               {isDark && (
-                <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-emerald-500 text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-emerald-700 text-white">
                   <Check className="h-3 w-3" />
                 </span>
               )}

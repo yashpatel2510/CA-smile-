@@ -2043,24 +2043,27 @@ export function CuravertoAppointmentsView() {
         {/* Cancel Appointment Modal (Exact match to Image 2) */}
         {cancellingRow && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cancel Appointment"
             className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={() => setCancellingRow(null)}
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[420px] rounded-3xl bg-white p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-150"
+              className="w-full max-w-[420px] rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 animate-in fade-in zoom-in-95 duration-150"
             >
               {/* Header */}
               <div className="flex items-start justify-between pb-3">
                 <div className="flex items-start gap-2.5">
-                  <div className="mt-0.5 text-rose-500 shrink-0">
+                  <div className="mt-0.5 text-rose-600 shrink-0">
                     <Ban className="h-5 w-5 stroke-[2.5]" />
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900 tracking-tight leading-tight">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
                       Cancel Appointment
                     </h3>
-                    <p className="text-xs text-slate-400 font-medium mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium mt-0.5">
                       {cancellingRow.patientName} {cancellingRow.patientId}
                     </p>
                   </div>
@@ -2068,7 +2071,8 @@ export function CuravertoAppointmentsView() {
                 <button
                   type="button"
                   onClick={() => setCancellingRow(null)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                  aria-label="Close cancel appointment dialog"
+                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -2133,7 +2137,7 @@ export function CuravertoAppointmentsView() {
                     await handleUpdateStatus(cancellingRow.id, "Cancelled", finalReason);
                     setCancellingRow(null);
                   }}
-                  className="flex-1 rounded-2xl bg-[#f87171] hover:bg-rose-500 py-3 px-4 text-xs font-bold text-white transition-colors shadow-2xs inline-flex items-center justify-center gap-1.5"
+                  className="flex-1 rounded-[6px] bg-rose-700 hover:bg-rose-800 py-3 px-4 text-xs font-bold text-white transition-colors shadow-2xs inline-flex items-center justify-center gap-1.5"
                 >
                   <Ban className="h-3.5 w-3.5 stroke-[2.5]" />
                   <span>Confirm Cancel</span>
@@ -2145,9 +2149,9 @@ export function CuravertoAppointmentsView() {
 
         {/* Floating Bulk Action Bar (Visible when rows are selected) */}
         {topTab === "appointments" && selectedRowIds.length > 0 && (
-          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/95 px-5 py-3 text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-5 duration-150">
+          <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center gap-2.5 rounded-[6px] border border-slate-700/80 bg-slate-900/95 px-5 py-3 text-white shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-5 duration-150">
             <div className="flex items-center gap-2 pr-2 border-r border-slate-700">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold">
                 {selectedRowIds.length}
               </span>
               <span className="text-xs font-semibold text-slate-200">
@@ -2225,11 +2229,14 @@ export function CuravertoAppointmentsView() {
         {/* Delete Appointment Modal */}
         {deletingRow && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete Appointment Confirmation"
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
             onClick={() => setDeletingRow(null)}
           >
             <div
-              className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4"
+              className="w-full max-w-md rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start gap-3">

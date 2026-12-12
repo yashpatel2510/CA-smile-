@@ -105,7 +105,7 @@ export function AppointmentStatusBadge({
 
   const sizeClasses =
     size === "sm"
-      ? "text-[10px] px-1.5 py-0.5 gap-1"
+      ? "text-[11px] px-1.5 py-0.5 gap-1"
       : size === "lg"
       ? "text-xs px-2.5 py-1 gap-1.5 font-bold"
       : "text-[11px] px-2 py-0.5 gap-1 font-semibold";

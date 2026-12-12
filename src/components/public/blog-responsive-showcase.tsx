@@ -101,15 +101,14 @@ export function BlogResponsiveShowcase({
         >
           {/* Top Indicators Bar: Live Auto-play status + Slide counter */}
           <div className="flex items-center justify-between gap-2 px-1 pb-3 text-xs">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
-              <span className="relative flex h-2 w-2">
-                <span className={`absolute inline-flex h-full w-full rounded-full ${isPaused ? "bg-amber-400" : "bg-emerald-400 animate-ping opacity-75"}`} />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/5 dark:bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${isPaused ? "bg-amber-500" : "bg-emerald-500"}`} />
               </span>
               <span>{isPaused ? "Paused" : "Auto-rotating"}</span>
             </div>
 
-            <div className="flex items-center gap-1 font-mono text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1 font-mono text-xs font-bold text-zinc-600 dark:text-zinc-300">
               <span className="text-zinc-900 dark:text-white font-bold">
                 {currentIndex + 1}
               </span>
@@ -175,8 +174,8 @@ export function BlogResponsiveShowcase({
               {/* Content Region */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                    <Calendar className="h-3 w-3" />
+                  <div className="flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-300">
+                    <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{currentMobilePost.publishedAt}</span>
                   </div>
 
@@ -204,7 +203,7 @@ export function BlogResponsiveShowcase({
                       <span className="block font-heading text-xs font-semibold text-zinc-900 dark:text-white leading-none">
                         {currentMobilePost.author.name.split(",")[0]}
                       </span>
-                      <span className="block text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                      <span className="block text-[11px] text-zinc-600 dark:text-zinc-300 line-clamp-1">
                         {currentMobilePost.author.role}
                       </span>
                     </div>
@@ -277,8 +276,8 @@ export function BlogResponsiveShowcase({
             {/* Content Region */}
             <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-                  <Calendar className="h-3 w-3" />
+                <div className="flex items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-300">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{post.publishedAt}</span>
                 </div>
 
@@ -306,7 +305,7 @@ export function BlogResponsiveShowcase({
                     <span className="block font-heading text-xs font-semibold text-zinc-900 dark:text-white leading-none">
                       {post.author.name.split(",")[0]}
                     </span>
-                    <span className="block text-[10px] text-zinc-500 dark:text-zinc-400 line-clamp-1">
+                    <span className="block text-[11px] text-zinc-600 dark:text-zinc-300 line-clamp-1">
                       {post.author.role}
                     </span>
                   </div>

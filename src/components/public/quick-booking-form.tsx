@@ -413,12 +413,9 @@ export function QuickBookingForm({
           </motion.div>
         ) : (
           <form key="booking-form" onSubmit={handleSubmit} className="space-y-4">
-            {/* Header with Dynamic Badge and Title */}
+            {/* Header with Dynamic Title */}
             <div className="flex items-start justify-between">
               <div>
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#059669]">
-                  {formConfig.headerBadge}
-                </span>
                 <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                   {formConfig.title}
                 </h2>
@@ -480,16 +477,17 @@ export function QuickBookingForm({
                     transition={{ duration: 0.15 }}
                     className="space-y-1.5"
                   >
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <label htmlFor="quick-full-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                       Full Name {isFieldRequired("fullName") && <span className="text-red-500">*</span>}
                     </label>
                     <input
+                      id="quick-full-name"
                       type="text"
                       required={isFieldRequired("fullName")}
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Anish Kumar"
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                     />
                   </motion.div>
                 )
@@ -504,32 +502,34 @@ export function QuickBookingForm({
                 >
                   {isFieldEnabled("childName") && (
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                      <label htmlFor="quick-child-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                         Child&apos;s Full Name {isFieldRequired("childName") && <span className="text-red-500">*</span>}
                       </label>
                       <input
+                        id="quick-child-name"
                         type="text"
                         required={isFieldRequired("childName")}
                         value={childName}
                         onChange={(e) => setChildName(e.target.value)}
                         placeholder="e.g. Aarav Kumar"
-                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                       />
                     </div>
                   )}
 
                   {isFieldEnabled("guardianName") && (
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                      <label htmlFor="quick-guardian-name" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                         Parent or Guardian Name {isFieldRequired("guardianName") && <span className="text-red-500">*</span>}
                       </label>
                       <input
+                        id="quick-guardian-name"
                         type="text"
                         required={isFieldRequired("guardianName")}
                         value={guardianName}
                         onChange={(e) => setGuardianName(e.target.value)}
                         placeholder="e.g. Sunitha Kumar (Mother)"
-                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                        className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                       />
                     </div>
                   )}
@@ -542,32 +542,34 @@ export function QuickBookingForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {isFieldEnabled("mobileNumber") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <label htmlFor="quick-mobile" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                       Mobile Number {isFieldRequired("mobileNumber") && <span className="text-red-500">*</span>}
                     </label>
                     <input
+                      id="quick-mobile"
                       type="tel"
                       required={isFieldRequired("mobileNumber")}
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
                       placeholder="10-digit mobile number"
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                     />
                   </div>
                 )}
 
                 {isFieldEnabled("email") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                      Email {isFieldRequired("email") ? <span className="text-red-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                    <label htmlFor="quick-email" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Email {isFieldRequired("email") ? <span className="text-red-500">*</span> : <span className="text-slate-500 font-normal">(Optional)</span>}
                     </label>
                     <input
+                      id="quick-email"
                       type="email"
                       required={isFieldRequired("email")}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                     />
                   </div>
                 )}
@@ -579,10 +581,11 @@ export function QuickBookingForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {isFieldEnabled("preferredDoctor") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                      Preferred Doctor {isFieldRequired("preferredDoctor") ? <span className="text-red-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                    <label htmlFor="quick-doctor" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                      Preferred Doctor {isFieldRequired("preferredDoctor") ? <span className="text-red-500">*</span> : <span className="text-slate-500 font-normal">(Optional)</span>}
                     </label>
                     <select
+                      id="quick-doctor"
                       value={preferredDoctor}
                       onChange={(e) => setPreferredDoctor(e.target.value)}
                       className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3 text-xs text-slate-800 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
@@ -598,10 +601,11 @@ export function QuickBookingForm({
 
                 {isFieldEnabled("treatment") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <label htmlFor="quick-treatment" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                       Treatment or Concern {isFieldRequired("treatment") && <span className="text-red-500">*</span>}
                     </label>
                     <select
+                      id="quick-treatment"
                       required={isFieldRequired("treatment")}
                       value={treatment}
                       onChange={(e) => setTreatment(e.target.value)}
@@ -623,11 +627,12 @@ export function QuickBookingForm({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {isFieldEnabled("preferredDate") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <label htmlFor="quick-date" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                       Preferred Date {isFieldRequired("preferredDate") && <span className="text-red-500">*</span>}
                     </label>
                     <div className="relative">
                       <input
+                        id="quick-date"
                         type="date"
                         required={isFieldRequired("preferredDate")}
                         min={todayIso}
@@ -641,10 +646,11 @@ export function QuickBookingForm({
 
                 {isFieldEnabled("timeRange") && (
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                    <label htmlFor="quick-time-range" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                       Preferred Time Range {isFieldRequired("timeRange") && <span className="text-red-500">*</span>}
                     </label>
                     <select
+                      id="quick-time-range"
                       value={timeRange}
                       onChange={(e) => setTimeRange(e.target.value)}
                       className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3 text-xs text-slate-800 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
@@ -707,17 +713,18 @@ export function QuickBookingForm({
               .filter((f) => f.isCustom && f.enabled)
               .map((customField) => (
                 <div key={customField.id} className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  <label htmlFor={`quick-custom-${customField.id}`} className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                     {customField.label}{" "}
                     {customField.required ? (
                       <span className="text-red-500">*</span>
                     ) : (
-                      <span className="text-slate-400 font-normal">(Optional)</span>
+                      <span className="text-slate-500 font-normal">(Optional)</span>
                     )}
                   </label>
 
                   {customField.type === "select" && customField.options ? (
                     <select
+                      id={`quick-custom-${customField.id}`}
                       required={customField.required}
                       value={customFields[customField.id] || ""}
                       onChange={(e) =>
@@ -737,6 +744,7 @@ export function QuickBookingForm({
                     </select>
                   ) : customField.type === "textarea" ? (
                     <textarea
+                      id={`quick-custom-${customField.id}`}
                       rows={2}
                       required={customField.required}
                       placeholder={customField.placeholder}
@@ -747,11 +755,12 @@ export function QuickBookingForm({
                           [customField.id]: e.target.value,
                         }))
                       }
-                      className="w-full rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all resize-none"
+                      className="w-full rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all resize-none"
                     />
                   ) : customField.type === "checkbox" ? (
                     <label className="flex items-center gap-2 cursor-pointer select-none">
                       <input
+                        id={`quick-custom-${customField.id}`}
                         type="checkbox"
                         required={customField.required}
                         checked={Boolean(customFields[customField.id])}
@@ -769,6 +778,7 @@ export function QuickBookingForm({
                     </label>
                   ) : (
                     <input
+                      id={`quick-custom-${customField.id}`}
                       type="text"
                       required={customField.required}
                       placeholder={customField.placeholder}
@@ -779,7 +789,7 @@ export function QuickBookingForm({
                           [customField.id]: e.target.value,
                         }))
                       }
-                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
+                      className="h-10 w-full rounded-xl border border-slate-200/90 bg-slate-50/50 px-3.5 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all"
                     />
                   )}
                 </div>
@@ -788,16 +798,17 @@ export function QuickBookingForm({
             {/* Notes / Symptoms */}
             {isFieldEnabled("notes") && (
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                  Notes / Symptoms {isFieldRequired("notes") ? <span className="text-red-500">*</span> : <span className="text-slate-400 font-normal">(Optional)</span>}
+                <label htmlFor="quick-notes" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Notes / Symptoms {isFieldRequired("notes") ? <span className="text-red-500">*</span> : <span className="text-slate-500 font-normal">(Optional)</span>}
                 </label>
                 <textarea
+                  id="quick-notes"
                   rows={2}
                   required={isFieldRequired("notes")}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Describe your concern or symptoms..."
-                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-xs text-slate-800 placeholder-slate-400 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all resize-none"
+                  className="w-full rounded-xl border border-slate-200/90 bg-slate-50/50 p-3 text-xs text-slate-800 placeholder-slate-500 focus:border-[#10b981] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#10b981]/20 transition-all resize-none"
                 />
               </div>
             )}
@@ -813,7 +824,7 @@ export function QuickBookingForm({
                     onChange={(e) => setConsentAgreed(e.target.checked)}
                     className="mt-0.5 h-4 w-4 rounded text-[#10b981] border-slate-300 focus:ring-[#10b981]"
                   />
-                  <span className="text-[11px] leading-snug text-slate-600">
+                  <span className="text-xs leading-relaxed text-slate-600">
                     I agree to be contacted by {clinicName} regarding my appointment request.
                   </span>
                 </label>

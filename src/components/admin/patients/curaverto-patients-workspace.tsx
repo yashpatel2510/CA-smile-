@@ -160,6 +160,22 @@ export function CuravertoPatientsWorkspace() {
     );
   };
 
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAddPatientOpen(false);
+        setIsNewEmrOpen(false);
+        setIsSetCostOpen(false);
+        setPatientToDelete(null);
+        setIsBulkDeleteConfirmOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const toggleSelectAllFiltered = () => {
     const filteredIds = filteredPatients.map((p) => p.id);
     const allSelected =
@@ -199,10 +215,10 @@ export function CuravertoPatientsWorkspace() {
         setIsSelectionMode(false);
         setIsBulkDeleteConfirmOpen(false);
       } else {
-        alert(data.message || "Failed to delete selected patients");
+        setErrorMsg(data.message || "Failed to delete selected patients.");
       }
     } catch (err: any) {
-      alert(err.message || "Error deleting selected patients");
+      setErrorMsg(err?.message || "Error deleting selected patients.");
     } finally {
       setIsDeleting(false);
     }
@@ -608,18 +624,36 @@ export function CuravertoPatientsWorkspace() {
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Patients &amp; EMR Directory
+          </h1>
+          <p className="text-xs text-slate-600 dark:text-zinc-400">
+            Search patient profiles, consultation history, and dental treatment plans.
+          </p>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <div role="alert" className="rounded-[6px] border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <button type="button" onClick={() => setErrorMsg(null)} className="font-semibold hover:underline">Dismiss</button>
+        </div>
+      )}
+
       {/* =================================================================== */}
       {/* 1. TOP NAVIGATION TABS (Patients | Vaccines)                        */}
       {/* =================================================================== */}
-      <div className="border-b border-slate-200">
+      <div className="border-b border-slate-200 dark:border-zinc-800">
         <nav className="flex space-x-8" aria-label="Tabs">
           <button
             type="button"
             onClick={() => setTopTab("patients")}
             className={`relative pb-3 text-sm font-semibold transition-colors ${
               topTab === "patients"
-                ? "text-slate-900"
-                : "text-slate-500 hover:text-slate-700 font-medium"
+                ? "text-slate-900 dark:text-white"
+                : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-200 font-medium"
             }`}
           >
             Patients
@@ -633,8 +667,8 @@ export function CuravertoPatientsWorkspace() {
             onClick={() => setTopTab("vaccines")}
             className={`relative pb-3 text-sm transition-colors ${
               topTab === "vaccines"
-                ? "text-slate-900 font-semibold"
-                : "text-slate-500 hover:text-slate-700 font-medium"
+                ? "text-slate-900 dark:text-white font-semibold"
+                : "text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-zinc-200 font-medium"
             }`}
           >
             Vaccines
@@ -660,20 +694,20 @@ export function CuravertoPatientsWorkspace() {
           {/* ================================================================= */}
           {/* LEFT COLUMN: PATIENTS LIST (30)                                   */}
           {/* ================================================================= */}
-          <div className="lg:col-span-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3">
+          <div className="lg:col-span-4 rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-4 shadow-xs space-y-3">
             {/* Header: Patients count & Action Buttons */}
             <div className="flex items-center justify-between pb-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Patients
                 </h2>
-                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-600">
+                <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-xs font-bold text-blue-700 dark:text-blue-300">
                   {searchQuery.trim()
                     ? `${filteredPatients.length} of ${patients.length}`
                     : patients.length}
                 </span>
                 {isSyncing && (
-                  <span className="text-[10px] font-medium text-blue-500 animate-pulse">
+                  <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
                     Syncing...
                   </span>
                 )}
@@ -823,21 +857,21 @@ export function CuravertoPatientsWorkspace() {
                         {/* Info Column */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <h4 className="font-bold text-slate-900 text-xs truncate">
+                            <h3 className="font-bold text-slate-900 dark:text-white text-xs truncate">
                               {patient.name}
-                            </h4>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            </h3>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
                               {patient.patientNumber}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-2 mt-0.5">
                             {patient.isNew && (
-                              <span className="rounded bg-emerald-50 px-1 py-0.2 text-[9px] font-bold text-emerald-700">
+                              <span className="rounded bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                                 NEW
                               </span>
                             )}
-                            <span className="text-[11px] text-slate-400 font-mono">
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
                               {patient.phone}
                             </span>
                           </div>
@@ -1200,14 +1234,14 @@ export function CuravertoPatientsWorkspace() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-3 text-xs">
-                          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                            <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Visits</span>
-                            <span className="text-xl font-black text-slate-900 block mt-1">
+                          <div className="bg-slate-50 dark:bg-zinc-900 p-3 rounded-[6px] border border-slate-100 dark:border-zinc-800">
+                            <span className="text-slate-500 dark:text-zinc-400 block text-[11px] uppercase font-bold">Total Visits</span>
+                            <span className="text-xl font-black text-slate-900 dark:text-white block mt-1">
                               {selectedPatient.totalVisits}
                             </span>
                           </div>
-                          <div className="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                            <span className="text-slate-400 block text-[10px] uppercase font-bold">Treatment Cost</span>
+                          <div className="bg-slate-50 dark:bg-zinc-900 p-3 rounded-[6px] border border-slate-100 dark:border-zinc-800">
+                            <span className="text-slate-500 dark:text-zinc-400 block text-[11px] uppercase font-bold">Treatment Cost</span>
                             <span className="text-xl font-black text-emerald-600 block mt-1">
                               ₹{treatmentCost || "1500"}
                             </span>
@@ -1266,13 +1300,13 @@ export function CuravertoPatientsWorkspace() {
                             />
 
                             {/* Card Content */}
-                            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs space-y-2">
+                            <div className="rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-5 shadow-2xs space-y-2">
                               <div className="flex items-center justify-between">
                                 <span
-                                  className={`rounded px-2 py-0.5 text-[10px] font-bold tracking-wider ${
+                                  className={`rounded px-2 py-0.5 text-[11px] font-bold tracking-wider ${
                                     item.type === "PRESCRIPTION"
-                                      ? "bg-blue-50 text-blue-700"
-                                      : "bg-slate-100 text-slate-600"
+                                      ? "bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
+                                      : "bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300"
                                   }`}
                                 >
                                   {item.type}
@@ -1328,14 +1362,15 @@ export function CuravertoPatientsWorkspace() {
       {/* MODAL: ADD PATIENT                                                  */}
       {/* =================================================================== */}
       {isAddPatientOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">Add New Patient</h3>
+        <div role="dialog" aria-modal="true" aria-label="Add New Patient" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">Add New Patient</h3>
               <button
                 type="button"
                 onClick={() => setIsAddPatientOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close add patient modal"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1442,14 +1477,15 @@ export function CuravertoPatientsWorkspace() {
       {/* MODAL: NEW EMR / TIMELINE ENTRY                                    */}
       {/* =================================================================== */}
       {isNewEmrOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">New EMR Entry for {selectedPatient?.name}</h3>
+        <div role="dialog" aria-modal="true" aria-label="New EMR Entry" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">New EMR Entry for {selectedPatient?.name}</h3>
               <button
                 type="button"
                 onClick={() => setIsNewEmrOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close new EMR modal"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1537,14 +1573,15 @@ export function CuravertoPatientsWorkspace() {
       {/* MODAL: SET TREATMENT COST                                           */}
       {/* =================================================================== */}
       {isSetCostOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base">Set Treatment Cost</h3>
+        <div role="dialog" aria-modal="true" aria-label="Set Treatment Cost" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#111216] p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-zinc-800">
+              <h3 className="font-bold text-slate-900 dark:text-white text-base">Set Treatment Cost</h3>
               <button
                 type="button"
                 onClick={() => setIsSetCostOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                aria-label="Close set cost modal"
+                className="text-slate-500 dark:text-zinc-400 hover:text-slate-700 dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1618,8 +1655,8 @@ export function CuravertoPatientsWorkspace() {
       {/* MODAL: DELETE PATIENT CONFIRMATION                                  */}
       {/* =================================================================== */}
       {patientToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div role="dialog" aria-modal="true" aria-label="Delete Patient Record" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="h-5 w-5" />
@@ -1664,8 +1701,8 @@ export function CuravertoPatientsWorkspace() {
       {/* MODAL: BULK DELETE PATIENTS CONFIRMATION                            */}
       {/* =================================================================== */}
       {isBulkDeleteConfirmOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div role="dialog" aria-modal="true" aria-label="Delete Selected Patients" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-slate-200 dark:border-zinc-700 space-y-4">
             <div className="flex items-start gap-3">
               <div className="h-10 w-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="h-5 w-5" />

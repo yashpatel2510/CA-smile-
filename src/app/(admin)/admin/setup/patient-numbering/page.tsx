@@ -141,36 +141,36 @@ export default function PatientNumberingPage() {
       <div className="mb-6 flex flex-col gap-3">
         <Link
           href="/admin/setup"
-          className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-slate-500 transition-colors hover:text-slate-800"
+          className="inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-300 transition-colors hover:text-slate-900 dark:hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Setup</span>
         </Link>
 
-        <div className="flex items-center gap-2 text-xs text-slate-400">
-          <Link href="/admin/setup" className="hover:text-slate-600">
+        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
+          <Link href="/admin/setup" className="hover:text-slate-700 dark:hover:text-white">
             Setup
           </Link>
           <ChevronRight className="h-3 w-3" />
           <span>Clinic</span>
           <ChevronRight className="h-3 w-3" />
-          <span className="font-semibold text-slate-700">Patient Numbering</span>
+          <span className="font-semibold text-slate-800 dark:text-zinc-200">Patient Numbering</span>
         </div>
       </div>
 
       {/* Main Page Title */}
       <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
           Patient Numbering
         </h1>
       </div>
 
       {/* Main Configuration Card */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
+      <div className="rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] p-6 sm:p-8 shadow-2xs space-y-6">
         {/* Section Header */}
-        <div className="border-b border-slate-100 pb-5">
-          <h2 className="text-lg font-bold text-slate-900">Patient Numbering</h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500">
+        <div className="border-b border-slate-100 dark:border-zinc-800 pb-5">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Patient Numbering</h2>
+          <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
             Configure the format of auto-generated patient codes for your clinic. Existing patients
             are never renumbered.
           </p>
@@ -183,26 +183,28 @@ export default function PatientNumberingPage() {
         ) : (
           <div className="space-y-6">
             {/* 1. Enable custom format Checkbox */}
-            <label className="flex items-center gap-3 cursor-pointer select-none">
+            <label htmlFor="pt-enable-custom" className="flex items-center gap-3 cursor-pointer select-none">
               <input
+                id="pt-enable-custom"
                 type="checkbox"
                 checked={form.enableCustomFormat}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, enableCustomFormat: e.target.checked }))
                 }
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                className="h-4 w-4 rounded border-slate-300 dark:border-zinc-600 text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
-              <span className="text-sm font-bold text-slate-800">
+              <span className="text-sm font-bold text-slate-800 dark:text-zinc-100">
                 Enable custom format
               </span>
             </label>
 
             {/* 2. PREFIX Input */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+              <label htmlFor="pt-prefix" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                 PREFIX
               </label>
               <input
+                id="pt-prefix"
                 type="text"
                 value={form.prefix}
                 onChange={(e) =>
@@ -210,14 +212,15 @@ export default function PatientNumberingPage() {
                 }
                 placeholder="PT"
                 disabled={!form.enableCustomFormat}
-                className="w-full max-w-xs rounded-xl border border-blue-400 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs disabled:bg-slate-50 disabled:border-slate-200 disabled:text-slate-400 transition-colors"
+                className="w-full max-w-xs rounded-[6px] border border-blue-400 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs disabled:bg-slate-50 dark:disabled:bg-zinc-900/50 disabled:border-slate-200 dark:disabled:border-zinc-800 disabled:text-slate-400 transition-colors"
               />
             </div>
 
             {/* 3. Include year Checkbox & Pill Controls */}
             <div className="space-y-3">
-              <label className="flex items-center gap-3 cursor-pointer select-none">
+              <label htmlFor="pt-include-year" className="flex items-center gap-3 cursor-pointer select-none">
                 <input
+                  id="pt-include-year"
                   type="checkbox"
                   checked={form.includeYear}
                   disabled={!form.enableCustomFormat}
@@ -228,9 +231,9 @@ export default function PatientNumberingPage() {
                       resetEachYear: e.target.checked ? prev.resetEachYear : false,
                     }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
+                  className="h-4 w-4 rounded border-slate-300 dark:border-zinc-600 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:opacity-50"
                 />
-                <span className="text-sm font-semibold text-slate-700">Include year</span>
+                <span className="text-sm font-semibold text-slate-700 dark:text-zinc-200">Include year</span>
               </label>
 
               {/* Year Type Pills (Calendar vs Fiscal) */}
@@ -239,10 +242,10 @@ export default function PatientNumberingPage() {
                   <button
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, yearType: "calendar" }))}
-                    className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all shadow-2xs ${
+                    className={`rounded-[6px] px-4 py-2 text-xs font-semibold transition-all shadow-2xs ${
                       form.yearType === "calendar"
                         ? "bg-[#2563eb] text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
                     }`}
                   >
                     Calendar ({currentYear})
@@ -250,10 +253,10 @@ export default function PatientNumberingPage() {
                   <button
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, yearType: "fiscal" }))}
-                    className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all shadow-2xs ${
+                    className={`rounded-[6px] px-4 py-2 text-xs font-semibold transition-all shadow-2xs ${
                       form.yearType === "fiscal"
                         ? "bg-[#2563eb] text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800"
                     }`}
                   >
                     Fiscal ({fiscalYearString})
@@ -265,6 +268,7 @@ export default function PatientNumberingPage() {
             {/* 4. Reset numbering each year Checkbox */}
             <div>
               <label
+                htmlFor="pt-reset-year"
                 className={`flex items-center gap-3 select-none ${
                   form.includeYear && form.enableCustomFormat
                     ? "cursor-pointer"
@@ -272,15 +276,16 @@ export default function PatientNumberingPage() {
                 }`}
               >
                 <input
+                  id="pt-reset-year"
                   type="checkbox"
                   checked={form.resetEachYear}
                   disabled={!form.includeYear || !form.enableCustomFormat}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, resetEachYear: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
+                  className="h-4 w-4 rounded border-slate-300 dark:border-zinc-600 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-not-allowed"
                 />
-                <span className="text-sm font-semibold text-slate-600">
+                <span className="text-sm font-semibold text-slate-600 dark:text-zinc-300">
                   Reset numbering each year
                 </span>
               </label>
@@ -290,16 +295,17 @@ export default function PatientNumberingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-sm">
               {/* Digit Width */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <label htmlFor="pt-digit-width" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                   DIGIT WIDTH
                 </label>
                 <select
+                  id="pt-digit-width"
                   value={form.digitWidth}
                   disabled={!form.enableCustomFormat}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, digitWidth: Number(e.target.value) }))
                   }
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs disabled:bg-slate-50 disabled:text-slate-400 transition-colors"
+                  className="w-full rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-zinc-100 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs disabled:bg-slate-50 dark:disabled:bg-zinc-900/50 disabled:text-slate-400 transition-colors"
                 >
                   <option value={3}>3</option>
                   <option value={4}>4</option>

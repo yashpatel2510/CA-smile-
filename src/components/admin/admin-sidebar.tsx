@@ -255,9 +255,12 @@ export function AdminSidebar() {
         />
       )}
       <aside
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? true : undefined}
+        aria-label={mobileOpen ? "Admin navigation" : undefined}
         className={`flex shrink-0 flex-col justify-between transition-[width,transform,opacity] duration-300 ease-in-out overflow-hidden print:hidden ${sidebarSurfaceClass} ${
           mobileOpen
-            ? "fixed inset-y-0 left-0 z-50 w-64 border-r shadow-2xl translate-x-0 lg:static lg:shadow-none"
+            ? "fixed inset-y-0 left-0 z-50 w-64 border-r shadow-xl translate-x-0 lg:static lg:shadow-none"
             : "fixed inset-y-0 left-0 z-50 w-64 -translate-x-full lg:static lg:translate-x-0"
         } ${
           isCollapsed
@@ -292,7 +295,7 @@ export function AdminSidebar() {
                   <div className="font-heading text-sm font-extrabold tracking-tight truncate">
                     {brandConfig?.logo?.clinicDisplayName || "CA Smile"}
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500 truncate">
+                  <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                     <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
                     <span className="truncate">
                       {isAdmin
@@ -342,7 +345,7 @@ export function AdminSidebar() {
                   }`}
                 />
                 <span
-                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[2px] border px-1.5 py-0.5 text-[10px] font-mono ${
+                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[2px] border px-1.5 py-0.5 text-[11px] font-mono ${
                     isDark
                       ? "border-zinc-700 bg-zinc-800 text-zinc-400"
                       : "border-zinc-200 bg-white text-zinc-500"
@@ -358,8 +361,8 @@ export function AdminSidebar() {
               <div className="flex items-center gap-2 px-1.5 pb-1.5">
                 <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
                 <span
-                  className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
-                    isDark ? "text-zinc-500" : "text-zinc-500"
+                  className={`text-[11px] font-extrabold uppercase tracking-[0.14em] ${
+                    isDark ? "text-zinc-400" : "text-zinc-600"
                   }`}
                 >
                   Platform
@@ -404,7 +407,7 @@ export function AdminSidebar() {
                     </div>
                     {item.badge && (
                       <span
-                        className={`rounded-[3px] border px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider ${
+                        className={`rounded-[3px] border px-1.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider ${
                           (item as any).isDbBadge
                             ? dbStatus === "TEST"
                               ? "border-amber-500/30 bg-amber-500/15 text-amber-400"
@@ -435,8 +438,8 @@ export function AdminSidebar() {
                   <div className="flex items-center gap-2 px-1.5 pb-1.5">
                     <span className="h-1.5 w-1.5 bg-zinc-500 shrink-0" aria-hidden="true" />
                     <span
-                      className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${
-                        isDark ? "text-zinc-500" : "text-zinc-500"
+                      className={`text-[11px] font-extrabold uppercase tracking-[0.14em] ${
+                        isDark ? "text-zinc-400" : "text-zinc-600"
                       }`}
                     >
                       System
@@ -446,7 +449,7 @@ export function AdminSidebar() {
                       aria-hidden="true"
                     />
                     {!isAdmin && (
-                      <span className="rounded-[3px] border border-blue-500/30 bg-blue-500/15 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase text-blue-400">
+                      <span className="rounded-[3px] border border-blue-500/30 bg-blue-500/15 px-1.5 py-0.5 text-[11px] font-mono font-bold uppercase text-blue-400">
                         Access
                       </span>
                     )}
@@ -485,7 +488,7 @@ export function AdminSidebar() {
                           </div>
                           {item.badge && (
                             <span
-                              className={`rounded-[3px] border px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider ${
+                              className={`rounded-[3px] border px-1.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider ${
                                 isActive
                                   ? "border-white/25 bg-white/15 text-white"
                                   : isDark
@@ -505,7 +508,7 @@ export function AdminSidebar() {
 
               {!isAdmin && permittedManagementNav.length === 0 && (
                 <div className="mt-4 rounded-[4px] border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-amber-500">
-                  <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]">
+                  <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px]">
                     <Shield className="h-3.5 w-3.5" />
                     <span>Staff Access</span>
                   </div>

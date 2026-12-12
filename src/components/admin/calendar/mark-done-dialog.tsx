@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Sparkles,
   X,
@@ -39,6 +39,15 @@ export function MarkDoneDialog({
   onConfirm,
   loading = false,
 }: MarkDoneDialogProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   const currentSessionNum =
     appointment?.treatmentSession?.sessionNumber ||
     appointment?.sessionNumber ||
@@ -95,9 +104,9 @@ export function MarkDoneDialog({
   if (!isOpen || !appointment) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div role="dialog" aria-modal="true" aria-label="Complete Treatment Session" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
       <div
-        className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl border border-brand-border space-y-5 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-brand-border space-y-5 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -119,28 +128,29 @@ export function MarkDoneDialog({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Close complete treatment dialog"
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Current Session Indicator */}
-        <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-xs">
+        <div className="flex items-center justify-between rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/30 p-3 text-xs">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
               Active Treatment
             </span>
-            <div className="font-bold text-emerald-950">
+            <div className="font-bold text-emerald-950 dark:text-emerald-100">
               {appointment.treatment?.title || appointment.service?.name || "Dental Treatment"}
             </div>
           </div>
           <div className="text-right">
-            <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
+            <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-extrabold text-white">
               Session {currentSessionNum} of {totalSessions}
             </span>
             {isFinalSession && (
-              <span className="block mt-0.5 text-[10px] font-bold text-emerald-800">
+              <span className="block mt-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                 ★ Final Session
               </span>
             )}

@@ -27,7 +27,7 @@ export function PublicHeader() {
       <div className="bg-brand-primary text-brand-primary-foreground px-4 py-1.5 text-xs">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="h-3.5 w-3.5 animate-pulse" />
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Painless Dental Care • Call Clinic: <strong>{phone}</strong></span>
           </div>
           <div className="hidden md:flex items-center gap-3">

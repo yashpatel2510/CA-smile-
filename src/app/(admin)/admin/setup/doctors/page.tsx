@@ -87,18 +87,31 @@ export default function DoctorsSetupPage() {
   const [form, setForm] = useState<Omit<Doctor, "id">>(INITIAL_FORM);
   const [saving, setSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isDrawerOpen) setIsDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDrawerOpen]);
 
   // Fetch doctors list
   const fetchDoctors = async () => {
     try {
+      setErrorBanner(null);
       const res = await fetch("/api/admin/setup/doctors");
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setDoctors(json.data);
+      } else {
+        setErrorBanner(json.error || "Could not load doctors.");
       }
     } catch (err) {
       console.error("Failed to load doctors:", err);
+      setErrorBanner("Network error while loading doctors.");
     } finally {
       setLoading(false);
     }
@@ -158,9 +171,12 @@ export default function DoctorsSetupPage() {
         setDoctors((prev) => prev.filter((d) => d.id !== id));
         setToastMessage(`${name} removed successfully.`);
         setTimeout(() => setToastMessage(null), 3500);
+      } else {
+        setErrorBanner(data.error || `Failed to remove ${name}.`);
       }
     } catch (err) {
       console.error("Failed to delete doctor:", err);
+      setErrorBanner(`Failed to delete ${name}. Please try again.`);
     }
   };
 
@@ -262,15 +278,19 @@ export default function DoctorsSetupPage() {
       });
       const data = await res.json();
       if (data.success) {
+        setErrorBanner(null);
         setToastMessage(
           editingDoctorId ? "Doctor profile updated!" : "New doctor added successfully!"
         );
         setTimeout(() => setToastMessage(null), 3500);
         setIsDrawerOpen(false);
         fetchDoctors();
+      } else {
+        setErrorBanner(data.error || "Failed to save doctor profile.");
       }
     } catch (err) {
       console.error("Failed to save doctor:", err);
+      setErrorBanner("Failed to save doctor profile. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -282,23 +302,30 @@ export default function DoctorsSetupPage() {
       <div className="mb-4">
         <Link
           href="/admin/setup"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Setup</span>
         </Link>
       </div>
 
+      {errorBanner && (
+        <div role="alert" className="mb-6 rounded-[6px] border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-200 flex items-center justify-between gap-3">
+          <span>{errorBanner}</span>
+          <button type="button" onClick={() => setErrorBanner(null)} aria-label="Dismiss error" className="text-rose-700 dark:text-rose-300 hover:underline font-semibold">Dismiss</button>
+        </div>
+      )}
+
       {/* Page Title */}
       <div className="mb-8">
-        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-white">
           Doctors
         </h1>
       </div>
 
       {/* Doctors Counter Strip & + Add Doctor Button */}
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400">
           <Stethoscope className="h-4 w-4" />
           <span>DOCTORS ({doctors.length}/INFINITY)</span>
         </div>
@@ -306,7 +333,7 @@ export default function DoctorsSetupPage() {
         <button
           type="button"
           onClick={handleOpenAdd}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white shadow-2xs hover:bg-[#4338ca] transition-all hover:scale-[1.01] active:scale-[0.99]"
+          className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#4338ca] transition-colors"
         >
           <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
           <span>Add Doctor</span>
@@ -315,54 +342,54 @@ export default function DoctorsSetupPage() {
 
       {/* Main Clinic Pill */}
       <div className="mb-6">
-        <span className="inline-block rounded-lg bg-[#005f40] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs">
+        <span className="inline-block rounded-[6px] bg-[#005f40] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs">
           Main Clinic
         </span>
       </div>
 
       {/* Branch Section Header Strip */}
       <div className="flex items-center justify-between mb-2 px-1">
-        <h2 className="text-lg font-bold text-slate-900">Main Clinic</h2>
-        <span className="text-xs text-slate-400 font-medium">
-          {doctors.length} {doctors.length === 1 ? "doctors" : "doctors"}
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">Main Clinic</h2>
+        <span className="text-xs text-slate-600 dark:text-zinc-400 font-medium">
+          {doctors.length} {doctors.length === 1 ? "doctor" : "doctors"}
         </span>
       </div>
 
       {/* Card with Doctors List */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs">
+      <div className="overflow-hidden rounded-[6px] border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#111216] shadow-2xs">
         {/* Card Header Strip */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <span className="text-sm font-bold text-slate-900">Doctors</span>
+        <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 px-6 py-4">
+          <span className="text-sm font-bold text-slate-900 dark:text-white">Doctors</span>
           <button
             type="button"
             onClick={handleOpenAdd}
-            className="text-xs font-bold text-[#005f40] hover:underline transition-colors"
+            className="text-xs font-bold text-[#005f40] dark:text-emerald-400 hover:underline transition-colors"
           >
             + Add or assign
           </button>
         </div>
 
         {/* Doctor Rows */}
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-slate-100 dark:divide-zinc-800">
           {loading ? (
             <div className="flex h-36 items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
             </div>
           ) : doctors.length === 0 ? (
-            <div className="py-12 text-center text-xs text-slate-400">
+            <div className="py-12 text-center text-xs text-slate-500 dark:text-zinc-400">
               No doctors assigned yet. Click &quot;+ Add Doctor&quot; to add one.
             </div>
           ) : (
             doctors.map((doctor) => (
               <div
                 key={doctor.id}
-                className="flex items-center justify-between px-6 py-4 hover:bg-slate-50/60 transition-colors"
+                className="flex items-center justify-between px-6 py-4 hover:bg-slate-50/60 dark:hover:bg-zinc-900/50 transition-colors"
               >
                 <div>
-                  <div className="text-sm font-bold text-slate-900">
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
                     {doctor.name}
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">
+                  <div className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                     {doctor.specialty || doctor.postGraduateSpecialization || "Dental Surgeon"} ·{" "}
                     {doctor.dailySlots || 40}/day
                   </div>
@@ -372,14 +399,14 @@ export default function DoctorsSetupPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(doctor)}
-                    className="text-xs text-slate-400 hover:text-slate-700 transition-colors cursor-pointer lowercase"
+                    className="text-xs text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white font-medium transition-colors cursor-pointer lowercase"
                   >
                     edit
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(doctor.id, doctor.name)}
-                    className="text-xs text-rose-500 hover:text-rose-700 font-medium transition-colors cursor-pointer lowercase"
+                    className="text-xs text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 font-medium transition-colors cursor-pointer lowercase"
                   >
                     delete
                   </button>
@@ -402,24 +429,25 @@ export default function DoctorsSetupPage() {
       {/* EDIT PROFILE / ADD DOCTOR DRAWER (Exact Match to Screenshots)       */}
       {/* =================================================================== */}
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label={editingDoctorId ? "Edit Doctor Profile" : "Add Doctor"}>
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            className="absolute inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
             onClick={() => setIsDrawerOpen(false)}
           />
 
           <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
-            <div className="w-screen max-w-md bg-white shadow-2xl flex flex-col">
+            <div className="w-screen max-w-md bg-white dark:bg-[#111216] border-l border-slate-200 dark:border-zinc-800 shadow-xl flex flex-col">
               {/* Drawer Header: Edit Profile / Add Doctor */}
-              <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
-                <h2 className="text-lg font-bold text-slate-900">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 px-6 py-5">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                   {editingDoctorId ? "Edit Profile" : "Add Doctor"}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setIsDrawerOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                  aria-label="Close drawer"
+                  className="rounded-lg p-1.5 text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-700 dark:hover:text-white transition-colors"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -432,25 +460,27 @@ export default function DoctorsSetupPage() {
               >
                 {/* 1. FULL NAME */}
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label htmlFor="doc-full-name" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                     FULL NAME
                   </label>
                   <input
+                    id="doc-full-name"
                     type="text"
                     required
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Dr. Deep Arvindbhai Patel"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs"
+                    className="w-full rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs"
                   />
                 </div>
 
                 {/* 2. REGISTRATION / LICENSE NO. */}
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <label htmlFor="doc-reg-no" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                     REGISTRATION / LICENSE NO. <span className="text-rose-500">*</span>
                   </label>
                   <input
+                    id="doc-reg-no"
                     type="text"
                     required
                     value={form.registrationNumber}
@@ -458,9 +488,9 @@ export default function DoctorsSetupPage() {
                       setForm({ ...form, registrationNumber: e.target.value })
                     }
                     placeholder="DEMO-GJ-SMILE-0001"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs"
+                    className="w-full rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3.5 py-2.5 text-sm font-medium text-slate-800 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 shadow-2xs"
                   />
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                     MCI / State Medical Council registration number. Printed on prescriptions if set.
                   </p>
                 </div>
@@ -468,13 +498,13 @@ export default function DoctorsSetupPage() {
                 {/* ========================================================= */}
                 {/* 3. DIGITAL SIGNATURE SECTION (Exact match to Screenshot 2) */}
                 {/* ========================================================= */}
-                <div className="space-y-2 pt-2 border-t border-slate-100">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
                     DIGITAL SIGNATURE
                   </label>
                   <div className="flex items-center gap-3">
                     {/* Preview box */}
-                    <div className="flex h-12 w-14 items-center justify-center rounded-xl border border-slate-200 bg-[#f8fafc] text-slate-400 overflow-hidden shadow-2xs">
+                    <div className="flex h-12 w-14 items-center justify-center rounded-[6px] border border-slate-200 dark:border-zinc-700 bg-[#f8fafc] dark:bg-zinc-900 text-slate-500 dark:text-zinc-400 overflow-hidden shadow-2xs">
                       {form.digitalSignatureUrl ? (
                         <img
                           src={form.digitalSignatureUrl}

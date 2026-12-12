@@ -197,7 +197,7 @@ export function ContactModalProvider({
                 mass: 0.8,
               }}
               onClick={(e) => e.stopPropagation()}
-              className={`relative w-full max-w-5xl my-auto rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl focus:outline-none transition-colors duration-150 ${
+              className={`relative w-full max-w-5xl my-auto rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-xl focus:outline-none transition-colors duration-150 ${
                 (modalConfig?.themeMode || initialConfig?.themeMode || "light") === "dark"
                   ? "bg-[#111215] border border-white/10 text-white"
                   : "bg-white border border-slate-300 text-stone-900"

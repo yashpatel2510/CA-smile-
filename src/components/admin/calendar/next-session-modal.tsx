@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Plus, X, Calendar, Clock, User, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,12 +63,21 @@ export function NextSessionModal({
     }
   };
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !treatment) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div role="dialog" aria-modal="true" aria-label="Schedule Next Treatment Session" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
       <div
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-brand-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-md rounded-[6px] bg-white dark:bg-[#111216] p-6 shadow-xl border border-brand-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -90,7 +99,8 @@ export function NextSessionModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Close next session modal"
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-700"
           >
             <X className="h-4 w-4" />
           </button>
@@ -104,13 +114,13 @@ export function NextSessionModal({
           </div>
           <div className="flex items-center justify-between pt-1 border-t border-brand-border/40">
             <div>
-              <span className="text-slate-500 block text-[10px]">Current Status</span>
+              <span className="text-slate-600 dark:text-zinc-400 block text-[11px]">Current Status</span>
               <strong className="text-brand-text">
                 Session {currentCount} of {totalSessions} Done
               </strong>
             </div>
             <div className="text-right">
-              <span className="text-slate-500 block text-[10px]">Scheduling</span>
+              <span className="text-slate-600 dark:text-zinc-400 block text-[11px]">Scheduling</span>
               <strong className="text-emerald-700">
                 Session {nextSessionNumber} of {Math.max(totalSessions, nextSessionNumber)}
               </strong>

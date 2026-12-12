@@ -990,20 +990,24 @@ export default function AdminReviewsPage() {
       {isModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label={editingReviewId ? "Edit patient review" : "Add new review"}
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsModalOpen(false);
           }}
         >
           <div
-            className="relative w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border border-brand-border bg-brand-surface shadow-2xl overflow-hidden my-auto"
+            className="relative w-full max-w-lg max-h-[90vh] flex flex-col rounded-2xl border border-brand-border bg-brand-surface shadow-xl overflow-hidden my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-brand-border bg-brand-surface px-6 py-4 shrink-0">
-              <h3 className="font-heading text-lg font-bold text-brand-text">
+              <h2 className="font-heading text-lg font-bold text-brand-text">
                 {editingReviewId ? "Edit Patient Review" : "Add New Review"}
-              </h3>
+              </h2>
               <button
                 type="button"
+                aria-label="Close review modal"
                 onClick={() => setIsModalOpen(false)}
                 className="rounded-full p-1.5 text-brand-muted hover:bg-brand-background hover:text-brand-text transition-colors"
                 title="Close (Esc)"
@@ -1199,12 +1203,15 @@ export default function AdminReviewsPage() {
       {isConfigModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-4 md:p-6 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Google Business Profile Settings"
           onClick={(e) => {
             if (e.target === e.currentTarget) setIsConfigModalOpen(false);
           }}
         >
           <div
-            className="relative w-full max-w-xl max-h-[88vh] flex flex-col rounded-2xl border border-brand-border bg-brand-surface shadow-2xl overflow-hidden my-auto"
+            className="relative w-full max-w-xl max-h-[88vh] flex flex-col rounded-2xl border border-brand-border bg-brand-surface shadow-xl overflow-hidden my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Sticky Header */}
@@ -1231,9 +1238,9 @@ export default function AdminReviewsPage() {
                   </svg>
                 </div>
                 <div>
-                  <h3 className="font-heading text-base sm:text-lg font-bold text-brand-text">
+                  <h2 className="font-heading text-base sm:text-lg font-bold text-brand-text">
                     Google Business Profile Settings
-                  </h3>
+                  </h2>
                   <p className="text-[11px] text-brand-muted">
                     Configure Google Maps review link &amp; website display
                   </p>
@@ -1241,6 +1248,7 @@ export default function AdminReviewsPage() {
               </div>
               <button
                 type="button"
+                aria-label="Close settings modal"
                 onClick={() => setIsConfigModalOpen(false)}
                 className="rounded-full p-2 text-brand-muted hover:bg-brand-background hover:text-brand-text transition-colors"
                 title="Close (Esc)"

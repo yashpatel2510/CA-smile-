@@ -11,7 +11,6 @@ import {
   Stethoscope,
   MessageCircle,
   HelpCircle,
-  Activity,
   Layers,
   Award,
   MapPin,
@@ -184,7 +183,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
   const overviewCards = [
     {
       key: "what-it-is",
-      stage: "Stage 01 • Overview",
+      stage: "Overview",
       tagColor: "text-teal-800",
       squareColor: "bg-teal-600",
       title: "What it is",
@@ -193,7 +192,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
     },
     {
       key: "how-it-works",
-      stage: "Stage 02 • Mechanism",
+      stage: "Mechanism",
       tagColor: "text-indigo-800",
       squareColor: "bg-indigo-600",
       title: "How it works",
@@ -204,7 +203,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
       ? [
           {
             key: "benefits",
-            stage: "Stage 04 • Benefits",
+            stage: "Benefits",
             tagColor: "text-emerald-800",
             squareColor: "bg-emerald-600",
             title: "Patient Benefits",
@@ -217,9 +216,9 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
       ? [
           {
             key: "result",
-            stage: "Stage 05 • Outcome",
+            stage: "Outcome",
             tagColor: "text-amber-800",
-            squareColor: "bg-amber-500",
+            squareColor: "bg-amber-600",
             title: "Expected Result",
             body: treatment.result,
             icon: Award,
@@ -261,29 +260,22 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
             {/* Left Column: Structured Clinical Title, Meta Strip & Boxy CTAs */}
             <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 min-w-0">
               <div className="space-y-5">
-                {/* Crisp Square Badge Row */}
-                <div className="flex flex-wrap items-center gap-2">
-                  {treatmentNum && (
-                    <span className="font-mono text-xs font-bold text-zinc-900 bg-zinc-100 border border-zinc-200 rounded-[3px] px-2.5 py-1">
-                      NO. {treatmentNum}
-                    </span>
-                  )}
-                  <span className="rounded-[3px] bg-zinc-950 text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.14em] px-2.5 py-1">
-                    {treatment.category || "Clinical Treatment"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] text-emerald-800">
-                    <span className="h-1.5 w-1.5 bg-emerald-600 shrink-0" aria-hidden="true" />
-                    <span>Accepting Patients</span>
-                  </span>
-                </div>
-
                 {/* Heavy Architectural Title Block */}
                 <div className="border-b border-zinc-200 pb-5">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="rounded-[3px] bg-zinc-950 text-white text-xs font-bold uppercase tracking-[0.08em] px-2.5 py-1">
+                      {treatment.category || "Clinical Treatment"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-[3px] border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.06em] text-emerald-800">
+                      <span className="h-1.5 w-1.5 bg-emerald-600 shrink-0" aria-hidden="true" />
+                      <span>Accepting Patients</span>
+                    </span>
+                  </div>
                   <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-black tracking-[-0.03em] text-zinc-950 leading-[1.06]">
                     {treatment.title}
                   </h1>
                   {treatment.subtitle && (
-                    <p className="mt-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.1em] text-zinc-500">
+                    <p className="mt-2.5 inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-[0.1em] text-zinc-600">
                       <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
                       <span>{treatment.subtitle}</span>
                     </p>
@@ -294,18 +286,18 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                   {treatment.whatItIs || treatment.paragraphs[0]}
                 </p>
 
-                {/* Boxy 2-Cell Clinic Specification Strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-[4px] border border-zinc-200 bg-zinc-200 overflow-hidden">
-                  <div className="bg-zinc-50/70 px-3.5 py-2.5">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-zinc-500">
+                {/* Flat 2-Column Clinic Specification Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 border-t border-b border-zinc-200 bg-zinc-50/60">
+                  <div className="px-3.5 py-2.5">
+                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">
                       Location
                     </span>
                     <span className="text-xs font-bold text-zinc-950">
                       Labdhi Arcade, Convent Rd, Bilimora
                     </span>
                   </div>
-                  <div className="bg-zinc-50/70 px-3.5 py-2.5">
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-zinc-500">
+                  <div className="px-3.5 py-2.5">
+                    <span className="block text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">
                       Clinical Standard
                     </span>
                     <span className="text-xs font-bold text-zinc-950">
@@ -381,11 +373,6 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
           <div className="lg:col-span-8 space-y-6">
             {/* Section Header */}
             <div className="rounded-[6px] border border-zinc-200 bg-white p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[10px] sm:text-xs font-extrabold uppercase tracking-[0.16em] text-zinc-500 mb-2">
-                <span className="h-2 w-2 bg-[#9e0000] shrink-0" aria-hidden="true" />
-                <Activity className="h-3.5 w-3.5 text-teal-700" />
-                <span>Complete Clinical Breakdown</span>
-              </div>
               <h2 className="font-heading text-2xl sm:text-3xl font-black tracking-[-0.02em] text-zinc-950">
                 Treatment Overview &amp; Clinical Stages
               </h2>
@@ -410,12 +397,12 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                     <div className="flex items-center gap-2.5 mb-3">
                       <span className={`h-2 w-2 ${card.squareColor} shrink-0`} aria-hidden="true" />
                       <span
-                        className={`text-[10px] font-extrabold uppercase tracking-[0.14em] ${card.tagColor} shrink-0`}
+                        className={`text-xs font-extrabold uppercase tracking-[0.1em] ${card.tagColor} shrink-0`}
                       >
                         {card.stage}
                       </span>
                       <span className="h-px flex-1 bg-zinc-200" aria-hidden="true" />
-                      <IconComponent className="h-4 w-4 text-zinc-400 shrink-0" aria-hidden="true" />
+                      <IconComponent className="h-4 w-4 text-zinc-500 shrink-0" aria-hidden="true" />
                     </div>
                     <h3 className="font-heading text-lg sm:text-xl font-black tracking-tight text-zinc-950 mb-2">
                       {card.title}
@@ -428,7 +415,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
               })}
             </div>
 
-            {/* Stage 03: Step-by-Step Clinical Procedure Boxy Grid */}
+            {/* Step-by-Step Clinical Procedure Boxy Grid */}
             <div className="rounded-[6px] border border-zinc-200 bg-white overflow-hidden">
               <div className="border-b border-zinc-200 bg-zinc-50/80 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -436,8 +423,8 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                     <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <div>
-                    <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-zinc-500">
-                      Stage 03 • Step-by-Step Procedure
+                    <span className="block text-xs font-bold uppercase tracking-[0.1em] text-zinc-600">
+                      Step-by-Step Procedure
                     </span>
                     <h3 className="font-heading text-lg sm:text-xl font-black text-zinc-950 leading-tight">
                       Clinical Treatment Process
@@ -445,7 +432,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                   </div>
                 </div>
                 <span className="font-mono text-xs font-bold text-zinc-800 bg-white border border-zinc-200 rounded-[3px] px-2.5 py-1">
-                  {String(steps.length).padStart(2, "0")} KEY STEPS
+                  {steps.length} KEY STEPS
                 </span>
               </div>
 
@@ -461,7 +448,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                       }`}
                     >
                       <span className="shrink-0 flex items-center justify-center h-7 w-7 rounded-[3px] bg-zinc-950 text-white font-mono text-xs font-bold">
-                        {String(idx + 1).padStart(2, "0")}
+                        {idx + 1}
                       </span>
                       <p className="text-zinc-800 text-sm leading-relaxed pt-0.5">
                         {cleanText}
@@ -472,19 +459,19 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
               </ol>
             </div>
 
-            {/* Stage 06: Risk Advisory Box */}
+            {/* Risk Advisory Box */}
             {treatment.whatIfNotDone && (
               <div className="rounded-[6px] border border-rose-300 bg-rose-50/40 overflow-hidden">
                 <div className="border-b border-rose-200 bg-rose-100/70 px-5 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-[3px] bg-rose-600 text-white flex items-center justify-center shrink-0">
+                    <span className="h-6 w-6 rounded-[3px] bg-rose-700 text-white flex items-center justify-center shrink-0">
                       <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
-                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-rose-800">
-                      Stage 06 • Clinical Risk Advisory
+                    <span className="text-xs font-extrabold uppercase tracking-[0.1em] text-rose-900">
+                      Clinical Risk Advisory
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-700">
+                  <span className="font-mono text-xs font-bold uppercase tracking-wider text-rose-800">
                     Early Care Recommended
                   </span>
                 </div>
@@ -492,7 +479,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                   <h3 className="font-heading text-lg sm:text-xl font-black text-rose-950 mb-2">
                     What if it is not done?
                   </h3>
-                  <p className="text-rose-900/90 text-sm sm:text-base leading-relaxed font-normal">
+                  <p className="text-rose-900 text-sm sm:text-base leading-relaxed font-normal">
                     {treatment.whatIfNotDone}
                   </p>
                 </div>
@@ -506,7 +493,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
               {/* Architectural Dark Top Header Bar */}
               <div className="bg-zinc-950 text-white px-5 py-4 flex items-center justify-between border-b border-zinc-800">
                 <div>
-                  <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-zinc-400">
+                  <span className="block text-xs font-bold uppercase tracking-[0.12em] text-zinc-300">
                     CA Smile • Bilimora
                   </span>
                   <h3 className="font-heading text-base sm:text-lg font-extrabold tracking-tight text-white">
@@ -547,29 +534,29 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                   </a>
                 </div>
 
-                {/* Hairline Boxy Guarantees List */}
-                <div className="rounded-[4px] border border-zinc-200 divide-y divide-zinc-200 text-xs text-zinc-700 bg-zinc-50/50">
-                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                {/* Hairline Guarantees List */}
+                <div className="border-t border-b border-zinc-200 divide-y divide-zinc-200 text-xs text-zinc-700">
+                  <div className="flex items-center gap-2.5 py-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
                     <span>Digital 3D Simulation &amp; Planning</span>
                   </div>
-                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-center gap-2.5 py-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
                     <span>Gentle &amp; Pain-Free Clinical Protocols</span>
                   </div>
-                  <div className="flex items-center gap-2.5 px-3.5 py-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <div className="flex items-center gap-2.5 py-2.5">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
                     <span>Hospital-Grade Sterilization Standards</span>
                   </div>
                 </div>
 
-                {/* Clinic Landmark Box */}
-                <div className="rounded-[4px] border border-zinc-200 bg-zinc-50/80 p-3.5 space-y-1">
-                  <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-zinc-500">
+                {/* Clinic Landmark Block */}
+                <div className="bg-zinc-50/90 p-3.5 rounded-[4px] space-y-1">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-zinc-600">
                     <MapPin className="h-3.5 w-3.5 text-[#9e0000] shrink-0" />
                     <span>Clinic Address</span>
                   </div>
-                  <p className="text-xs font-semibold text-zinc-900 leading-snug">
+                  <p className="text-xs font-semibold text-zinc-900 leading-relaxed">
                     1st Floor, Labdhi Arcade, Convent Rd, above HDFC Bank, Bilimora, Gujarat 396321
                   </p>
                 </div>
@@ -577,7 +564,7 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                 {/* Other Treatments Wireframe Directory */}
                 <div className="space-y-2.5 pt-1">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-zinc-500">
+                    <h4 className="text-xs font-bold uppercase tracking-[0.1em] text-zinc-600">
                       Other Treatments
                     </h4>
                     <Link
@@ -587,22 +574,17 @@ export default function TreatmentDetailPage({ params }: TreatmentPageProps) {
                       View All
                     </Link>
                   </div>
-                  <div className="rounded-[4px] border border-zinc-200 divide-y divide-zinc-200 overflow-hidden">
-                    {otherTreatments.map((ot, idx) => (
+                  <div className="border-t border-zinc-200 divide-y divide-zinc-200">
+                    {otherTreatments.map((ot) => (
                       <Link
                         key={ot.id}
                         href={`/treatments/${ot.id}`}
-                        className="group flex items-center justify-between gap-2 px-3 py-2.5 bg-white hover:bg-zinc-50 transition-colors text-xs"
+                        className="group flex items-center justify-between gap-2 py-2.5 hover:bg-zinc-50 transition-colors text-xs"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-mono text-[10px] font-bold text-zinc-400 group-hover:text-zinc-950 shrink-0">
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <span className="font-semibold text-zinc-800 group-hover:text-zinc-950 truncate">
-                            {ot.title}
-                          </span>
-                        </div>
-                        <ArrowRight className="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <span className="font-semibold text-zinc-800 group-hover:text-zinc-950 truncate">
+                          {ot.title}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 text-zinc-600 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all shrink-0" />
                       </Link>
                     ))}
                   </div>

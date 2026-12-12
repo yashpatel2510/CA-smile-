@@ -5,11 +5,9 @@ import {
   Calendar,
   GraduationCap,
   CheckCircle2,
-  Sparkles,
 } from "lucide-react";
 import { BookNowButton } from "@/components/ui/book-now-button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 export const metadata: Metadata = {
   title: "Our Dental Doctors & Specialists | CA Smile Dental Clinic Bilimora",
@@ -138,10 +136,6 @@ export default function DoctorsPage() {
       />
       <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl space-y-4">
-          <Badge variant="default" className="flex w-fit items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Dental Clinical Faculty</span>
-          </Badge>
           <h1 className="font-heading text-3xl font-extrabold tracking-tight text-brand-text sm:text-4xl">
             Meet Our Dental Specialists
           </h1>
@@ -183,7 +177,7 @@ export default function DoctorsPage() {
                   {doctor.bio}
                 </p>
 
-                <div className="bg-brand-accent/20 border-brand-border/40 space-y-1.5 rounded-clinic border p-3 text-xs">
+                <div className="border-brand-border/60 space-y-1.5 border-t pt-4 text-xs">
                   <div className="flex items-center gap-1.5 font-semibold text-brand-text">
                     <Award className="h-3.5 w-3.5 text-brand-primary" />
                     <span>Specialty Focus:</span>

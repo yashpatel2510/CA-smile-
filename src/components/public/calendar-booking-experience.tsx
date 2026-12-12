@@ -50,6 +50,7 @@ export interface CalendarBookingExperienceProps {
   onSuccess?: (appointmentId: string) => void;
   isModal?: boolean;
   onClose?: () => void;
+  headingLevel?: "h1" | "h2";
 }
 
 const MONTH_NAMES = [
@@ -82,7 +83,11 @@ export function CalendarBookingExperience({
   onSuccess,
   isModal = false,
   onClose,
+  headingLevel = "h2",
 }: CalendarBookingExperienceProps) {
+  const SideHeadingTag = headingLevel;
+  const RightHeadingTag = headingLevel === "h1" ? "h2" : "h3";
+  const RightSubHeadingTag = headingLevel === "h1" ? "h3" : "h4";
   const { brandConfig } = useClinicTheme();
 
   // Dynamic booking form configuration from admin panel (Booking Form Builder & Field Settings)
@@ -184,6 +189,16 @@ export function CalendarBookingExperience({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [copiedId, setCopiedId] = useState(false);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(false);
+
+  // Only mount floating quick-action buttons on desktop viewports (>= 1024px)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktopViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Confirmation result
   const [confirmedData, setConfirmedData] = useState<{
@@ -618,11 +633,11 @@ export function CalendarBookingExperience({
   }`;
   const inputClass = `w-full bg-transparent text-xs sm:text-sm focus:outline-none ${
     isDark
-      ? "text-white placeholder:text-zinc-500 [color-scheme:dark]"
-      : "text-slate-900 placeholder:text-slate-400 [color-scheme:light]"
+      ? "text-white placeholder:text-zinc-400 [color-scheme:dark]"
+      : "text-slate-900 placeholder:text-slate-500 [color-scheme:light]"
   }`;
   const iconClass = `h-4 w-4 shrink-0 pointer-events-none transition-colors ${
-    isDark ? "text-zinc-500 group-hover:text-zinc-400" : "text-slate-400 group-hover:text-slate-600"
+    isDark ? "text-zinc-400 group-hover:text-zinc-300" : "text-slate-500 group-hover:text-slate-700"
   }`;
   const selectOptionClass = isDark ? "bg-[#222227] text-white" : "bg-white text-slate-900";
 
@@ -635,8 +650,14 @@ export function CalendarBookingExperience({
     >
       {/* Outer Card: Compact styling so the whole section fits inside one screen properly */}
       {/* Outer Card: Compact styling matching Image 3 with internal scrolling if needed */}
-      <div className={`overflow-hidden rounded-[24px] sm:rounded-[32px] border shadow-2xl transition-colors duration-200 ${
-        isDark ? "border-white/10 bg-[#111215]" : "border-slate-300 bg-white"
+      <div className={`overflow-hidden transition-colors duration-200 ${
+        isModal
+          ? isDark
+            ? "bg-[#111215]"
+            : "bg-white"
+          : isDark
+            ? "rounded-[24px] sm:rounded-[32px] border border-white/10 bg-[#111215] shadow-lg"
+            : "rounded-[24px] sm:rounded-[32px] border border-slate-300 bg-white shadow-lg"
       }`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           
@@ -651,14 +672,14 @@ export function CalendarBookingExperience({
             <div>
               {/* Main Headline (Configurable via Admin) */}
               <div className="flex items-start justify-between gap-4">
-                <h2 className={`font-heading text-xl sm:text-2xl lg:text-[2.35rem] font-bold tracking-tight leading-[1.1] ${
+                <SideHeadingTag className={`font-heading text-xl sm:text-2xl lg:text-[2.35rem] font-bold tracking-tight leading-[1.1] ${
                   isDark ? "text-white" : "text-slate-900"
                 }`}>
                   <span className="block sm:inline lg:block">{config.sideHeadingLine1 || "Let's Make That"}</span>{" "}
                   <span className={isDark ? "text-white" : "text-slate-900"}>
                     {config.sideHeadingLine2 || "Smile Shine!"}
                   </span>
-                </h2>
+                </SideHeadingTag>
 
                 {/* Mobile Close Button in Modal */}
                 {isModal && onClose && (
@@ -677,13 +698,13 @@ export function CalendarBookingExperience({
               <div className="lg:hidden mt-2.5 flex items-center justify-between gap-2 text-xs">
                 <div className={`flex items-center gap-1.5 min-w-0 ${isDark ? "text-zinc-400" : "text-slate-600"}`}>
                   <MapPin className="h-3.5 w-3.5 text-brand-primary shrink-0" />
-                  <span className="truncate text-[11px] sm:text-xs">
+                  <span className="truncate text-xs">
                     {config.sideContactAddress || clinicAddress}
                   </span>
                 </div>
                 <a
                   href={`tel:${(config.sideContactPhone || clinicPhone).replace(/\D/g, "")}`}
-                  className="shrink-0 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] px-2.5 py-1 transition-colors shadow-xs inline-flex items-center gap-1"
+                  className="shrink-0 rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-[11px] px-2.5 py-1 transition-colors shadow-xs inline-flex items-center gap-1"
                 >
                   <PhoneCall className="h-2.5 w-2.5" />
                   <span>Call Reception</span>
@@ -716,9 +737,9 @@ export function CalendarBookingExperience({
                 </p>
               </div>
 
-              {/* Desktop Quick Hotline Helpline Badge */}
-              <div className={`hidden lg:flex mt-3 rounded-xl border p-2.5 items-center justify-between gap-2 text-xs transition-all ${
-                isDark ? "border-white/10 bg-[#17181c]" : "border-slate-200 bg-slate-100/70"
+              {/* Desktop Quick Hotline Helpline Strip (flat divider, avoids nested card border) */}
+              <div className={`hidden lg:flex mt-3 border-t pt-3 items-center justify-between gap-2 text-xs transition-all ${
+                isDark ? "border-white/10" : "border-slate-200"
               }`}>
                 <div className="flex items-center gap-2">
                   <PhoneCall className={`h-3.5 w-3.5 ${isDark ? "text-zinc-400" : "text-slate-600"}`} />
@@ -728,7 +749,7 @@ export function CalendarBookingExperience({
                 </div>
                 <a
                   href={`tel:${(config.sideContactPhone || clinicPhone).replace(/\D/g, "")}`}
-                  className="rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[10px] px-2.5 py-1 transition-colors shadow-xs"
+                  className="rounded-lg bg-red-700 hover:bg-red-800 text-white font-bold text-[11px] px-2.5 py-1 transition-colors shadow-xs"
                 >
                   Call Reception
                 </a>
@@ -736,68 +757,48 @@ export function CalendarBookingExperience({
 
               {/* Mobile Selected Summary (Only visible when user has picked a date or slot) */}
               {(selectedDate || selectedSlot) && (
-                <div className="lg:hidden flex items-center gap-2 pt-2.5">
+                <div className="lg:hidden flex items-center gap-2 pt-2.5 border-t border-slate-200/70 dark:border-white/10 mt-2.5">
                   {selectedDate && (
-                    <div className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs flex items-center gap-1.5 ${
-                      isDark ? "border-white/10 bg-[#1c1d22] text-white" : "border-slate-300 bg-white text-slate-900 shadow-2xs"
+                    <div className={`flex-1 px-2.5 py-1.5 text-xs flex items-center gap-1.5 ${
+                      isDark ? "bg-[#1c1d22] text-white" : "bg-slate-100/80 text-slate-900"
                     }`}>
                       <CalendarIcon className="h-3.5 w-3.5 text-brand-primary shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-stone-400">Date</div>
-                        <div className="font-semibold truncate text-[11px] sm:text-xs" suppressHydrationWarning>{selectedDateShortString}</div>
+                        <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-300" : "text-slate-600"}`}>Date</div>
+                        <div className="font-semibold truncate text-xs" suppressHydrationWarning>{selectedDateShortString}</div>
                       </div>
                     </div>
                   )}
                   {selectedSlot && (
-                    <div className={`flex-1 rounded-lg border px-2.5 py-1.5 text-xs flex items-center gap-1.5 ${
-                      isDark ? "border-white/10 bg-[#1c1d22] text-white" : "border-slate-300 bg-white text-slate-900 shadow-2xs"
+                    <div className={`flex-1 px-2.5 py-1.5 text-xs flex items-center gap-1.5 ${
+                      isDark ? "bg-[#1c1d22] text-white" : "bg-slate-100/80 text-slate-900"
                     }`}>
                       <Clock className="h-3.5 w-3.5 text-brand-primary shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-[9px] font-bold uppercase tracking-wider text-stone-400">Time</div>
-                        <div className="font-semibold truncate text-[11px] sm:text-xs">{selectedSlot}</div>
+                        <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-300" : "text-slate-600"}`}>Time</div>
+                        <div className="font-semibold truncate text-xs">{selectedSlot}</div>
                       </div>
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Desktop Selected Summary Pills */}
-              <div className="hidden lg:block space-y-2 pt-3">
-                {/* DATE PILL */}
-                <div
-                  className={`rounded-xl border p-2.5 sm:p-3 transition-all ${
-                    isDark
-                      ? selectedDate
-                        ? "border-white/20 bg-[#1c1d22]"
-                        : "border-white/5 bg-[#151619]"
-                      : selectedDate
-                      ? "border-slate-300 bg-white shadow-xs"
-                      : "border-slate-200 bg-slate-100/70"
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-500" : "text-slate-500"}`}>
+              {/* Desktop Selected Summary Strips (flat hairline dividers, avoids nested card borders) */}
+              <div className={`hidden lg:block space-y-2.5 pt-3 border-t ${isDark ? "border-white/10" : "border-slate-200"}`}>
+                {/* DATE STRIP */}
+                <div className={`pb-2.5 border-b transition-all ${isDark ? "border-white/10" : "border-slate-200/80"}`}>
+                  <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                     SELECTED DATE
                   </div>
                   <div className={`mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isDark ? "text-white" : "text-slate-900"}`}>
-                    <CalendarIcon className={`h-3.5 w-3.5 ${isDark ? "text-zinc-300" : "text-slate-500"}`} />
+                    <CalendarIcon className={`h-3.5 w-3.5 ${isDark ? "text-zinc-300" : "text-slate-600"}`} />
                     <span suppressHydrationWarning>{selectedDateShortString}</span>
                   </div>
                 </div>
 
-                {/* TIME SLOT PILL */}
-                <div
-                  className={`rounded-xl border p-2.5 sm:p-3 transition-all ${
-                    isDark
-                      ? selectedSlot
-                        ? "border-white/20 bg-[#1c1d22]"
-                        : "border-white/5 bg-[#151619]"
-                      : selectedSlot
-                      ? "border-slate-300 bg-white shadow-xs"
-                      : "border-slate-200 bg-slate-100/70"
-                  }`}
-                >
-                  <div className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-500" : "text-slate-500"}`}>
+                {/* TIME SLOT STRIP */}
+                <div className="pt-0.5 transition-all">
+                  <div className={`text-[11px] font-bold uppercase tracking-wider ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                     TIME SLOT
                   </div>
                   <div className={`mt-0.5 flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${isDark ? "text-white" : "text-slate-900"}`}>
@@ -860,23 +861,23 @@ export function CalendarBookingExperience({
               {/* INTERACTIVE MULTI-STEP PROGRESS STEPPER                             */}
               {/* =================================================================== */}
               <div className={`mb-4 pb-3 border-b ${isDark ? "border-white/10" : "border-slate-200"}`}>
-                <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold">
+                <div className="flex items-center justify-between text-xs font-semibold">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
                     className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
-                      step >= 1 ? (isDark ? "text-white" : "text-slate-900") : "text-stone-400"
+                      step >= 1 ? (isDark ? "text-white" : "text-slate-900") : "text-slate-500"
                     }`}
                   >
                     <span
-                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
+                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
                         step > 1
-                          ? "bg-emerald-500 text-white shadow-xs"
+                          ? "bg-emerald-700 text-white shadow-xs"
                           : step === 1
                             ? "bg-[#881318] text-white ring-2 ring-red-400/40 shadow-xs"
                             : isDark
-                              ? "bg-white/10 text-zinc-400"
-                              : "bg-stone-200 text-stone-600"
+                              ? "bg-white/10 text-zinc-300"
+                              : "bg-stone-200 text-stone-700"
                       }`}
                     >
                       {step > 1 ? "✓" : "1"}
@@ -886,7 +887,7 @@ export function CalendarBookingExperience({
 
                   <div
                     className={`h-[2px] flex-1 mx-2 sm:mx-3 rounded-full transition-all duration-300 ${
-                      step >= 2 ? "bg-emerald-500" : isDark ? "bg-white/10" : "bg-slate-200"
+                      step >= 2 ? "bg-emerald-600" : isDark ? "bg-white/10" : "bg-slate-200"
                     }`}
                   />
 
@@ -898,17 +899,17 @@ export function CalendarBookingExperience({
                     disabled={!selectedDate || !selectedSlot}
                     className={`flex items-center gap-1.5 transition-colors ${
                       selectedDate && selectedSlot ? "cursor-pointer" : "opacity-60 cursor-not-allowed"
-                    } ${step >= 2 ? (isDark ? "text-white" : "text-slate-900") : "text-stone-400"}`}
+                    } ${step >= 2 ? (isDark ? "text-white" : "text-slate-900") : "text-slate-500"}`}
                   >
                     <span
-                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[10px] font-bold transition-all ${
+                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[11px] font-bold transition-all ${
                         step > 2
-                          ? "bg-emerald-500 text-white shadow-xs"
+                          ? "bg-emerald-700 text-white shadow-xs"
                           : step === 2
                             ? "bg-[#881318] text-white ring-2 ring-red-400/40 shadow-xs"
                             : isDark
-                              ? "bg-white/10 text-zinc-400"
-                              : "bg-stone-200 text-stone-600"
+                              ? "bg-white/10 text-zinc-300"
+                              : "bg-stone-200 text-stone-700"
                       }`}
                     >
                       {step > 2 ? "✓" : "2"}
@@ -918,22 +919,22 @@ export function CalendarBookingExperience({
 
                   <div
                     className={`h-[2px] flex-1 mx-2 sm:mx-3 rounded-full transition-all duration-300 ${
-                      step === 3 ? "bg-emerald-500" : isDark ? "bg-white/10" : "bg-slate-200"
+                      step === 3 ? "bg-emerald-600" : isDark ? "bg-white/10" : "bg-slate-200"
                     }`}
                   />
 
                   <div
                     className={`flex items-center gap-1.5 ${
-                      step === 3 ? "text-emerald-500 font-bold" : "text-stone-400"
+                      step === 3 ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-slate-500"
                     }`}
                   >
                     <span
-                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[10px] font-bold ${
+                      className={`flex h-5 w-5 sm:h-5.5 sm:w-5.5 items-center justify-center rounded-full text-[11px] font-bold ${
                         step === 3
-                          ? "bg-emerald-500 text-white shadow-xs"
+                          ? "bg-emerald-700 text-white shadow-xs"
                           : isDark
-                            ? "bg-white/10 text-zinc-400"
-                            : "bg-stone-200 text-stone-600"
+                            ? "bg-white/10 text-zinc-300"
+                            : "bg-stone-200 text-stone-700"
                       }`}
                     >
                       3
@@ -961,10 +962,10 @@ export function CalendarBookingExperience({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                       <div>
-                        <h3 className={`font-heading text-lg sm:text-xl font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                        <RightHeadingTag className={`font-heading text-lg sm:text-xl font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
                           {config.title || "Book Your Appointment"}
-                        </h3>
-                        <p className={`text-xs ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+                        </RightHeadingTag>
+                        <p className={`text-xs ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                           Choose consultation treatment, calendar date &amp; slot.
                         </p>
                       </div>
@@ -983,10 +984,10 @@ export function CalendarBookingExperience({
 
                     {/* Month & Year Navigation Header */}
                     <div className={`flex items-center justify-between border-b pb-2 ${isDark ? "border-white/10" : "border-slate-200"}`}>
-                      <h4 className={`font-heading text-sm sm:text-base font-bold flex items-center gap-2 ${isDark ? "text-white" : "text-slate-900"}`}>
+                      <RightSubHeadingTag className={`font-heading text-sm sm:text-base font-bold flex items-center gap-2 ${isDark ? "text-white" : "text-slate-900"}`}>
                         <CalendarIcon className="h-4 w-4 text-brand-primary" />
                         <span>{MONTH_NAMES[month]} {year}</span>
-                      </h4>
+                      </RightSubHeadingTag>
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -1022,7 +1023,7 @@ export function CalendarBookingExperience({
                     </div>
 
                     {/* Days of week header */}
-                    <div className={`grid grid-cols-7 gap-1 text-center text-[10px] font-bold tracking-wider ${isDark ? "text-zinc-500" : "text-slate-400"}`}>
+                    <div className={`grid grid-cols-7 gap-1 text-center text-[11px] font-bold tracking-wider ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                       {DAY_NAMES.map((d) => (
                         <div key={d} className="py-0.5">
                           {d}
@@ -1128,7 +1129,7 @@ export function CalendarBookingExperience({
                             >
                               <span>{slot}</span>
                               {isPassed && (
-                                <span className="block text-[9px] no-underline font-normal text-rose-500">
+                                <span className="block text-[11px] no-underline font-normal text-rose-600">
                                   Passed
                                 </span>
                               )}
@@ -1148,10 +1149,10 @@ export function CalendarBookingExperience({
                     <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-3 mt-2 border-t ${
                       isDark ? "border-white/10" : "border-slate-200"
                     }`}>
-                      <div className={`text-[11px] ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+                      <div className={`text-xs ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                         {selectedDate && selectedSlot ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-500 font-semibold" suppressHydrationWarning>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                          <span className={`inline-flex items-center gap-1 font-semibold ${isDark ? "text-emerald-400" : "text-emerald-700"}`} suppressHydrationWarning>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
                             Selected: {selectedDateShortString} ({selectedSlot})
                           </span>
                         ) : (
@@ -1186,10 +1187,10 @@ export function CalendarBookingExperience({
                     <form onSubmit={handleConfirmBooking} className="space-y-3">
                       <div className="flex items-center justify-between border-b pb-2 dark:border-white/10">
                         <div>
-                          <h3 className={`font-heading text-lg sm:text-xl font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
+                          <RightHeadingTag className={`font-heading text-lg sm:text-xl font-bold tracking-tight ${isDark ? "text-white" : "text-slate-900"}`}>
                             Patient Information
-                          </h3>
-                          <p className={`text-xs ${isDark ? "text-zinc-400" : "text-slate-500"}`} suppressHydrationWarning>
+                          </RightHeadingTag>
+                          <p className={`text-xs ${isDark ? "text-zinc-300" : "text-slate-600"}`} suppressHydrationWarning>
                             Slot reserved: <strong>{selectedDateShortString} ({selectedSlot})</strong>
                           </p>
                         </div>
@@ -1210,10 +1211,12 @@ export function CalendarBookingExperience({
                       {isFieldEnabled("fullName") && (
                         <div className={inputWrapperClass}>
                           <input
+                            id="booking-full-name"
                             type="text"
                             name="fullName"
                             required={isFieldRequired("fullName")}
                             placeholder={getField("fullName")?.placeholder || "e.g. Anish Kumar"}
+                            aria-label={getField("fullName")?.label || "Full Name"}
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             className={inputClass}
@@ -1226,10 +1229,12 @@ export function CalendarBookingExperience({
                         <div className="space-y-1">
                           <div className={inputWrapperClass}>
                             <input
+                              id="booking-phone"
                               type="tel"
                               name="phone"
                               required={isFieldRequired("mobileNumber")}
                               placeholder={getField("mobileNumber")?.placeholder || "10-digit mobile number"}
+                              aria-label={getField("mobileNumber")?.label || "Mobile Number"}
                               value={phone}
                               onChange={(e) => {
                                 let clean = e.target.value.replace(/[^\d+]/g, "");
@@ -1248,7 +1253,7 @@ export function CalendarBookingExperience({
                               className={inputClass}
                             />
                             {phone.length === 10 ? (
-                              <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-500 animate-in fade-in">
+                              <span className={`flex items-center gap-1 text-xs font-bold animate-in fade-in ${isDark ? "text-emerald-400" : "text-emerald-700"}`}>
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 <span>Verified</span>
                               </span>
@@ -1257,7 +1262,7 @@ export function CalendarBookingExperience({
                             )}
                           </div>
                           {phone.length > 0 && phone.length < 10 && (
-                            <p className="text-[10px] text-amber-500 px-1">
+                            <p className="text-[11px] text-amber-600 dark:text-amber-400 px-1">
                               Please enter {10 - phone.length} more digit{10 - phone.length > 1 ? "s" : ""} (10 digits required)
                             </p>
                           )}
@@ -1268,10 +1273,12 @@ export function CalendarBookingExperience({
                       {isFieldEnabled("email") && (
                         <div className={inputWrapperClass}>
                           <input
+                            id="booking-email"
                             type="email"
                             name="email"
                             required={isFieldRequired("email")}
                             placeholder={getField("email")?.placeholder || "Email Address (Optional)"}
+                            aria-label={getField("email")?.label || "Email Address"}
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             className={inputClass}
@@ -1281,9 +1288,11 @@ export function CalendarBookingExperience({
 
                       {/* Field 4: Selected Date (with calendar icon) */}
                       {isFieldEnabled("preferredDate") && (
-                        <div
+                        <button
+                          type="button"
                           onClick={() => setStep(1)}
-                          className={`group relative rounded-xl border transition-all px-4 py-2.5 flex items-center justify-between cursor-pointer ${
+                          aria-label="Change selected appointment date"
+                          className={`group w-full text-left relative rounded-xl border transition-all px-4 py-2.5 flex items-center justify-between cursor-pointer ${
                             isDark
                               ? "bg-[#222227] hover:bg-[#26262d] border-white/10"
                               : "bg-slate-50 hover:bg-slate-100/70 border-slate-200"
@@ -1294,15 +1303,17 @@ export function CalendarBookingExperience({
                             {dateFormattedSlash || "Select Date"}
                           </span>
                           <CalendarIcon className={iconClass} />
-                        </div>
+                        </button>
                       )}
 
                       {/* Field 5: Treatment Dropdown */}
                       {isFieldEnabled("treatment") && (
                         <div className={inputWrapperClass}>
                           <select
+                            id="booking-treatment"
                             name="treatment"
                             required={isFieldRequired("treatment")}
+                            aria-label={getField("treatment")?.label || "Select Treatment"}
                             value={treatment}
                             onChange={(e) => setTreatment(e.target.value)}
                             className={inputClass}
@@ -1324,8 +1335,10 @@ export function CalendarBookingExperience({
                       {isFieldEnabled("preferredDoctor") && (
                         <div className={inputWrapperClass}>
                           <select
+                            id="booking-preferred-doctor"
                             name="preferredDoctor"
                             required={isFieldRequired("preferredDoctor")}
+                            aria-label={getField("preferredDoctor")?.label || "Preferred Doctor"}
                             value={doctorPreference}
                             onChange={(e) => setDoctorPreference(e.target.value)}
                             className={inputClass}
@@ -1344,8 +1357,10 @@ export function CalendarBookingExperience({
                       {isFieldEnabled("preferredTime") && (
                         <div className={inputWrapperClass}>
                           <select
+                            id="booking-preferred-time"
                             name="preferredTime"
                             required={isFieldRequired("preferredTime")}
+                            aria-label={getField("preferredTime")?.label || "Preferred Time Slot"}
                             value={preferredTime}
                             onChange={(e) => setPreferredTime(e.target.value)}
                             className={inputClass}
@@ -1372,9 +1387,11 @@ export function CalendarBookingExperience({
                       {isFieldEnabled("notes") && (
                         <div className={inputWrapperClass}>
                           <input
+                            id="booking-notes"
                             type="text"
                             name="notes"
                             required={isFieldRequired("notes")}
+                            aria-label={getField("notes")?.label || "Special requests or symptoms"}
                             placeholder={getField("notes")?.placeholder || "Special requests or symptoms (optional)"}
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
@@ -1406,6 +1423,7 @@ export function CalendarBookingExperience({
                               <>
                                 <select
                                   required={field.required}
+                                  aria-label={field.label || field.placeholder || "Custom option"}
                                   value={customFieldValues[field.id] || ""}
                                   onChange={(e) =>
                                     setCustomFieldValues((prev) => ({
@@ -1430,6 +1448,7 @@ export function CalendarBookingExperience({
                               <input
                                 type={field.type === "tel" ? "tel" : field.type === "email" ? "email" : "text"}
                                 required={field.required}
+                                aria-label={field.label || field.placeholder || "Custom field"}
                                 placeholder={field.placeholder || field.label}
                                 value={customFieldValues[field.id] || ""}
                                 onChange={(e) =>
@@ -1480,7 +1499,7 @@ export function CalendarBookingExperience({
                       )}
 
                       {/* Patient Healthcare Data Privacy & Security Trust Notice */}
-                      <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] leading-tight border transition-colors ${
+                      <div className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs leading-relaxed border transition-colors ${
                         isDark
                           ? "bg-emerald-950/20 border-emerald-500/20 text-emerald-300"
                           : "bg-emerald-50/80 border-emerald-200 text-emerald-800"
@@ -1542,10 +1561,10 @@ export function CalendarBookingExperience({
                             <CheckCircle2 className="h-6 w-6" />
                           </div>
                           <div>
-                            <h4 className={`font-heading text-base sm:text-lg font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
+                            <RightHeadingTag className={`font-heading text-base sm:text-lg font-bold ${isDark ? "text-white" : "text-slate-900"}`}>
                               Appointment Confirmed!
-                            </h4>
-                            <p className={`text-xs ${isDark ? "text-zinc-400" : "text-slate-500"}`}>
+                            </RightHeadingTag>
+                            <p className={`text-xs ${isDark ? "text-zinc-300" : "text-slate-600"}`}>
                               Consultation slot successfully scheduled.
                             </p>
                           </div>
@@ -1557,7 +1576,9 @@ export function CalendarBookingExperience({
                           onClick={handleCopyId}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-all ${
                             copiedId
-                              ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                              ? isDark
+                                ? "border-emerald-500/60 bg-emerald-950/70 text-emerald-300"
+                                : "border-emerald-600 bg-emerald-50 text-emerald-800"
                               : isDark
                                 ? "border-white/10 bg-white/5 hover:bg-white/10 text-zinc-300"
                                 : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"
@@ -1606,7 +1627,7 @@ export function CalendarBookingExperience({
                         href={googleCalendarUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 text-xs font-semibold transition-all shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 text-xs font-semibold transition-all shadow-xs"
                       >
                         <CalendarDays className="h-3.5 w-3.5" />
                         <span>Add to Google Calendar</span>
@@ -1618,7 +1639,7 @@ export function CalendarBookingExperience({
                         )}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white px-3.5 py-2 text-xs font-semibold transition-all shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#128C7E] hover:bg-[#075E54] text-white px-3.5 py-2 text-xs font-semibold transition-all shadow-xs"
                       >
                         <MessageCircle className="h-3.5 w-3.5" />
                         <span>WhatsApp Confirmation</span>
@@ -1653,9 +1674,9 @@ export function CalendarBookingExperience({
         </div>
       </div>
 
-      {/* Floating Action Buttons Matching Reference Mock (Only on Standalone Page) */}
-      {!isModal && (
-        <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-2.5">
+      {/* Floating Action Buttons (Desktop >= 1024px Only; unmounted on mobile & tablet) */}
+      {!isModal && isDesktopViewport && (
+        <div className="hidden lg:flex fixed bottom-6 right-6 z-40 flex-col gap-2.5">
         <a
           href={`tel:${(config.sideContactPhone || clinicPhone).replace(/\D/g, "")}`}
           className={`flex h-10 w-10 items-center justify-center rounded-full border shadow-xl transition-transform hover:scale-110 active:scale-95 ${
@@ -1670,7 +1691,7 @@ export function CalendarBookingExperience({
           href={`https://wa.me/${(config.sideContactPhone || clinicPhone).replace(/\D/g, "")}?text=Hello%20there,%20I%20would%20like%20to%20book%20an%20appointment.`}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition-transform hover:scale-110 active:scale-95"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#128C7E] hover:bg-[#075E54] text-white shadow-lg transition-transform hover:scale-110 active:scale-95"
           aria-label="Chat on WhatsApp"
         >
           <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">

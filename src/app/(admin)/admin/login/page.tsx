@@ -73,14 +73,14 @@ function LoginForm() {
         {/* Clinic Brand Header */}
         <div className="space-y-2.5 text-center">
           <Link href="/" className="group inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-zinc-200 bg-white p-1.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[4px] border border-zinc-200 bg-white p-1.5 dark:border-zinc-800 dark:bg-zinc-900">
               <ClinicLogo size="lg" />
             </div>
             <div className="text-left">
               <span className="block font-heading text-xl font-black tracking-tight text-zinc-950 dark:text-white">
                 {brandConfig?.logo?.clinicDisplayName || "CA Smile Dental Clinic"}
               </span>
-              <span className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-500">
+              <span className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
                 <span className="h-1.5 w-1.5 bg-[#9e0000] shrink-0" aria-hidden="true" />
                 <span>{brandConfig?.logo?.tagline || "Multispeciality Dental Care"}</span>
               </span>
@@ -90,7 +90,7 @@ function LoginForm() {
           <h1 className="pt-1 font-heading text-2xl font-black tracking-tight text-zinc-950 dark:text-white">
             Staff &amp; Admin Portal
           </h1>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">
             Authenticated clinical operations, calendar, and clinic management.
           </p>
         </div>
@@ -150,23 +150,28 @@ function LoginForm() {
             {/* Hairline Divider */}
             <div className="relative my-2 flex items-center justify-center">
               <div className="w-full border-t border-zinc-200 dark:border-zinc-800" />
-              <span className="absolute bg-white px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-400 dark:bg-[#121215]">
+              <span className="absolute bg-white px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-600 dark:bg-[#121215] dark:text-zinc-400">
                 or email credentials
               </span>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-400">
+                <label
+                  htmlFor="admin-login-email"
+                  className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-700 dark:text-zinc-300"
+                >
                   Staff / Admin Email
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                   <Input
+                    id="admin-login-email"
                     required
                     type="email"
+                    autoComplete="email"
                     placeholder="you@gmail.com or staff email"
-                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 dark:border-zinc-700 dark:bg-zinc-900"
+                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:placeholder:text-zinc-400"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                   />
@@ -174,16 +179,21 @@ function LoginForm() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-600 dark:text-zinc-400">
+                <label
+                  htmlFor="admin-login-password"
+                  className="block text-[11px] font-extrabold uppercase tracking-[0.12em] text-zinc-700 dark:text-zinc-300"
+                >
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-3 h-4 w-4 text-zinc-400" />
+                  <Lock className="absolute left-3 top-3 h-4 w-4 text-zinc-500 dark:text-zinc-400" />
                   <Input
+                    id="admin-login-password"
                     required
                     type="password"
-                    placeholder="••••••••••••"
-                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 dark:border-zinc-700 dark:bg-zinc-900"
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    className="h-10 rounded-[4px] border-zinc-300 bg-zinc-50/70 pl-9 placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:placeholder:text-zinc-400"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                   />
@@ -212,7 +222,7 @@ function LoginForm() {
             <span>Return to Public Clinic Website</span>
             <ArrowRight className="h-3 w-3" />
           </Link>
-          <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
             CA Smile Dental Clinic Management Platform
           </p>
         </div>

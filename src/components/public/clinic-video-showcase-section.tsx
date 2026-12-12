@@ -75,14 +75,6 @@ export function ClinicVideoShowcaseSection({
             />
           </picture>
 
-          {/* Badge Pill */}
-          {displayBadge && (
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/10 dark:bg-teal-950/40 px-3.5 py-1 text-xs font-semibold text-teal-700 dark:text-teal-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-500 animate-pulse" />
-              <span>{displayBadge}</span>
-            </div>
-          )}
-
           {/* Main Title */}
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-brand-text leading-[1.12] font-sans max-w-3xl">
             {displayTitle}

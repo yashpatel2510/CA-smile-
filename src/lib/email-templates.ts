@@ -295,7 +295,7 @@ export function renderBookingDeclinedEmail(
 
           <tr>
             <td style="padding: 0 30px 20px;">
-              <div style="background-color: #fef2f2; border-left: 4px solid #ef4444; padding: 16px 20px; border-radius: 4px;">
+              <div style="background-color: #fef2f2; border: 1px solid #fecaca; padding: 16px 20px; border-radius: 6px;">
                 <div style="font-size: 13px; font-weight: 700; color: #991b1b;">Reason from Clinical Desk:</div>
                 <div style="font-size: 13px; color: #7f1d1d; margin-top: 4px; line-height: 1.5;">
                   ${data.reason || "The requested specialist is in surgery or scheduled for urgent clinical rounds during this time slot."}
@@ -401,7 +401,7 @@ export function renderAppointmentReminderEmail(data: BaseEmailData) {
           <!-- Highlight Box -->
           <tr>
             <td style="padding: 0 30px 24px;">
-              <div style="background-color: #f0fdf4; border-left: 4px solid ${primaryColor}; padding: 16px 20px; border-radius: 4px;">
+              <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; padding: 16px 20px; border-radius: 6px;">
                 <div style="font-size: 15px; font-weight: 700; color: #0f172a;">${data.serviceName} with ${data.doctorName || "Clinical Provider"}</div>
                 <div style="font-size: 14px; font-weight: 600; color: ${primaryColor}; margin-top: 4px;">Tomorrow • ${data.appointmentTime} (Duration: ${data.durationMinutes || 30} mins)</div>
                 <div style="font-size: 13px; color: #64748b; margin-top: 4px;">📍 ${clinicAddress}</div>

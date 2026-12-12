@@ -231,8 +231,7 @@ export function WhatsAppBookingWidget() {
               onClick={() => setIsOpen(true)}
               className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl backdrop-blur-md transition-all hover:shadow-2xl sm:flex"
             >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
               </span>
               <span className="font-extrabold text-emerald-700">
@@ -247,7 +246,7 @@ export function WhatsAppBookingWidget() {
           onClick={() => setIsOpen(!isOpen)}
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.94 }}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-2xl transition-all hover:bg-[#20ba59] focus:outline-none focus:ring-4 focus:ring-[#25D366]/40"
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#128C7E] text-white shadow-xl transition-all hover:bg-[#075E54] focus:outline-none focus:ring-4 focus:ring-[#128C7E]/40"
           aria-label={
             isOpen
               ? "Close WhatsApp booking widget"
@@ -262,9 +261,8 @@ export function WhatsAppBookingWidget() {
               <svg className="h-7 w-7 fill-current" viewBox="0 0 24 24">
                 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.072-2.179-.536-1.528-.627-2.515-2.172-2.592-2.273-.076-.101-.617-.824-.617-1.571 0-.747.387-1.115.526-1.268.143-.153.313-.191.419-.191.106 0 .211.002.304.007.099.005.231-.038.361.275.134.321.46 1.119.5 1.2.04.082.067.177.013.284-.053.106-.08.172-.16.265-.079.095-.167.211-.238.284-.081.082-.165.172-.072.332.094.159.418.69 0.896 1.116.615.547 1.135.717 1.295.798.16.08.254.071.35-.041.095-.112.408-.475.517-.638.11-.164.218-.137.368-.082.15.054.954.45 1.118.532.164.081.273.123.313.191.04.068.04.394-.104.799zM12.045 2C6.505 2 2 6.506 2 12.047c0 1.973.57 3.815 1.558 5.378L2 22l4.743-1.517A9.977 9.977 0 0012.045 22c5.54 0 10.045-4.505 10.045-10.047C22.09 6.506 17.585 2 12.045 2z" />
               </svg>
-              <span className="absolute -right-1 -top-1 flex h-4 w-4">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75"></span>
-                <span className="relative inline-flex h-4 w-4 rounded-full border-2 border-white bg-emerald-400"></span>
+              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5" aria-hidden="true">
+                <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500"></span>
               </span>
             </>
           )}
@@ -285,7 +283,7 @@ export function WhatsAppBookingWidget() {
             <div className="bg-[#075E54] p-4 text-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366] text-white shadow-sm">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#128C7E] text-white shadow-sm">
                     <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">
                       <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.072-2.179-.536-1.528-.627-2.515-2.172-2.592-2.273-.076-.101-.617-.824-.617-1.571 0-.747.387-1.115.526-1.268.143-.153.313-.191.419-.191.106 0 .211.002.304.007.099.005.231-.038.361.275.134.321.46 1.119.5 1.2.04.082.067.177.013.284-.053.106-.08.172-.16.265-.079.095-.167.211-.238.284-.081.082-.165.172-.072.332.094.159.418.69 0.896 1.116.615.547 1.135.717 1.295.798.16.08.254.071.35-.041.095-.112.408-.475.517-.638.11-.164.218-.137.368-.082.15.054.954.45 1.118.532.164.081.273.123.313.191.04.068.04.394-.104.799zM12.045 2C6.505 2 2 6.506 2 12.047c0 1.973.57 3.815 1.558 5.378L2 22l4.743-1.517A9.977 9.977 0 0012.045 22c5.54 0 10.045-4.505 10.045-10.047C22.09 6.506 17.585 2 12.045 2z" />
                     </svg>
@@ -294,14 +292,16 @@ export function WhatsAppBookingWidget() {
                     <h3 className="text-sm font-bold leading-tight">
                       VS Dental Clinic
                     </h3>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-emerald-200">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-[#25D366]"></span>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-emerald-100">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
                       Online • Fast WhatsApp Response
                     </p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
+                  aria-label="Close WhatsApp booking assistant"
                   className="rounded-full p-1 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
                 >
                   <X className="h-4 w-4" />
@@ -460,10 +460,11 @@ export function WhatsAppBookingWidget() {
                   {/* Dynamic Name Input */}
                   {patientType === "ADULT" ? (
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                      <label htmlFor="wa-full-name" className="mb-1 block text-xs font-bold text-slate-700">
                         FULL NAME *
                       </label>
                       <input
+                        id="wa-full-name"
                         required
                         type="text"
                         placeholder="e.g. Rahul Nair"
@@ -475,10 +476,11 @@ export function WhatsAppBookingWidget() {
                   ) : (
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        <label htmlFor="wa-child-name" className="mb-1 block text-xs font-bold text-slate-700">
                           CHILD&apos;S NAME *
                         </label>
                         <input
+                          id="wa-child-name"
                           required
                           type="text"
                           placeholder="e.g. Aarav"
@@ -488,10 +490,11 @@ export function WhatsAppBookingWidget() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                        <label htmlFor="wa-parent-name" className="mb-1 block text-xs font-bold text-slate-700">
                           PARENT NAME *
                         </label>
                         <input
+                          id="wa-parent-name"
                           required
                           type="text"
                           placeholder="e.g. Sunitha"
@@ -505,7 +508,7 @@ export function WhatsAppBookingWidget() {
 
                   {/* WhatsApp Mobile Number */}
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                    <label htmlFor="wa-phone" className="mb-1 block text-xs font-bold text-slate-700">
                       WHATSAPP NUMBER *
                     </label>
                     <div className="flex">
@@ -513,6 +516,7 @@ export function WhatsAppBookingWidget() {
                         +91
                       </span>
                       <input
+                        id="wa-phone"
                         required
                         type="tel"
                         maxLength={10}
@@ -526,10 +530,11 @@ export function WhatsAppBookingWidget() {
 
                   {/* Treatment Dropdown (Dynamic from Admin Config) */}
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                    <label htmlFor="wa-treatment" className="mb-1 block text-xs font-bold text-slate-700">
                       TREATMENT CONCERN
                     </label>
                     <select
+                      id="wa-treatment"
                       value={treatment}
                       onChange={(e) => setTreatment(e.target.value)}
                       className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
@@ -545,10 +550,11 @@ export function WhatsAppBookingWidget() {
                   {/* Date & Time Row */}
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                      <label htmlFor="wa-date" className="mb-1 block text-xs font-bold text-slate-700">
                         DATE
                       </label>
                       <input
+                        id="wa-date"
                         required
                         type="date"
                         min={new Date().toISOString().split("T")[0]}
@@ -558,10 +564,11 @@ export function WhatsAppBookingWidget() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                      <label htmlFor="wa-slot" className="mb-1 block text-xs font-bold text-slate-700">
                         TIME SLOT
                       </label>
                       <select
+                        id="wa-slot"
                         value={timeRange}
                         onChange={(e) => setTimeRange(e.target.value)}
                         className="w-full rounded-lg border border-slate-200 bg-white px-1.5 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
@@ -579,7 +586,7 @@ export function WhatsAppBookingWidget() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-[#20ba59] disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-[#075E54] disabled:opacity-50"
                   >
                     {submitting ? (
                       <span>Submitting...</span>
@@ -600,7 +607,7 @@ export function WhatsAppBookingWidget() {
             </div>
 
             {/* Footer Notice */}
-            <div className="border-t border-slate-100 bg-slate-100/60 p-2.5 text-center text-[10px] text-slate-500">
+            <div className="border-t border-slate-100 bg-slate-100/60 p-2.5 text-center text-[11px] text-slate-600">
               ⚡ Confirmed by clinical desk via WhatsApp within 15 mins
             </div>
           </motion.div>
